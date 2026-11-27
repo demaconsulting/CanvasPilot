@@ -23,6 +23,7 @@ using DemaConsulting.CanvasPilot.SpeechSubsystem;
 using DemaConsulting.Speech.Diagnostics;
 using DemaConsulting.Speech.ModelManagementSubsystem;
 using DemaConsulting.Speech.RecognitionSubsystem;
+using DemaConsulting.Speech.SynthesisSubsystem;
 
 namespace DemaConsulting.CanvasPilot.Tests;
 
@@ -421,6 +422,118 @@ public sealed class SpeechModelServiceTests : IDisposable
     }
 
     /// <summary>
+    ///     Test that an installed text-to-speech model is loaded through the loader with its stored speaker setting
+    ///     converted to a typed value, and that the engine is returned.
+    /// </summary>
+    [Fact]
+    public async Task SpeechModelService_LoadSynthesizerAsync_InstalledModel_ReturnsEngineWithTypedParameters()
+    {
+        // Arrange: an installed managed voice and a loader that records what it was given
+        var engine = new FakeSynthesizerEngine();
+        IReadOnlyDictionary<string, object>? received = null;
+        ISynthesisModel? loadedModel = null;
+        var model = new FakeSynthesisModel("tts-one");
+        DictationTestFiles.InstallModel(Path.Combine(_tempRoot, "models"), "tts-one");
+        using var service = CreateSynthesizerService(
+            model,
+            (synthesis, _, _, values, _) =>
+            {
+                loadedModel = synthesis;
+                received = values;
+                return Task.FromResult<ISpeechSynthesizerEngine>(engine);
+            });
+
+        // Act: load with the second speaker chosen
+        var result = await service.LoadSynthesizerAsync(
+            "tts-one",
+            new Dictionary<string, string> { [FakeSynthesisModel.SpeakerParameter] = "1" },
+            TestContext.Current.CancellationToken);
+
+        // Assert: the engine is handed on, for the model, with the speaker as its choice value
+        Assert.True(result.IsLoaded);
+        Assert.Same(engine, result.Engine);
+        Assert.Same(model, loadedModel);
+        Assert.Equal("1", received![FakeSynthesisModel.SpeakerParameter]);
+    }
+
+    /// <summary>
+    ///     Test that a voice that is unknown, is not a text-to-speech model, or is not downloaded is a result that names
+    ///     the problem, and that none of them loads an engine.
+    /// </summary>
+    [Fact]
+    public async Task SpeechModelService_LoadSynthesizerAsync_UnknownWrongKindOrNotDownloaded_ReturnsModelNotInstalled()
+    {
+        // Arrange: a loader that would fail the test, an uninstalled voice, and a speech-to-text model
+        var loaded = false;
+        using var service = CreateSynthesizerService(
+            new FakeSynthesisModel("tts-two"),
+            (_, _, _, _, _) =>
+            {
+                loaded = true;
+                return Task.FromResult<ISpeechSynthesizerEngine>(new FakeSynthesizerEngine());
+            },
+            null,
+            SpeechTestData.Model("stt-one", SpeechModelRole.Recognition));
+
+        // Act: load each
+        var unknown = await service.LoadSynthesizerAsync("nope", null, TestContext.Current.CancellationToken);
+        var wrongKind = await service.LoadSynthesizerAsync("stt-one", null, TestContext.Current.CancellationToken);
+        var missing = await service.LoadSynthesizerAsync("tts-two", null, TestContext.Current.CancellationToken);
+
+        // Assert: each is not installed with its own explanation, and the loader was never called
+        Assert.All([unknown, wrongKind, missing], result =>
+        {
+            Assert.Equal(SynthesizerLoadStatus.ModelNotInstalled, result.Status);
+            Assert.Null(result.Engine);
+            Assert.False(result.IsLoaded);
+        });
+        Assert.Contains("'nope' is not known", unknown.Problem, StringComparison.Ordinal);
+        Assert.Contains("not a text-to-speech model", wrongKind.Problem, StringComparison.Ordinal);
+        Assert.Contains("not downloaded", missing.Problem, StringComparison.Ordinal);
+        Assert.False(loaded);
+    }
+
+    /// <summary>
+    ///     Test that a voice whose engine reports itself unavailable is released and explained, that a loader that throws
+    ///     is explained and logged, and that a cancelled token is a cancellation.
+    /// </summary>
+    [Fact]
+    public async Task SpeechModelService_LoadSynthesizerAsync_EngineUnavailableLoaderThrowsOrCancelled_IsExplainedOrCancelled()
+    {
+        // Arrange: an installed voice, and a loader that first returns an unavailable engine and then throws
+        var logger = new RollingFileLogger(Path.Combine(_tempRoot, "logs"));
+        var unavailable = new FakeSynthesizerEngine { IsAvailable = false };
+        var calls = 0;
+        DictationTestFiles.InstallModel(Path.Combine(_tempRoot, "models"), "tts-one");
+        using var service = CreateSynthesizerService(
+            new FakeSynthesisModel("tts-one"),
+            (_, _, _, _, _) =>
+            {
+                calls++;
+                return calls == 1
+                    ? Task.FromResult<ISpeechSynthesizerEngine>(unavailable)
+                    : throw new BadImageFormatException("wrong architecture");
+            },
+            logger: logger);
+        using var cancelled = new CancellationTokenSource();
+        await cancelled.CancelAsync();
+
+        // Act: load twice, then with a cancelled token
+        var first = await service.LoadSynthesizerAsync("tts-one", null, TestContext.Current.CancellationToken);
+        var second = await service.LoadSynthesizerAsync("tts-one", null, TestContext.Current.CancellationToken);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.LoadSynthesizerAsync("tts-one", null, cancelled.Token));
+
+        // Assert: both loads are unavailable engines with an explanation, the first engine was released, and the throw
+        // is in the log
+        Assert.Equal(SynthesizerLoadStatus.EngineUnavailable, first.Status);
+        Assert.Contains("speech runtime", first.Problem, StringComparison.Ordinal);
+        Assert.True(unavailable.Disposed);
+        Assert.Equal(SynthesizerLoadStatus.EngineUnavailable, second.Status);
+        Assert.Contains("wrong architecture", second.Problem, StringComparison.Ordinal);
+        Assert.Contains("wrong architecture", await File.ReadAllTextAsync(logger.ActiveFilePath, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+    }
+
+    /// <summary>
     ///     Test that missing or blank arguments are refused.
     /// </summary>
     [Fact]
@@ -476,5 +589,26 @@ public sealed class SpeechModelServiceTests : IDisposable
             () => new SpeechModelCatalog(new SpeechModelStoreOptions { RootPathOverride = Path.Combine(_tempRoot, "models") }).AddModels([model, .. others]),
             logger,
             loader);
+    }
+
+    /// <summary>
+    ///     Creates a service over a catalog in the temporary store that holds the given voice and any others, with a
+    ///     substitute for the library's synthesizer factory so that no native speech runtime is ever loaded.
+    /// </summary>
+    /// <param name="model">The text-to-speech model; a test installs it by writing into the store first.</param>
+    /// <param name="loader">Stands in for the library's synthesizer factory.</param>
+    /// <param name="logger">The log, or <see langword="null" />.</param>
+    /// <param name="others">Further models for the catalog.</param>
+    /// <returns>The service.</returns>
+    private SpeechModelService CreateSynthesizerService(
+        ISpeechModel model,
+        Func<ISynthesisModel, SpeechModelCatalog, ISpeechDiagnostics, IReadOnlyDictionary<string, object>?, CancellationToken, Task<ISpeechSynthesizerEngine>> loader,
+        RollingFileLogger? logger = null,
+        params ISpeechModel[] others)
+    {
+        return new SpeechModelService(
+            () => new SpeechModelCatalog(new SpeechModelStoreOptions { RootPathOverride = Path.Combine(_tempRoot, "models") }).AddModels([model, .. others]),
+            logger,
+            synthesizerLoader: loader);
     }
 }

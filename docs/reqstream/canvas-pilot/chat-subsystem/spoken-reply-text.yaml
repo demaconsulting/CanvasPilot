@@ -1,0 +1,60 @@
+---
+# Software Unit Requirements for the SpokenReplyText Unit
+#
+# The SpokenReplyText unit of the Chat subsystem turns the Markdown text of a reply of the copilot, as it streams in,
+# into sentences that can be read aloud: the words only, with no Markdown symbols, no code, no links, and no file paths.
+# It uses the Markdown reader of the ReplyMarkdown unit for the formatting inside a line and has no other dependency.
+
+sections:
+  - title: CanvasPilot Requirements
+    sections:
+      - title: Chat Subsystem Requirements
+        sections:
+          - title: SpokenReplyText Requirements
+            requirements:
+              - id: CanvasPilot-SpokenReplyText-ReadMarkdownAsWords
+                title: >-
+                  The SpokenReplyText unit shall turn Markdown into the words it shows: bold and italic text as their words,
+                  a link as its text, a heading and each list item as a sentence of its own without its marker, a quote
+                  without its marker, and no Markdown symbol or HTML tag left over.
+                justification: |
+                  A voice that reads asterisks, hashes, and brackets is hard to follow. What the reader of the transcript
+                  shows as formatting must be heard as plain words, and headings and list items need the pause of a
+                  sentence of their own.
+                tests:
+                  - SpokenReplyText_ToSpeech_FormattedParagraph_ReadsTheWordsWithoutSymbols
+                  - SpokenReplyText_ToSpeech_HeadingsAndListItems_BecomeSentences
+                  - SpokenReplyText_ToSpeech_Links_AreReadAsTheirText
+                  - SpokenReplyText_ToSpeech_UrlsTablesRulesAndHtml_AreLeftOut
+
+              - id: CanvasPilot-SpokenReplyText-LeaveOutCodeAndPaths
+                title: >-
+                  The SpokenReplyText unit shall leave out fenced blocks of code, code in a line that is not a plain word or
+                  phrase, web addresses, file paths and file names, pictures, tables, and rules, keeping the end of the
+                  sentence around them.
+                justification: |
+                  Code, paths, and addresses read aloud are a stream of symbols that tells the listener nothing; the reply
+                  is on the screen for whoever needs them. When in doubt a word is left out rather than read as symbols.
+                tests:
+                  - SpokenReplyText_ToSpeech_FencedCode_IsLeftOut
+                  - SpokenReplyText_ToSpeech_InlineCodeAndFilePaths_AreLeftOut
+                  - SpokenReplyText_ToSpeech_UrlsTablesRulesAndHtml_AreLeftOut
+                  - SpokenReplyText_Append_OpenFence_HoldsBackUntilClosedAndSpeaksNothingOfIt
+
+              - id: CanvasPilot-SpokenReplyText-ReleaseFinishedSentences
+                title: >-
+                  The SpokenReplyText unit shall, as pieces of a reply arrive, release each sentence once when it is
+                  finished, holding back an unfinished sentence, a line that may still become a heading, a list item, a
+                  fence, or a table row, and everything after a fence that is not closed yet; shall not end a sentence at a
+                  decimal, a common abbreviation, or a file name; and shall release what is left when the reply ends, with a
+                  period when it has no closing mark.
+                justification: |
+                  The reply is spoken while it streams, so a sentence must be known to be finished before it is spoken,
+                  and text whose meaning can still change (it may turn out to be code or a marker) must wait. Breaking a
+                  sentence at "2.5" or "e.g." would make the voice pause in the middle of it.
+                tests:
+                  - SpokenReplyText_Append_StreamedPieces_ReleasesOnlyFinishedSentences
+                  - SpokenReplyText_Append_OpenFence_HoldsBackUntilClosedAndSpeaksNothingOfIt
+                  - SpokenReplyText_Append_DecimalsAbbreviationsAndFileNames_DoNotEndASentence
+                  - SpokenReplyText_Append_LineNotStartingWithALetter_IsHeldUntilItEnds
+                  - SpokenReplyText_Finish_UnfinishedSentence_IsReleased

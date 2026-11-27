@@ -186,7 +186,7 @@ public sealed class ThemeResourcesViewTests
         "CpIconDocumentAdd", "CpIconDocumentPdf", "CpIconEdit", "CpIconErrorCircle", "CpIconFlow", "CpIconFolder",
         "CpIconFolderAdd", "CpIconFolderOpen", "CpIconFullScreenMaximize", "CpIconHistory", "CpIconImage",
         "CpIconInfo", "CpIconMic", "CpIconMoreHorizontal", "CpIconPanelRight", "CpIconPen",
-        "CpIconRectangleLandscape", "CpIconSettings", "CpIconSparkle", "CpIconStop", "CpIconSubtract",
+        "CpIconRectangleLandscape", "CpIconSettings", "CpIconSparkle", "CpIconSpeaker2", "CpIconSpeakerOff", "CpIconStop", "CpIconSubtract",
         "CpIconWarning"
     ];
 

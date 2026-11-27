@@ -4,7 +4,8 @@
 # Requirements for the DemaConsulting.Speech library and its DemaConsulting.Speech.Sherpa model package, and the
 # native speech and audio runtime that arrives with them, as used by CanvasPilot at run time. The libraries are runtime
 # dependencies, so each requirement is a child of the requirement of the unit that uses the feature
-# (AudioDeviceService, SpeechModelService, DictationService, and ModelParameterEditor) or, for the native runtime that
+# (AudioDeviceService, SpeechModelService, DictationService, ReplySpeaker, and ModelParameterEditor) or, for the native
+# runtime that
 # the installed application must contain, of the Speech subsystem requirement for shipping it, and is not a root
 # requirement.
 
@@ -134,3 +135,56 @@ sections:
             tags: [ots]
             tests:
               - windows@Speech_NativeRuntime_WindowsLibraries_AreDeliveredAndLoadFromTheApplicationFolder
+
+          - id: CanvasPilot-OTS-Speech-CreatePlaybackDevice
+            title: >-
+              The Speech library shall create a playback device for a chosen speaker name, or for the system default,
+              in the device's own format, and shall answer a name that no device has, or a machine without audio
+              hardware, with a device that reports whether it is usable and not with an exception.
+            justification: |
+              Spoken replies play through the speakers that the user chose, which can have been unplugged since. The
+              application relies on the library to fall back to the default speakers, or to say honestly that there are
+              none, so that a reply always ends in either speech or an explanation.
+            tags: [ots]
+            tests:
+              - Speech_AudioDeviceFactory_CreatePlaybackDevice_UnknownName_ReturnsDeviceWithoutThrowing
+
+          - id: CanvasPilot-OTS-Speech-SpeakThroughPlaybackDevice
+            title: >-
+              The Speech library shall synthesize a text sentence by sentence with the speaker chosen by the parameter
+              values given when the engine is loaded, shall write the audio to the playback device of the synthesis
+              session, starting the device before and stopping it after, and shall complete the speaking when the audio
+              has been played.
+            justification: |
+              Spoken replies give the library whole sentences and rely on it to play them through the chosen speakers in
+              the chosen voice, beginning with the first sentence rather than after the whole text, and to say when the
+              audio is done so that the button can return from Stop. The test drives the library's own synthesis
+              pipeline with a synthesis backend written in managed code and a recording playback device, so it needs no
+              model, no speakers, and no native speech runtime; hearing a real voice is checked by hand before a
+              release.
+            tags: [ots]
+            tests:
+              - Speech_SynthesizerFactory_ManagedBackend_SpeaksEachSentenceThroughThePlaybackDevice
+
+          - id: CanvasPilot-OTS-Speech-StopSpeakingPromptly
+            title: >-
+              The Speech library shall end a speaking that is in progress when its synthesis session is stopped, with a
+              cancellation, shall stop the playback device, and shall leave the session able to speak again.
+            justification: |
+              The Stop of the speaker button, the talk key, and sending a message must silence the voice at once, and the
+              next reply must be spoken without rebuilding the session.
+            tags: [ots]
+            tests:
+              - Speech_SynthesisSession_StopAsync_EndsSpeakingAndLeavesTheSessionReusable
+
+          - id: CanvasPilot-OTS-Speech-DegradeSynthesisWithoutModel
+            title: >-
+              The Speech library shall answer a request for a synthesizer of a model that is not installed with an
+              unavailable engine and an unavailable session, and shall not throw and shall load no native speech runtime
+              for it.
+            justification: |
+              Spoken replies tell the user that the voice is missing instead of failing, and rely on a missing model never
+              reaching the native speech runtime.
+            tags: [ots]
+            tests:
+              - Speech_SynthesizerFactory_ModelNotInstalled_ReturnsUnavailableEngineWithoutThrowing

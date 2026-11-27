@@ -412,7 +412,8 @@ internal sealed class ChatHarness : IDisposable
     /// <param name="agent">The AI copilot of the panel, or <see langword="null" /> for none.</param>
     /// <param name="history">The store of the chat history, or <see langword="null" /> for none; it needs the project to be open.</param>
     /// <param name="prepare">Called with the project folder before the project is opened, to make what the test needs in it or in the history.</param>
-    public ChatHarness(bool openProject = true, IAgentService? agent = null, IChatHistoryStore? history = null, Action<ProjectInfo>? prepare = null)
+    /// <param name="replySpeaker">The reply speaker of the panel, or <see langword="null" /> for none, which hides the speaker button.</param>
+    public ChatHarness(bool openProject = true, IAgentService? agent = null, IChatHistoryStore? history = null, Action<ProjectInfo>? prepare = null, IReplySpeaker? replySpeaker = null)
     {
         Folder = Directory.CreateTempSubdirectory("canvaspilot-ui-chat-").FullName;
         Project = Path.Combine(Folder, "project");
@@ -429,7 +430,7 @@ internal sealed class ChatHarness : IDisposable
             Composer.SetProject(Project);
         }
 
-        Chat = new ChatPanelViewModel(Composer, Marks, Annotation, new StubMarkImageComposer(), Dictation, agent: agent, history: history, projects: new FixedProjectService(ProjectInfo));
+        Chat = new ChatPanelViewModel(Composer, Marks, Annotation, new StubMarkImageComposer(), Dictation, agent: agent, history: history, projects: new FixedProjectService(ProjectInfo), replySpeaker: replySpeaker);
         View = new ChatPanelView { DataContext = Chat };
         Window = new Window { Width = 420, Height = 640, Content = View };
         Window.Show();
@@ -750,6 +751,85 @@ internal sealed class ChatHarness : IDisposable
             {
                 Thread.Sleep(50);
             }
+        }
+    }
+}
+
+/// <summary>
+///     A reply speaker for the headless tests of the speaker button: it plays nothing, records the texts and the stops,
+///     and lets a test set its availability and its speaking state.
+/// </summary>
+internal sealed class ScriptedReplySpeaker : IReplySpeaker
+{
+    /// <summary>
+    ///     Whether speech plays.
+    /// </summary>
+    private bool _speaking;
+
+    /// <inheritdoc />
+    public event EventHandler? SpeakingChanged;
+
+    /// <summary>
+    ///     Never raised by this fake; the accessors are empty so that the unused event is not a warning.
+    /// </summary>
+    public event EventHandler<SpokenReplyAvailability>? SpeakingFailed
+    {
+        add
+        {
+            // The scripted speaker never fails at run time, so there is nothing to subscribe to.
+        }
+
+        remove
+        {
+            // See the add accessor.
+        }
+    }
+
+    /// <inheritdoc />
+    public bool IsEnabled { get; set; }
+
+    /// <inheritdoc />
+    public bool IsSpeaking => _speaking;
+
+    /// <summary>
+    ///     Gets or sets what the availability checks answer.
+    /// </summary>
+    public SpokenReplyAvailability Availability { get; set; } = SpokenReplyAvailability.Ready;
+
+    /// <summary>
+    ///     Gets how many times the speech was stopped.
+    /// </summary>
+    public int Stops { get; private set; }
+
+    /// <inheritdoc />
+    public SpokenReplyAvailability CheckAvailability() => Availability;
+
+    /// <inheritdoc />
+    public Task<SpokenReplyAvailability> PrepareAsync(CancellationToken cancellationToken = default) => Task.FromResult(Availability);
+
+    /// <inheritdoc />
+    public void Speak(string text)
+    {
+        // The scripted speaker plays nothing; a test starts the speaking state with SetSpeaking.
+    }
+
+    /// <inheritdoc />
+    public void Stop()
+    {
+        Stops++;
+        SetSpeaking(false);
+    }
+
+    /// <summary>
+    ///     Changes the speaking state and announces it on the calling thread.
+    /// </summary>
+    /// <param name="speaking">Whether speech plays.</param>
+    public void SetSpeaking(bool speaking)
+    {
+        if (_speaking != speaking)
+        {
+            _speaking = speaking;
+            SpeakingChanged?.Invoke(this, EventArgs.Empty);
         }
     }
 }

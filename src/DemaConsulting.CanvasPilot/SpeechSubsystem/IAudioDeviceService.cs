@@ -79,9 +79,35 @@ public sealed record CaptureDeviceResult(IAudioCaptureDevice? Device, string? Pr
 }
 
 /// <summary>
-///     Lists the machine's audio devices and creates the capture device that dictation listens through. A machine
-///     without audio hardware, or without a working audio backend, is an ordinary state that is reported in the
-///     result, never thrown.
+///     The outcome of asking for a playback device: the device, or the reason there is none.
+/// </summary>
+/// <param name="Device">
+///     The playback device, which the caller gives to a synthesis session and, when it is <see cref="IDisposable" />,
+///     disposes after the session, or <see langword="null" /> when no usable device could be created.
+/// </param>
+/// <param name="Problem">The explanation when there is no device, or <see langword="null" />.</param>
+public sealed record PlaybackDeviceResult(IAudioPlaybackDevice? Device, string? Problem = null)
+{
+    /// <summary>
+    ///     Gets a value indicating whether a usable device was created.
+    /// </summary>
+    public bool IsAvailable => Device is not null;
+
+    /// <summary>
+    ///     Creates a result for a device that could not be created.
+    /// </summary>
+    /// <param name="problem">The explanation.</param>
+    /// <returns>A result with no device and the explanation.</returns>
+    public static PlaybackDeviceResult Unavailable(string problem)
+    {
+        return new PlaybackDeviceResult(null, problem);
+    }
+}
+
+/// <summary>
+///     Lists the machine's audio devices and creates the capture device that dictation listens through and the playback
+///     device that spoken replies play through. A machine without audio hardware, or without a working audio backend,
+///     is an ordinary state that is reported in the result, never thrown.
 /// </summary>
 public interface IAudioDeviceService
 {
@@ -95,6 +121,18 @@ public interface IAudioDeviceService
     /// </param>
     /// <returns>The device, or no device with the problem when the audio system or the microphone cannot be used.</returns>
     CaptureDeviceResult CreateCaptureDevice(string? deviceName);
+
+    /// <summary>
+    ///     Creates a playback device in the device's own format; the synthesis session that is given the device converts
+    ///     the speech to it. The device is created, not started: the synthesis session starts it before it plays and
+    ///     stops it after.
+    /// </summary>
+    /// <param name="deviceName">
+    ///     The name of the chosen speakers, or <see langword="null" /> or an empty string for the system default. A name
+    ///     that no device has any more also selects the system default.
+    /// </param>
+    /// <returns>The device, or no device with the problem when the audio system or the speakers cannot be used.</returns>
+    PlaybackDeviceResult CreatePlaybackDevice(string? deviceName);
 
     /// <summary>
     ///     Lists the audio devices the audio backend currently knows.

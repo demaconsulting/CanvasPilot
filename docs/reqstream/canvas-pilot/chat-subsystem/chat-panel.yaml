@@ -6,7 +6,8 @@
 # answers of the AI copilot with the tools it called, and the notices), which offers example and follow-up prompts; the
 # card in which the message is written, with the composer's editing control, the attach button, the button that
 # listens while it is held, and the button that sends; the indicator and the button that stop the copilot; the banner
-# that says whether the copilot can be used; and the joining of the marks drawn on the picture to the message. It
+# that says whether the copilot can be used; the speaker button beside the talk button and the notice of what to set up
+# for spoken replies; and the joining of the marks drawn on the picture to the message. It
 # follows the composer, the annotation layer, and the turn runner and decides nothing that they decide: whether a message
 # can be sent, what dictation says, which marks are in the message, and what a turn does stay with the units that own
 # them. The panel keeps nothing in the project and writes nothing itself: the words of a conversation are kept on the
@@ -487,3 +488,63 @@ sections:
                   - ChatPanelView_ScrolledUp_PanelHiddenAndShown_OpensAtTheLatest
                   - ChatPanelView_ScrolledUp_DataContextChanged_OpensAtTheLatest
                   - ChatPanelView_ScrolledUpALittle_PanelGrowsToTheEnd_FollowsAgain
+
+              - id: CanvasPilot-ChatPanel-SpeakerButton
+                title: >-
+                  The ChatPanel shall show, right after the talk button and its key, a speaker toggle button that can take
+                  the keyboard focus and is worked with the space or enter key; whose accessible name, tooltip, and icon
+                  follow the state (a speaker while on, a crossed-out speaker while off, and Stop, named "Stop speaking",
+                  while speech plays); that tells screen readers whether it is on; and that is hidden when the panel has
+                  no reply speaker or no copilot.
+                justification: |
+                  The button belongs next to the talk button because listening and speaking are one conversation. A user
+                  who works with the keyboard or a screen reader must be able to reach it, know whether replies are read
+                  aloud, and know when it will stop speech instead; the state is never shown by color alone. Without a
+                  copilot there are no replies to read.
+                tests:
+                  - ChatPanelView_SpeakerButton_IsBesideTheTalkButtonWithNameTooltipAndToggleState
+                  - ChatPanelView_SpeakerButton_SpaceKeyOnTheFocusedButton_TurnsSpokenRepliesOnAndOff
+                  - ChatPanelView_SpeakerButton_WhileSpeaking_BecomesStopAndAClickStops
+                  - ChatPanelView_SpeakerButton_NoSpeaker_IsHidden
+                  - ChatPanelViewModel_SpokenReplies_NoSpeaker_HasNoSpokenReplies
+
+              - id: CanvasPilot-ChatPanel-SpeakNewReplies
+                title: >-
+                  The ChatPanel shall give to the spoken replies the text of every reply that a live turn adds, as it grows
+                  and when it ends, and nothing else: not the replies restored from the history, the tool rows, the
+                  notices, or the usage line.
+                justification: |
+                  Only what the copilot says now is conversation to listen to. Restored history was already read, and
+                  tool rows, notices, and the cost of a turn are status that the eye takes in at a glance.
+                tests:
+                  - ChatPanelViewModel_SpokenReplies_StreamedReply_IsGivenToTheSpeaker
+                  - ChatPanelViewModel_SpokenReplies_RestoredHistory_IsNotSpoken
+                  - ChatPanelViewModel_SpokenReplies_ToolRowsNoticesAndUsage_AreNotSpoken
+
+              - id: CanvasPilot-ChatPanel-StopSpeechOnInterruptions
+                title: >-
+                  The ChatPanel shall stop the speech of the replies when the user starts to talk, sends a message, stops
+                  the turn, clears the chat history, or closes or changes the project, and when the panel is disposed, and
+                  shall tell the spoken replies while the user holds the talk control.
+                justification: |
+                  The panel is where these actions happen, so it is the place that tells the spoken replies to be quiet.
+                  The user who talks or sends has taken the turn, a closed project has no conversation to read, and the
+                  microphone must not hear the reply.
+                tests:
+                  - ChatPanelViewModel_SpokenReplies_PushToTalk_StopsSpeech
+                  - ChatPanelViewModel_SpokenReplies_SendMessage_StopsSpeech
+                  - ChatPanelViewModel_SpokenReplies_StopTurn_StopsSpeech
+                  - ChatPanelViewModel_SpokenReplies_ProjectClosed_StopsSpeech
+                  - ChatPanelViewModel_SpokenReplies_Dispose_StopsSpeech
+
+              - id: CanvasPilot-ChatPanel-OfferSpeechSetup
+                title: >-
+                  The ChatPanel shall show, in the card of the message, the notice of what to set up for spoken replies,
+                  announced politely to screen readers, with an Open Speech settings button that asks the window for the
+                  Speech page of the settings and a named close button.
+                justification: |
+                  The explanation must appear where the user turned the speaker on, and the way to fix it must be one
+                  click away; the window, not the panel, owns the settings dialog.
+                tests:
+                  - ChatPanelView_SpeakerButton_Unavailable_ShowsWhatToSetUpWithOpenSpeechSettings
+                  - ChatPanelViewModel_SpokenReplies_SpeechSetup_RaisesOpenSpeechSettingsRequested

@@ -261,6 +261,44 @@ public sealed class SettingsServiceTests : IDisposable
     }
 
     /// <summary>
+    ///     Test that the choice of spoken replies is saved, written under its camel-case name, and read back.
+    /// </summary>
+    [Fact]
+    public void SettingsService_SpeakReplies_SavedAndLoaded_IsKept()
+    {
+        // Arrange: a service whose settings have spoken replies on
+        var service = new SettingsService(SettingsFolder);
+        service.Load();
+
+        // Act: turn it on and read the file again in a new service
+        service.Update(settings => settings with { Speech = settings.Speech with { SpeakReplies = true, TtsModelId = "tts-one" } });
+        var text = File.ReadAllText(service.SettingsFilePath);
+        var reloaded = new SettingsService(SettingsFolder).Load();
+
+        // Assert: the file holds it and the new service has it, with the other speech settings
+        Assert.Contains("\"speakReplies\": true", text, StringComparison.Ordinal);
+        Assert.True(reloaded.Speech.SpeakReplies);
+        Assert.Equal("tts-one", reloaded.Speech.TtsModelId);
+    }
+
+    /// <summary>
+    ///     Test that a settings file written before the choice existed reads as spoken replies off.
+    /// </summary>
+    [Fact]
+    public void SettingsService_SpeakReplies_MissingFromTheFile_IsOff()
+    {
+        // Arrange: a file with speech settings but no choice of spoken replies
+        WriteSettingsFile("""{ "version": 1, "speech": { "ttsModelId": "tts-one" } }""");
+
+        // Act: load
+        var loaded = new SettingsService(SettingsFolder).Load();
+
+        // Assert: off, and the other speech settings are read
+        Assert.False(loaded.Speech.SpeakReplies);
+        Assert.Equal("tts-one", loaded.Speech.TtsModelId);
+    }
+
+    /// <summary>
     ///     Test that properties missing from the file take their default values.
     /// </summary>
     [Fact]

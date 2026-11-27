@@ -227,3 +227,14 @@ sections:
                 tests:
                   - SettingsService_SaveLoad_RecentProjectPicture_RoundTrips
                   - SettingsService_Load_RecentProjectPicture_KeepsOnlyListedProjectsAndRelativePaths
+
+              - id: CanvasPilot-SettingsService-KeepSpokenRepliesChoice
+                title: >-
+                  The SettingsService shall store with the speech settings whether replies are read aloud, read it back,
+                  and read a file that does not have it as off.
+                justification: |
+                  The speaker button must be in the state the user left it at the next start, and files written by earlier
+                  versions must give the default, which is off.
+                tests:
+                  - SettingsService_SpeakReplies_SavedAndLoaded_IsKept
+                  - SettingsService_SpeakReplies_MissingFromTheFile_IsOff

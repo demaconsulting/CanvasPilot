@@ -24,7 +24,8 @@ using DemaConsulting.Speech.AudioSubsystem;
 namespace DemaConsulting.CanvasPilot.SpeechSubsystem;
 
 /// <summary>
-///     Lists the audio devices through the DemaConsulting.Speech library's <see cref="AudioDeviceFactory" />. The
+///     Lists the audio devices and creates the microphone of dictation and the speakers of spoken replies through the
+///     DemaConsulting.Speech library's <see cref="AudioDeviceFactory" />. The
 ///     factory is created on first use, so starting the application never touches the audio backend. Every failure
 ///     of the backend, including a machine without audio hardware or without the native audio library, is returned
 ///     as an empty list with a problem text and never thrown.
@@ -42,6 +43,11 @@ public sealed class AudioDeviceService : IAudioDeviceService
     private const string NoMicrophoneMessage =
         "No microphone could be used. Connect one, and check that the operating system allows desktop applications "
         + "to use the microphone.";
+
+    /// <summary>
+    ///     Message used when the audio system answered but offered no usable speakers or headphones.
+    /// </summary>
+    internal const string NoSpeakersMessage = "No speakers or headphones could be used.";
 
     /// <summary>
     ///     The sample rate, in Hz, that capture devices are asked for. Speech models take 16 kHz mono audio, so asking
@@ -70,6 +76,11 @@ public sealed class AudioDeviceService : IAudioDeviceService
     private readonly Func<string?, IAudioCaptureDevice> _captureCreator;
 
     /// <summary>
+    ///     Creates a playback device for a chosen device name.
+    /// </summary>
+    private readonly Func<string?, IAudioPlaybackDevice> _playbackCreator;
+
+    /// <summary>
     ///     The application log, or <see langword="null" /> for none.
     /// </summary>
     private readonly RollingFileLogger? _logger;
@@ -90,6 +101,7 @@ public sealed class AudioDeviceService : IAudioDeviceService
         _playbackLister = () => Factory.PlaybackProbe.Enumerate();
         _refresher = () => Factory.RefreshDevices();
         _captureCreator = CreateLibraryCaptureDevice;
+        _playbackCreator = CreateLibraryPlaybackDevice;
     }
 
     /// <summary>
@@ -104,12 +116,17 @@ public sealed class AudioDeviceService : IAudioDeviceService
     ///     Creates a capture device for a device name, or <see langword="null" /> when the test does not create
     ///     capture devices; the service then reports that no capture device can be created.
     /// </param>
+    /// <param name="playbackCreator">
+    ///     Creates a playback device for a device name, or <see langword="null" /> when the test does not create
+    ///     playback devices; the service then reports that no playback device can be created.
+    /// </param>
     internal AudioDeviceService(
         Func<IReadOnlyList<AudioDeviceDescription>> captureLister,
         Func<IReadOnlyList<AudioDeviceDescription>> playbackLister,
         Action refresher,
         RollingFileLogger? logger = null,
-        Func<string?, IAudioCaptureDevice>? captureCreator = null)
+        Func<string?, IAudioCaptureDevice>? captureCreator = null,
+        Func<string?, IAudioPlaybackDevice>? playbackCreator = null)
     {
         ArgumentNullException.ThrowIfNull(captureLister);
         ArgumentNullException.ThrowIfNull(playbackLister);
@@ -121,6 +138,8 @@ public sealed class AudioDeviceService : IAudioDeviceService
         _logger = logger;
         _captureCreator = captureCreator
             ?? (_ => throw new NotSupportedException("This audio backend cannot create capture devices."));
+        _playbackCreator = playbackCreator
+            ?? (_ => throw new NotSupportedException("This audio backend cannot create playback devices."));
     }
 
     /// <summary>
@@ -160,6 +179,32 @@ public sealed class AudioDeviceService : IAudioDeviceService
     }
 
     /// <inheritdoc />
+    public PlaybackDeviceResult CreatePlaybackDevice(string? deviceName)
+    {
+        try
+        {
+            var device = _playbackCreator(deviceName);
+
+            // The library never throws for missing speakers: it hands back a device that says it is unavailable, and
+            // starting such a device would throw. Turning it into a result here keeps that out of the caller.
+            if (device is { IsAvailable: true })
+            {
+                return new PlaybackDeviceResult(device);
+            }
+
+            (device as IDisposable)?.Dispose();
+            return PlaybackDeviceResult.Unavailable(NoSpeakersMessage);
+        }
+        catch (Exception ex)
+        {
+            // The native audio library can fail in ways that differ by platform and machine; spoken replies must
+            // still be able to say what is wrong instead of failing.
+            LogProblem("Creating the playback device failed.", ex);
+            return PlaybackDeviceResult.Unavailable(Describe(ex));
+        }
+    }
+
+    /// <inheritdoc />
     public AudioDeviceSnapshot Refresh()
     {
         string? problem = null;
@@ -192,6 +237,20 @@ public sealed class AudioDeviceService : IAudioDeviceService
             ? AudioDeviceSelection.SystemDefault
             : new AudioDeviceSelection(deviceName);
         return Factory.CreateCaptureDevice(selection, AudioFormat.Mono(CaptureSampleRate));
+    }
+
+    /// <summary>
+    ///     Creates a playback device through the library factory for the chosen device name, in the device's own format,
+    ///     because the synthesis session converts the speech to whatever rate the device plays.
+    /// </summary>
+    /// <param name="deviceName">The chosen device name, or <see langword="null" /> or empty for the system default.</param>
+    /// <returns>The device, which may report that it is unavailable.</returns>
+    private IAudioPlaybackDevice CreateLibraryPlaybackDevice(string? deviceName)
+    {
+        var selection = string.IsNullOrWhiteSpace(deviceName)
+            ? AudioDeviceSelection.SystemDefault
+            : new AudioDeviceSelection(deviceName);
+        return Factory.CreatePlaybackDevice(selection, null);
     }
 
     /// <summary>

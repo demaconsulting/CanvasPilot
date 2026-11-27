@@ -561,6 +561,114 @@ public sealed class ChatSubsystemTests : IDisposable
     }
 
     /// <summary>
+    ///     Test that, with the speaker button on, the real panel over the real composer gives the reply of a live turn to the
+    ///     reply speaker sentence by sentence as it streams, as words only: no code block, no file name, no tool row, and no
+    ///     Markdown symbol.
+    /// </summary>
+    [Fact]
+    public async Task ChatSubsystem_SpeakReplies_StreamedReplyWithCode_SpeaksOnlyTheWordsSentenceBySentence()
+    {
+        // Arrange: the real units with a copilot and a reply speaker that records what it is given, and the button on
+        var token = TestContext.Current.CancellationToken;
+        var marks = new MarkRegistry();
+        var markImages = new MarkImageComposer(_renderer);
+        var speaker = new FakeReplySpeaker();
+        using var composer = new ComposerViewModel(new PayloadBuilder(markImages), marks, new FakeDictationService());
+        using var annotation = new AnnotationOverlayViewModel(marks, new FakeRenderedImageSource(), _ => { });
+        using var agent = new ControlledAgentService();
+        using var panel = new ChatPanelViewModel(composer, marks, annotation, markImages, agent: agent, clock: new ManualTimeProvider(), replySpeaker: speaker);
+        composer.SetProject(_project);
+        panel.SpokenReplies!.IsOn = true;
+        composer.InsertTyped("Draw a box");
+
+        // Act: send, and let the copilot stream a reply with code and a file, call a tool, and finish
+        await panel.SendCommand.ExecuteAsync(null);
+        agent.Emit(new AgentEvent.TextDelta("I will draw a **blue** box. "));
+        await WaitUntilAsync(() => speaker.Spoken.Count == 1, token);
+        var afterFirstSentence = speaker.Spoken.ToArray();
+        agent.Emit(
+            new AgentEvent.TextDelta("Here it is:\n\n```svg\n<svg><rect fill=\"blue\"/></svg>\n```\n\nI saved it as `box.svg`.\n"),
+            new AgentEvent.ToolStarted("c1", "project_write", "path=box.svg"),
+            new AgentEvent.FileWritten("box.svg", false),
+            new AgentEvent.ToolFinished("c1", "project_write", true, "File 'box.svg' created.", false),
+            new AgentEvent.TextDelta("## Done\n- The box is blue"),
+            new AgentEvent.Completed());
+        await panel.WaitForTurnAsync().WaitAsync(TimeSpan.FromSeconds(10), token);
+
+        // Assert: the first sentence was spoken while the reply streamed, and only words were spoken, in order
+        Assert.Equal(["I will draw a blue box."], afterFirstSentence);
+        Assert.Equal(["I will draw a blue box.", "Here it is:", "I saved it as.", "Done.", "The box is blue."], speaker.Spoken);
+        Assert.True(speaker.IsEnabled);
+    }
+
+    /// <summary>
+    ///     Test that the real panel stops the speech of the reply speaker when the user holds the talk button, sends a new
+    ///     message, or stops the turn, and that nothing is spoken while the talk button is held.
+    /// </summary>
+    [Fact]
+    public async Task ChatSubsystem_SpeakReplies_PushToTalkSendAndStop_SilenceTheSpeaker()
+    {
+        // Arrange: the real units with a copilot, a dictation service, and a reply speaker that is on
+        var token = TestContext.Current.CancellationToken;
+        var marks = new MarkRegistry();
+        var markImages = new MarkImageComposer(_renderer);
+        var speaker = new FakeReplySpeaker { IsEnabled = true };
+        var dictation = new FakeDictationService();
+        using var composer = new ComposerViewModel(new PayloadBuilder(markImages), marks, dictation);
+        using var annotation = new AnnotationOverlayViewModel(marks, new FakeRenderedImageSource(), _ => { });
+        using var agent = new ControlledAgentService();
+        using var panel = new ChatPanelViewModel(composer, marks, annotation, markImages, dictation, agent: agent, clock: new ManualTimeProvider(), replySpeaker: speaker);
+        composer.SetProject(_project);
+
+        // Act: a reply is spoken, then the user holds the talk button while the copilot writes on
+        composer.InsertTyped("Draw a box");
+        await panel.SendCommand.ExecuteAsync(null);
+        agent.Emit(new AgentEvent.TextDelta("First sentence. "));
+        await WaitUntilAsync(() => speaker.Spoken.Count == 1, token);
+        speaker.SetSpeaking(true);
+        var stopsBeforeTalk = speaker.Stops;
+        await panel.BeginPushToTalkAsync();
+        var stoppedByTalk = (speaker.Stops, speaker.IsSpeaking);
+        agent.Emit(new AgentEvent.TextDelta("Heard while talking. "), new AgentEvent.Completed());
+        await panel.WaitForTurnAsync().WaitAsync(TimeSpan.FromSeconds(10), token);
+        await panel.EndPushToTalkAsync();
+
+        // Act: send a new message, then stop its turn while speech plays
+        speaker.SetSpeaking(true);
+        composer.InsertTyped("Make it red");
+        await panel.SendCommand.ExecuteAsync(null);
+        var stoppedBySend = speaker.Stops;
+        agent.Emit(new AgentEvent.TextDelta("Second answer. "));
+        await WaitUntilAsync(() => speaker.Spoken.Count == 2, token);
+        speaker.SetSpeaking(true);
+        panel.StopCommand.Execute(null);
+        await panel.WaitForTurnAsync().WaitAsync(TimeSpan.FromSeconds(10), token);
+
+        // Assert: each interruption stopped the speech, and nothing heard while talking was spoken
+        Assert.Equal((stopsBeforeTalk + 1, false), stoppedByTalk);
+        Assert.True(stoppedBySend > stoppedByTalk.Stops);
+        Assert.True(speaker.Stops > stoppedBySend);
+        Assert.False(speaker.IsSpeaking);
+        Assert.Equal(["First sentence.", "Second answer."], speaker.Spoken);
+    }
+
+    /// <summary>
+    ///     Waits until a condition holds, polling it.
+    /// </summary>
+    /// <param name="condition">The condition.</param>
+    /// <param name="token">Cancels the wait.</param>
+    /// <returns>A task that completes when the condition holds.</returns>
+    private static async Task WaitUntilAsync(Func<bool> condition, CancellationToken token)
+    {
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(10);
+        while (!condition())
+        {
+            Assert.True(DateTime.UtcNow < deadline, "The condition did not hold in time.");
+            await Task.Delay(10, token);
+        }
+    }
+
+    /// <summary>
     ///     Lists the names of what is directly in a project folder, in order.
     /// </summary>
     /// <param name="folder">The folder of the project.</param>

@@ -201,3 +201,17 @@ sections:
               - CanvasPilot-AppearanceSettingsPage-AnnounceChosenEntries
             tests:
               - SettingsSubsystem_AnnounceChosenEntries_PageLists_ReadAsTheirShownWords
+
+          - id: CanvasPilot-Settings-RememberSpokenReplies
+            title: >-
+              The Settings subsystem shall keep whether the copilot's replies are read aloud with the other settings, so
+              that the choice survives a restart and a change of another setting does not lose it, and shall read a
+              settings file without the choice as replies not read aloud.
+            justification: |
+              Whether replies are spoken is a preference of the user that applies every time the application starts. The
+              settings dialog changes its own values only, and a settings file written before the choice existed must
+              keep working.
+            children:
+              - CanvasPilot-SettingsService-KeepSpokenRepliesChoice
+            tests:
+              - SettingsSubsystem_RememberSpokenReplies_ChoiceSurvivesReload

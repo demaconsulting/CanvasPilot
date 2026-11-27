@@ -8,7 +8,9 @@
 #   with the example and follow-up prompts, the composer card below it with the buttons that attach files, that listen
 #   while held, that send, and that stop the copilot, the banner of the readiness of the provider, the joining of the
 #   marks on the picture to the message, and the window that shows exactly what the assistant would receive for a
-#   message. It shows each completed reply of the copilot with its Markdown formatting drawn. It keeps the words of the
+#   message. It shows each completed reply of the copilot with its Markdown formatting drawn, and, with the speaker
+#   button beside the talk button (units SpokenReplies and SpokenReplyText), reads new replies aloud as words through
+#   the reply speaker of the Speech subsystem. It keeps the words of the
 #   conversation of each project on the user's computer, outside the project folder, restores them when the project is
 #   opened, and clears them on request. It uses the Composer, Annotation, Payload, and Speech subsystems, the Project
 #   information types, and the Agent subsystem through its contract only, and
@@ -279,6 +281,50 @@ sections:
               - CanvasPilot-ChatPanel-ShowWhyDictationCannotWork
             tests:
               - ChatSubsystem_HoldToTalk_DictatedWords_AreKeptAsDictatedInTheSentPayload
+
+          - id: CanvasPilot-Chat-SpeakReplies
+            title: >-
+              The Chat subsystem shall offer a speaker toggle button beside the talk button that, while it is on, gives
+              each new reply of a live turn to the reply speaker sentence by sentence as the reply streams, as words only
+              (without code blocks, code, file paths, web addresses, tables, or Markdown symbols, and never the tool
+              rows, the notices, the usage line, or restored history); that is a Stop button while speech plays; and that,
+              when replies cannot be read aloud, stays off and shows what to set up with a way to open the Speech page of
+              the settings.
+            justification: |
+              The user who listens instead of reading wants the answer as it is written, not minutes later when a turn
+              with drawing tools has ended, and wants to hear sentences rather than symbols. Only the reply itself is
+              conversation: tool rows, notices, and the cost of a turn are status for the eye, and history that was
+              already read must not be read again when a project opens. A toggle that cannot work must say why at the
+              place where the user turned it on.
+            children:
+              - CanvasPilot-ChatPanel-SpeakerButton
+              - CanvasPilot-ChatPanel-SpeakNewReplies
+              - CanvasPilot-ChatPanel-OfferSpeechSetup
+              - CanvasPilot-SpokenReplies-ToggleSpokenReplies
+              - CanvasPilot-SpokenReplies-ExplainWhatToSetUp
+              - CanvasPilot-SpokenReplies-SpeakSentencesAsTheyArrive
+              - CanvasPilot-SpokenReplies-FollowSpeakingState
+              - CanvasPilot-SpokenReplyText-ReadMarkdownAsWords
+              - CanvasPilot-SpokenReplyText-LeaveOutCodeAndPaths
+              - CanvasPilot-SpokenReplyText-ReleaseFinishedSentences
+            tests:
+              - ChatSubsystem_SpeakReplies_StreamedReplyWithCode_SpeaksOnlyTheWordsSentenceBySentence
+
+          - id: CanvasPilot-Chat-InterruptSpokenReplies
+            title: >-
+              The Chat subsystem shall stop the speech of the replies at once when the user uses the Stop of the speaker
+              button, starts to talk with the talk button or key, sends a message, stops the turn of the copilot, clears
+              the chat history, or closes or changes the project, shall not speak the rest of a turn whose speech was
+              stopped, and shall speak nothing new while the user holds the talk control.
+            justification: |
+              A voice that keeps talking when the user takes the turn gets in the way, and speech that reaches the
+              microphone while the user dictates would be written into the message. Speech of a turn that the user
+              silenced must not come back with the next sentence; the next message starts a new turn that is spoken.
+            children:
+              - CanvasPilot-ChatPanel-StopSpeechOnInterruptions
+              - CanvasPilot-SpokenReplies-StopAtOnce
+            tests:
+              - ChatSubsystem_SpeakReplies_PushToTalkSendAndStop_SilenceTheSpeaker
 
           - id: CanvasPilot-Chat-InspectPayload
             title: >-

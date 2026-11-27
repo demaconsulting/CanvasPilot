@@ -20,6 +20,7 @@
 
 using DemaConsulting.Speech.ModelManagementSubsystem;
 using DemaConsulting.Speech.RecognitionSubsystem;
+using DemaConsulting.Speech.SynthesisSubsystem;
 
 namespace DemaConsulting.CanvasPilot.SpeechSubsystem;
 
@@ -133,12 +134,89 @@ public sealed record RecognizerLoadResult(RecognizerLoadStatus Status, ISpeechRe
 }
 
 /// <summary>
+///     Why a speech synthesizer could not be loaded.
+/// </summary>
+public enum SynthesizerLoadStatus
+{
+    /// <summary>The synthesizer is loaded and can create sessions.</summary>
+    Loaded,
+
+    /// <summary>
+    ///     The model is not in the catalog, is not a text-to-speech model, or is not installed in the model store.
+    /// </summary>
+    ModelNotInstalled,
+
+    /// <summary>
+    ///     The model is installed but its speech engine could not be started, for example because the speech runtime
+    ///     failed to load.
+    /// </summary>
+    EngineUnavailable,
+}
+
+/// <summary>
+///     The outcome of loading a speech synthesizer: the engine, or the reason there is none.
+/// </summary>
+/// <param name="Status">How the load ended.</param>
+/// <param name="Engine">
+///     The loaded engine, which the caller owns and must dispose, or <see langword="null" /> when
+///     <paramref name="Status" /> is not <see cref="SynthesizerLoadStatus.Loaded" />.
+/// </param>
+/// <param name="Problem">The explanation when there is no engine, or an empty string.</param>
+public sealed record SynthesizerLoadResult(SynthesizerLoadStatus Status, ISpeechSynthesizerEngine? Engine, string Problem = "")
+{
+    /// <summary>
+    ///     Gets a value indicating whether an engine was loaded.
+    /// </summary>
+    public bool IsLoaded => Status == SynthesizerLoadStatus.Loaded;
+
+    /// <summary>
+    ///     Creates a result for a loaded engine.
+    /// </summary>
+    /// <param name="engine">The engine.</param>
+    /// <returns>The result.</returns>
+    public static SynthesizerLoadResult Success(ISpeechSynthesizerEngine engine)
+    {
+        return new SynthesizerLoadResult(SynthesizerLoadStatus.Loaded, engine);
+    }
+
+    /// <summary>
+    ///     Creates a result for an engine that could not be loaded.
+    /// </summary>
+    /// <param name="status">Why; not <see cref="SynthesizerLoadStatus.Loaded" />.</param>
+    /// <param name="problem">The explanation.</param>
+    /// <returns>The result.</returns>
+    public static SynthesizerLoadResult Failure(SynthesizerLoadStatus status, string problem)
+    {
+        return new SynthesizerLoadResult(status, null, problem);
+    }
+}
+
+/// <summary>
 ///     Lists the speech models, downloads them into the shared per-user model store, and loads the installed
-///     speech-to-text models. Failures are results and messages, never exceptions, so a blocked network, a damaged
-///     store, or a missing speech runtime cannot crash the application.
+///     speech-to-text and text-to-speech models. Failures are results and messages, never exceptions, so a blocked
+///     network, a damaged store, or a missing speech runtime cannot crash the application.
 /// </summary>
 public interface ISpeechModelService
 {
+    /// <summary>
+    ///     Loads the speech engine of an installed text-to-speech model, with the speaker and the other settings of the
+    ///     model fixed at load. Loading is the expensive step of speaking, so the caller keeps the engine for as long as it
+    ///     may speak with the same settings.
+    /// </summary>
+    /// <param name="modelId">The identifier of the text-to-speech model.</param>
+    /// <param name="storedParameters">
+    ///     The stored values of the model's tunable settings (such as the speaker) as invariant-culture strings, by
+    ///     parameter identifier, or <see langword="null" /> for the model's defaults. A value that is not a value of the
+    ///     parameter is ignored.
+    /// </param>
+    /// <param name="cancellationToken">Cancels the load.</param>
+    /// <returns>The engine, or no engine with the reason; a cancelled token ends in an exception.</returns>
+    /// <exception cref="OperationCanceledException">Thrown when <paramref name="cancellationToken" /> is cancelled.</exception>
+    Task<SynthesizerLoadResult> LoadSynthesizerAsync(
+        string modelId,
+        IReadOnlyDictionary<string, string>? storedParameters,
+        CancellationToken cancellationToken);
+
     /// <summary>
     ///     Loads the speech engine of an installed speech-to-text model. Loading is the expensive step of speech
     ///     recognition, so the caller keeps the engine for as long as it may recognize speech.

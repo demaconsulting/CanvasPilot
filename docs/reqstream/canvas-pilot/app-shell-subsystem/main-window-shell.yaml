@@ -421,3 +421,14 @@ sections:
                   - MainWindowShell_OpenProject_TwoProjects_EachOpensAtItsOwnPicture
                   - MainWindowShell_NewProject_NothingRemembered_SelectsNothing
                   - MainWindowView_OpenProject_FromWelcomeCardAndRecentMenu_ShowsTheLastShownPicture
+
+              - id: CanvasPilot-MainWindowShell-OpenSettingsAtPage
+                title: >-
+                  The MainWindowShell shall open the settings dialog at the page that a caller asks for, at the first page
+                  when no page matches, and shall tell the pages when the dialog closes.
+                justification: |
+                  A notice that says what to set up must take the user straight to the page that sets it up, such as the
+                  Speech page for spoken replies, instead of making the user look for it.
+                tests:
+                  - MainWindowShell_OpenSettingsPage_MatchingPage_IsSelected
+                  - MainWindowShell_OpenSettingsPage_NoMatchingPage_ShowsTheFirstPage

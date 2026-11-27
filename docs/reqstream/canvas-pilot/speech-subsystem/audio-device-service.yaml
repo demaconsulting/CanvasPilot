@@ -87,3 +87,28 @@ sections:
                 tests:
                   - AudioDeviceService_CreateCaptureDevice_UnavailableDeviceOrBackendFailure_ReturnsProblem
                   - AudioDeviceService_CreateCaptureDevice_NoCreatorConfigured_ReturnsProblem
+
+              - id: CanvasPilot-AudioDeviceService-CreatePlaybackDevice
+                title: >-
+                  The AudioDeviceService shall create the playback device of the speakers that the user chose by name, or
+                  of the system default speakers when no name is chosen or the chosen ones are no longer connected, in the
+                  device's own format, and shall hand it over not yet started for the synthesis session to start and stop.
+                justification: |
+                  Spoken replies play through the speakers or headphones that the user chose on the Speech page. Headphones
+                  that were unplugged since must not silence the feature, and the synthesis session converts the speech to
+                  whatever rate the device plays.
+                children:
+                  - CanvasPilot-OTS-Speech-CreatePlaybackDevice
+                tests:
+                  - AudioDeviceService_CreatePlaybackDevice_AvailableDevice_ReturnsIt
+
+              - id: CanvasPilot-AudioDeviceService-ExplainMissingSpeakers
+                title: >-
+                  The AudioDeviceService shall return speakers that cannot be used, because the audio system fails or
+                  offers none, as a result with an explanation, shall record a failure in the log, and shall not throw.
+                justification: |
+                  A machine without speakers, or whose audio system fails, must be told so when a reply is to be read
+                  aloud, not crash in the middle of a conversation.
+                tests:
+                  - AudioDeviceService_CreatePlaybackDevice_UnavailableDevice_ExplainsMissingSpeakers
+                  - AudioDeviceService_CreatePlaybackDevice_BackendThrows_ReturnsTheProblem

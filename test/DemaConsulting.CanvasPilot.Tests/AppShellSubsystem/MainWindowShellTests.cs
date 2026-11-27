@@ -935,6 +935,53 @@ public sealed class MainWindowShellTests : IDisposable
     }
 
     /// <summary>
+    ///     Test that Settings can be opened at a chosen page, as the notice of the spoken replies opens the Speech page, and
+    ///     that the pages are told when it closed.
+    /// </summary>
+    [Fact]
+    public async Task MainWindowShell_OpenSettingsPage_MatchingPage_IsSelected()
+    {
+        // Arrange: a shell with three settings pages, and the page that is shown when the dialog opens
+        var first = new FakeSettingsPage("First");
+        var speech = new FakeSettingsPage("Speech");
+        var last = new FakeSettingsPage("Last");
+        var shell = CreateShell(pages: [first, speech, last]);
+        ISettingsPage? shown = null;
+        _dialogs.OnSettings = dialog => shown = dialog.SelectedPage;
+
+        // Act: open the settings at the Speech page
+        await shell.OpenSettingsPageAsync(page => page.Title == "Speech");
+
+        // Assert: the dialog opened at that page over all the pages, and the pages were told it closed
+        Assert.Equal(1, _dialogs.SettingsCount);
+        Assert.Same(speech, shown);
+        Assert.Equal([first, speech, last], _dialogs.LastSettings!.Pages);
+        Assert.Equal(1, speech.ClosedCount);
+    }
+
+    /// <summary>
+    ///     Test that opening the settings at a page that is not there opens them at the first page, and that a missing test
+    ///     of the page is refused.
+    /// </summary>
+    [Fact]
+    public async Task MainWindowShell_OpenSettingsPage_NoMatchingPage_ShowsTheFirstPage()
+    {
+        // Arrange: a shell with two settings pages
+        var first = new FakeSettingsPage("First");
+        var second = new FakeSettingsPage("Second");
+        var shell = CreateShell(pages: [first, second]);
+        ISettingsPage? shown = null;
+        _dialogs.OnSettings = dialog => shown = dialog.SelectedPage;
+
+        // Act: open the settings at a page that does not exist
+        await shell.OpenSettingsPageAsync(page => page.Title == "Speech");
+
+        // Assert: the dialog opened at the first page
+        Assert.Same(first, shown);
+        await Assert.ThrowsAsync<ArgumentNullException>(() => shell.OpenSettingsPageAsync(null!));
+    }
+
+    /// <summary>
     ///     Test that About shows the About dialog.
     /// </summary>
     [Fact]

@@ -591,7 +591,7 @@ public sealed class DictationService : IDictationService, IDisposable
     /// <param name="modelId">The model identifier.</param>
     /// <param name="stored">The stored parameter values, or <see langword="null" />.</param>
     /// <returns>The key.</returns>
-    private static string BuildEngineKey(string modelId, IReadOnlyDictionary<string, string>? stored)
+    internal static string BuildEngineKey(string modelId, IReadOnlyDictionary<string, string>? stored)
     {
         if (stored is null || stored.Count == 0)
         {

@@ -345,8 +345,9 @@
     </ItemsControl>
 
     <!-- The message being written: a card with the editing control (words and chips, with the words that are being recognized
-         above them), and under it the attach button, the talk button with its key, the hint, and Send. The card has the
-         focus ring and a soft glow while the editor has the focus. -->
+         above them), the notice of what to set up for spoken replies, and under it the attach button, the talk button with
+         its key, the speaker button, the hint, and Send. The card has the focus ring and a soft glow while the editor has the
+         focus. -->
     <Border Name="ComposerCard"
             Classes="composer"
             Grid.Row="5"
@@ -356,15 +357,63 @@
             CornerRadius="{DynamicResource CpRadiusCard}"
             Background="{DynamicResource CpSurfaceRaised}"
             BorderBrush="{DynamicResource CpBorderStrong}">
-      <Grid RowDefinitions="*,Auto">
+      <Grid RowDefinitions="*,Auto,Auto">
         <composer:ComposerEditorView Name="ComposerView"
                                      MaxHeight="240"
                                      Margin="0,0,4,0"
                                      DataContext="{Binding Composer}" />
 
-        <Grid Grid.Row="1"
+        <!-- What to set up before replies can be read aloud, with the way to the Speech page; shown when the speaker button
+             was turned on without a text-to-speech model or speakers, or when speaking failed -->
+        <Border Name="SpeechSetupNotice"
+                Grid.Row="1"
+                AutomationProperties.AutomationId="ChatSpeechSetupNotice"
+                AutomationProperties.LiveSetting="Polite"
+                Margin="0,6,4,0"
+                Padding="10,8"
+                CornerRadius="{DynamicResource CpRadiusInput}"
+                Background="{DynamicResource CpWarningTint}"
+                IsVisible="{Binding SpokenReplies.HasSetupMessage, FallbackValue=False}">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+            <PathIcon Classes="icon"
+                      VerticalAlignment="Top"
+                      Margin="0,2,0,0"
+                      Foreground="{DynamicResource CpWarning}"
+                      Data="{DynamicResource CpIconWarning}" />
+            <StackPanel Grid.Column="1" Spacing="6">
+              <SelectableTextBlock Name="SpeechSetupText"
+                                   AutomationProperties.AutomationId="ChatSpeechSetupMessage"
+                                   FontSize="{DynamicResource CpFontSmall}"
+                                   Foreground="{DynamicResource CpTextPrimary}"
+                                   TextWrapping="Wrap"
+                                   Text="{Binding SpokenReplies.SetupMessage, FallbackValue=''}" />
+              <Button Name="SpeechSetupOpenSettingsButton"
+                      AutomationProperties.AutomationId="ChatSpeechSetupOpenSettingsButton"
+                      HorizontalAlignment="Left"
+                      Theme="{DynamicResource PillButton}"
+                      MinHeight="26"
+                      Content="Open Speech settings"
+                      Command="{Binding SpokenReplies.OpenSpeechSettingsCommand}"
+                      ToolTip.Tip="Open the Speech page of the settings to choose a text-to-speech model, a voice, and speakers" />
+            </StackPanel>
+            <Button Name="SpeechSetupDismissButton"
+                    Grid.Column="2"
+                    VerticalAlignment="Top"
+                    AutomationProperties.AutomationId="ChatSpeechSetupDismissButton"
+                    AutomationProperties.Name="Close"
+                    Theme="{DynamicResource IconButton}"
+                    MinWidth="28"
+                    MinHeight="28"
+                    Command="{Binding SpokenReplies.DismissSetupCommand}"
+                    ToolTip.Tip="Close this notice">
+              <PathIcon Classes="icon" Data="{DynamicResource CpIconDismiss}" />
+            </Button>
+          </Grid>
+        </Border>
+
+        <Grid Grid.Row="2"
               Margin="0,6,0,0"
-              ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto">
+              ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto">
           <Button Name="AttachButton"
                   Grid.Column="0"
                   AutomationProperties.AutomationId="ChatAttachButton"
@@ -401,8 +450,32 @@
                        Text="{Binding TalkKeyText}" />
           </Border>
 
+          <!-- Spoken replies: a toggle whose state says whether replies are read aloud, with a speaker icon that is crossed
+               out while it is off; while speech plays it is a Stop button with the stop icon and the name "Stop speaking" -->
+          <ToggleButton Name="SpeakRepliesButton"
+                        Grid.Column="3"
+                        Margin="4,0,0,0"
+                        AutomationProperties.AutomationId="ChatSpeakRepliesButton"
+                        AutomationProperties.Name="{Binding SpokenReplies.ButtonName, FallbackValue='Read replies aloud'}"
+                        Theme="{DynamicResource ToolToggle}"
+                        IsVisible="{Binding HasSpokenReplies}"
+                        IsChecked="{Binding SpokenReplies.IsOn, Mode=TwoWay, FallbackValue=False}"
+                        ToolTip.Tip="{Binding SpokenReplies.ToolTip, FallbackValue=''}">
+            <Panel>
+              <PathIcon Classes="icon"
+                        Data="{DynamicResource CpIconSpeaker2}"
+                        IsVisible="{Binding SpokenReplies.ShowSpeakerOnIcon, FallbackValue=False}" />
+              <PathIcon Classes="icon"
+                        Data="{DynamicResource CpIconSpeakerOff}"
+                        IsVisible="{Binding SpokenReplies.ShowSpeakerOffIcon, FallbackValue=True}" />
+              <PathIcon Classes="icon"
+                        Data="{DynamicResource CpIconStop}"
+                        IsVisible="{Binding SpokenReplies.ShowStopIcon, FallbackValue=False}" />
+            </Panel>
+          </ToggleButton>
+
           <TextBlock Name="SendHintText"
-                     Grid.Column="4"
+                     Grid.Column="5"
                      AutomationProperties.AutomationId="ChatSendHint"
                      Margin="0,0,8,0"
                      VerticalAlignment="Center"
@@ -410,7 +483,7 @@
                      Foreground="{DynamicResource CpTextTertiary}"
                      Text="Enter to send" />
           <Button Name="SendButton"
-                  Grid.Column="5"
+                  Grid.Column="6"
                   AutomationProperties.AutomationId="ChatSendButton"
                   AutomationProperties.Name="Send"
                   Theme="{DynamicResource IconButton}"

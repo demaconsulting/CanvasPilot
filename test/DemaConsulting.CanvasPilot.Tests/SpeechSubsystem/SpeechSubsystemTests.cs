@@ -269,6 +269,104 @@ public sealed class SpeechSubsystemTests : IDisposable
     }
 
     /// <summary>
+    ///     Test that spoken replies, with the real model service, audio service, reply speaker, and speech library pipeline
+    ///     over a managed voice and a recording playback device, speak each text through the chosen device with the chosen
+    ///     speaker, sentence by sentence. No native speech runtime, model download, or speakers are used.
+    /// </summary>
+    [Fact]
+    public async Task SpeechSubsystem_SpeakReplies_ManagedModel_PlaysTextThroughTheChosenDevice()
+    {
+        // Arrange: settings that choose the managed voice, its second speaker, and named speakers; the voice installed in
+        // a temporary store; and a recording device standing in for the speakers
+        var settings = new SettingsService(Path.Combine(_tempRoot, "settings"));
+        settings.Save(new AppSettings
+        {
+            Speech = new SpeechSettings
+            {
+                TtsModelId = "tts-fake",
+                PlaybackDevice = "Desk speakers",
+                ModelParameters = new Dictionary<string, IReadOnlyDictionary<string, string>>
+                {
+                    ["tts-fake"] = new Dictionary<string, string> { [FakeSynthesisModel.SpeakerParameter] = "1" },
+                },
+            },
+        });
+        var model = new FakeSynthesisModel("tts-fake");
+        DictationTestFiles.InstallModel(Path.Combine(_tempRoot, "models"), "tts-fake");
+        using var models = new SpeechModelService(
+            () => new SpeechModelCatalog(new SpeechModelStoreOptions { RootPathOverride = Path.Combine(_tempRoot, "models") }).AddModels(model));
+        var devices = new System.Collections.Concurrent.ConcurrentQueue<RecordingPlaybackDevice>();
+        var audio = new AudioDeviceService(
+            () => [],
+            () => [SpeechTestData.Playback("Desk speakers")],
+            () => { },
+            playbackCreator: name =>
+            {
+                var device = new RecordingPlaybackDevice(name ?? string.Empty);
+                devices.Enqueue(device);
+                return device;
+            });
+        using var speaker = new ReplySpeaker(settings, models, audio, logger: null, findMissingRuntimeFiles: () => []);
+
+        // Act: check, then speak two sentences and wait for them to be played
+        var availability = speaker.CheckAvailability();
+        speaker.Speak("The title is larger now. The box is blue.");
+        await ReplySpeakerHarness.WaitUntilAsync(() => !speaker.IsSpeaking, "the speech to end");
+
+        // Assert: speech was available, each sentence was synthesized with the chosen speaker, and the audio went to the
+        // chosen device, which was started and stopped
+        Assert.True(availability.IsAvailable);
+        var generated = model.Backend.Generated.ToArray();
+        Assert.Contains(generated, item => item.Text.Contains("title is larger", StringComparison.Ordinal));
+        Assert.Contains(generated, item => item.Text.Contains("box is blue", StringComparison.Ordinal));
+        Assert.True(generated.Length >= 2);
+        Assert.All(generated, item => Assert.Equal(1, item.SpeakerId));
+        var device = Assert.Single(devices);
+        Assert.Equal("Desk speakers", device.Name);
+        Assert.True(device.Starts >= 1);
+        Assert.True(device.Stops >= 1);
+        Assert.True(device.SamplesWritten > 0);
+    }
+
+    /// <summary>
+    ///     Test that every state in which replies cannot be read aloud is explained through the real services, each with
+    ///     its own reason, without loading an engine.
+    /// </summary>
+    [Fact]
+    public void SpeechSubsystem_SpeakReplies_UnavailableStates_AreExplainedWithoutLoadingAnEngine()
+    {
+        // Arrange: an installed voice that counts its loads, an uninstalled voice, and audio services with and without
+        // speakers
+        var settings = new SettingsService(Path.Combine(_tempRoot, "settings"));
+        var model = new FakeSynthesisModel("tts-fake");
+        var absent = new FakeSynthesisModel("tts-absent");
+        DictationTestFiles.InstallModel(Path.Combine(_tempRoot, "models"), "tts-fake");
+        using var models = new SpeechModelService(
+            () => new SpeechModelCatalog(new SpeechModelStoreOptions { RootPathOverride = Path.Combine(_tempRoot, "models") }).AddModels(model, absent));
+        var withSpeakers = new AudioDeviceService(() => [], () => [SpeechTestData.Playback("Speakers")], () => { });
+        var withoutSpeakers = new AudioDeviceService(() => [], () => [], () => { });
+        using var present = new ReplySpeaker(settings, models, withSpeakers, logger: null, findMissingRuntimeFiles: () => []);
+        using var missingRuntime = new ReplySpeaker(settings, models, withSpeakers, logger: null, findMissingRuntimeFiles: () => ["onnxruntime.dll"]);
+        using var noSpeakers = new ReplySpeaker(settings, models, withoutSpeakers, logger: null, findMissingRuntimeFiles: () => []);
+
+        // Act: ask in each state
+        var noModel = present.CheckAvailability();
+        settings.Save(new AppSettings { Speech = new SpeechSettings { TtsModelId = "tts-absent" } });
+        var notInstalled = present.CheckAvailability();
+        settings.Save(new AppSettings { Speech = new SpeechSettings { TtsModelId = "tts-fake" } });
+        var noRuntime = missingRuntime.CheckAvailability();
+        var noDevice = noSpeakers.CheckAvailability();
+
+        // Assert: each state has its own reason and message, and no engine was loaded
+        Assert.Equal(SpokenReplyAvailabilityReason.NoModelChosen, noModel.Reason);
+        Assert.Equal(SpokenReplyAvailabilityReason.ModelNotInstalled, notInstalled.Reason);
+        Assert.Equal(SpokenReplyAvailabilityReason.SpeechRuntimeMissing, noRuntime.Reason);
+        Assert.Equal(SpokenReplyAvailabilityReason.NoPlaybackDevice, noDevice.Reason);
+        Assert.Equal(4, new[] { noModel, notInstalled, noRuntime, noDevice }.Select(result => result.Message).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(0, model.BackendsCreated + absent.BackendsCreated);
+    }
+
+    /// <summary>
     ///     Creates a speech model service over a library catalog in the temporary store with one recognition model
     ///     and one synthesis model that declares a choice.
     /// </summary>

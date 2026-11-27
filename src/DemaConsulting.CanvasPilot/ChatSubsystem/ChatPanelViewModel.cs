@@ -92,6 +92,14 @@ namespace DemaConsulting.CanvasPilot.ChatSubsystem;
 ///         shown, or a shape is being drawn), an information notice in the transcript says so and what to do.
 ///     </para>
 ///     <para>
+///         <b>Spoken replies.</b> When the panel is given a reply speaker, <see cref="SpokenReplies" /> is the speaker button
+///         beside the talk button and the notice of what to set up. The panel gives it the replies that stream in a live
+///         turn (never restored history, tool rows, notices, or the usage caption), and stops the speech when the user
+///         starts to talk, sends a message, stops the turn, or the project closes or changes.
+///         <see cref="OpenSpeechSettingsRequested" /> is raised when the user asks, from the notice, for the Speech page of
+///         the settings.
+///     </para>
+///     <para>
 ///         The class is owned by the user interface thread. It does not own the composer, the registry, the layer, or the
 ///         copilot; the composition root does.
 ///     </para>
@@ -254,6 +262,11 @@ public sealed partial class ChatPanelViewModel : ObservableObject, IPushToTalkTa
     private readonly EventHandler<MessageSentEventArgs> _messageSent;
 
     /// <summary>
+    ///     The replies of the live turn that are followed for the spoken replies.
+    /// </summary>
+    private readonly List<AssistantReplyViewModel> _followedReplies = [];
+
+    /// <summary>
     ///     The folder of the project the transcript belongs to, or <see langword="null" /> when none was open.
     /// </summary>
     private string? _transcriptProject;
@@ -311,7 +324,8 @@ public sealed partial class ChatPanelViewModel : ObservableObject, IPushToTalkTa
     /// <param name="projects">The project service, which tells which project is open and so where its history is kept, or <see langword="null" /> for none: nothing is then saved or restored.</param>
     /// <param name="talkKey">The talk key that the hints show, or <see langword="null" /> for the default key.</param>
     /// <param name="pictureFilter">Tells which files are drawings, so that the prompts can follow whether the project folder holds one, or <see langword="null" /> for no search of the folder: a picture that is shown, or a drawing that the copilot wrote, still counts.</param>
-    /// <exception cref="ArgumentNullException">Thrown when an argument other than the dictation service, the logger, the copilot, the clock, the history store, the project service, the talk key, and the picture filter is <see langword="null" />.</exception>
+    /// <param name="replySpeaker">Reads the copilot's replies aloud and keeps the choice, or <see langword="null" /> for none: the panel then has no speaker button.</param>
+    /// <exception cref="ArgumentNullException">Thrown when an argument other than the dictation service, the logger, the copilot, the clock, the history store, the project service, the talk key, the picture filter, and the reply speaker is <see langword="null" />.</exception>
     public ChatPanelViewModel(
         ComposerViewModel composer,
         MarkRegistry marks,
@@ -324,7 +338,8 @@ public sealed partial class ChatPanelViewModel : ObservableObject, IPushToTalkTa
         IChatHistoryStore? history = null,
         IProjectService? projects = null,
         PushToTalkSetting? talkKey = null,
-        IImageSourceFilter? pictureFilter = null)
+        IImageSourceFilter? pictureFilter = null,
+        IReplySpeaker? replySpeaker = null)
     {
         ArgumentNullException.ThrowIfNull(composer);
         ArgumentNullException.ThrowIfNull(marks);
@@ -343,7 +358,7 @@ public sealed partial class ChatPanelViewModel : ObservableObject, IPushToTalkTa
         _talkKey.PropertyChanged += OnTalkKeyChanged;
         _clock = clock ?? TimeProvider.System;
         Transcript = [];
-        _sink = new TranscriptSink(Transcript);
+        _sink = new TranscriptSink(Transcript, OnLiveRowAdded);
         Transcript.CollectionChanged += (_, _) =>
         {
             MarkGroupStarts();
@@ -356,6 +371,13 @@ public sealed partial class ChatPanelViewModel : ObservableObject, IPushToTalkTa
         CheckAgainCommand = new AsyncRelayCommand(RefreshReadinessAsync);
         ClearHistoryCommand = new RelayCommand(ClearHistory);
         CollapseCommand = new RelayCommand(() => CollapseRequested?.Invoke(this, EventArgs.Empty));
+
+        // With a reply speaker, the replies of live turns can be read aloud with the speaker button
+        if (replySpeaker is not null)
+        {
+            SpokenReplies = new SpokenRepliesViewModel(replySpeaker, logger);
+            SpokenReplies.OpenSpeechSettingsRequested += OnOpenSpeechSettingsRequested;
+        }
 
         // With a copilot, a sent message starts a turn whose rows follow the entry of the message
         if (agent is not null)
@@ -402,6 +424,24 @@ public sealed partial class ChatPanelViewModel : ObservableObject, IPushToTalkTa
     ///     Raised when the user asks to hide the chat column with the button of the header. The workspace handles it.
     /// </summary>
     public event EventHandler? CollapseRequested;
+
+    /// <summary>
+    ///     Raised when the user asks, from the notice of the spoken replies, to open the Speech page of the settings. The
+    ///     window shell handles it.
+    /// </summary>
+    public event EventHandler? OpenSpeechSettingsRequested;
+
+    /// <summary>
+    ///     Gets the speaker button and the notice of what to set up for reading the replies aloud, or
+    ///     <see langword="null" /> when the panel has no reply speaker.
+    /// </summary>
+    public SpokenRepliesViewModel? SpokenReplies { get; }
+
+    /// <summary>
+    ///     Gets a value indicating whether the speaker button is shown: the panel has a reply speaker and a copilot whose
+    ///     replies it can read.
+    /// </summary>
+    public bool HasSpokenReplies => SpokenReplies is not null && HasCopilot;
 
     /// <summary>
     ///     Gets the composer of the message, which the panel's editing control shows.
@@ -694,7 +734,12 @@ public sealed partial class ChatPanelViewModel : ObservableObject, IPushToTalkTa
     ///     Stops the turn of the copilot that runs, if any. The text written so far is kept and marked as stopped, and the
     ///     composer can send again when the turn has ended, which is soon.
     /// </summary>
-    public void Stop() => _runner?.Stop();
+    public void Stop()
+    {
+        // Stopping the copilot also silences what it said
+        SpokenReplies?.StopSpeaking();
+        _runner?.Stop();
+    }
 
     /// <summary>
     ///     Gets a task that completes when the latest turn has ended; it is completed when no turn was started.
@@ -766,7 +811,12 @@ public sealed partial class ChatPanelViewModel : ObservableObject, IPushToTalkTa
     ///     it cannot, says why and what to do in its status text, which the panel shows; it never throws for that.
     /// </summary>
     /// <returns>A task that completes when listening has started or has been found impossible.</returns>
-    public Task BeginPushToTalkAsync() => _composer.BeginPushToTalkAsync();
+    public Task BeginPushToTalkAsync()
+    {
+        // The microphone must not hear the spoken reply, and the user who talks wants the copilot to be quiet
+        SpokenReplies?.StopSpeaking();
+        return _composer.BeginPushToTalkAsync();
+    }
 
     /// <summary>
     ///     Stops listening because the talk button was released and adds what was said to the message as one block. A
@@ -836,6 +886,15 @@ public sealed partial class ChatPanelViewModel : ObservableObject, IPushToTalkTa
         {
             _agent.FileWritten -= OnFileWritten;
         }
+
+        // The speech stops with the panel
+        StopFollowingReplies();
+        if (SpokenReplies is not null)
+        {
+            SpokenReplies.OpenSpeechSettingsRequested -= OnOpenSpeechSettingsRequested;
+            SpokenReplies.Dispose();
+        }
+
         if (_runner is not null)
         {
             // Nothing is added to a transcript that is dropped, and a turn that is still running is stopped
@@ -903,6 +962,11 @@ public sealed partial class ChatPanelViewModel : ObservableObject, IPushToTalkTa
 
             case nameof(ComposerViewModel.IsDictating):
                 OnPropertyChanged(nameof(IsTalking));
+                if (SpokenReplies is not null)
+                {
+                    SpokenReplies.IsListening = _composer.IsDictating;
+                }
+
                 break;
 
             case nameof(ComposerViewModel.DictationState):
@@ -916,6 +980,10 @@ public sealed partial class ChatPanelViewModel : ObservableObject, IPushToTalkTa
                 {
                     _transcriptProject = _composer.ProjectFolder;
                     _generation++;
+
+                    // What the copilot said in the old project is not read on
+                    SpokenReplies?.StopSpeaking();
+                    StopFollowingReplies();
 
                     // A turn of the old project is stopped, and what it still says is dropped until it has ended
                     if (_runner is { IsBusy: true })
@@ -945,6 +1013,10 @@ public sealed partial class ChatPanelViewModel : ObservableObject, IPushToTalkTa
     /// <param name="message">The message.</param>
     private void OnMessageSent(SentMessage message)
     {
+        // A new message silences the answer to the last one; the answer to this one is spoken
+        SpokenReplies?.BeginTurn();
+        StopFollowingReplies();
+
         var session = _session;
         var generation = _generation;
         var start = AppendEntry(message);
@@ -1090,6 +1162,8 @@ public sealed partial class ChatPanelViewModel : ObservableObject, IPushToTalkTa
     private void ClearHistory()
     {
         _generation++;
+        SpokenReplies?.StopSpeaking();
+        StopFollowingReplies();
         if (_runner is { IsBusy: true })
         {
             _sink.Discarding = true;
@@ -1166,6 +1240,70 @@ public sealed partial class ChatPanelViewModel : ObservableObject, IPushToTalkTa
     ///     Tells the shell that the user asked to open the settings.
     /// </summary>
     private void RaiseOpenSettings() => OpenSettingsRequested?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>
+    ///     Tells the shell that the user asked, from the notice of the spoken replies, for the Speech page of the settings.
+    /// </summary>
+    /// <param name="sender">The spoken replies.</param>
+    /// <param name="e">Nothing.</param>
+    private void OnOpenSpeechSettingsRequested(object? sender, EventArgs e) => OpenSpeechSettingsRequested?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>
+    ///     Follows a reply that a live turn added, so that its sentences can be read aloud as they stream. Only rows that
+    ///     the turn runner adds come here; restored rows, notices, and tool rows are never spoken.
+    /// </summary>
+    /// <param name="row">The row that was added.</param>
+    private void OnLiveRowAdded(TranscriptRowViewModel row)
+    {
+        if (SpokenReplies is null || row is not AssistantReplyViewModel { IsStreaming: true } reply)
+        {
+            return;
+        }
+
+        _followedReplies.Add(reply);
+        reply.PropertyChanged += OnFollowedReplyChanged;
+        if (reply.HasText)
+        {
+            SpokenReplies.UpdateReply(reply, reply.Text);
+        }
+    }
+
+    /// <summary>
+    ///     Gives the text of a followed reply to the spoken replies as it grows, and ends it when the reply ends.
+    /// </summary>
+    /// <param name="sender">The reply.</param>
+    /// <param name="e">The name of the property that changed.</param>
+    private void OnFollowedReplyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (sender is not AssistantReplyViewModel reply || SpokenReplies is null)
+        {
+            return;
+        }
+
+        if (e.PropertyName == nameof(AssistantReplyViewModel.Text))
+        {
+            SpokenReplies.UpdateReply(reply, reply.Text);
+        }
+        else if (e.PropertyName == nameof(AssistantReplyViewModel.State) && !reply.IsStreaming)
+        {
+            reply.PropertyChanged -= OnFollowedReplyChanged;
+            _followedReplies.Remove(reply);
+            SpokenReplies.EndReply(reply, reply.IsComplete);
+        }
+    }
+
+    /// <summary>
+    ///     Stops following the replies of the turn, which are then never spoken.
+    /// </summary>
+    private void StopFollowingReplies()
+    {
+        foreach (var reply in _followedReplies)
+        {
+            reply.PropertyChanged -= OnFollowedReplyChanged;
+        }
+
+        _followedReplies.Clear();
+    }
 
     /// <summary>
     ///     Tells each row of the transcript whether it opens a group: the first row, and the first row of the copilot after a
@@ -1247,12 +1385,19 @@ public sealed partial class ChatPanelViewModel : ObservableObject, IPushToTalkTa
         private readonly ObservableCollection<TranscriptRowViewModel> _transcript;
 
         /// <summary>
+        ///     Told of every row that is added, which is a row of a live turn.
+        /// </summary>
+        private readonly Action<TranscriptRowViewModel> _added;
+
+        /// <summary>
         ///     Initializes a new instance of the <see cref="TranscriptSink" /> class.
         /// </summary>
         /// <param name="transcript">The transcript of the panel.</param>
-        public TranscriptSink(ObservableCollection<TranscriptRowViewModel> transcript)
+        /// <param name="added">Told of every row that is added; not told of a row that is dropped.</param>
+        public TranscriptSink(ObservableCollection<TranscriptRowViewModel> transcript, Action<TranscriptRowViewModel> added)
         {
             _transcript = transcript;
+            _added = added;
         }
 
         /// <inheritdoc />
@@ -1276,6 +1421,7 @@ public sealed partial class ChatPanelViewModel : ObservableObject, IPushToTalkTa
             }
 
             _transcript.Add(item);
+            _added(item);
         }
 
         /// <inheritdoc />

@@ -422,6 +422,153 @@ public sealed class SpeechTests : IDisposable
     }
 
     /// <summary>
+    ///     Test that a playback device can be asked for by the name of speakers that do not exist, in the device's own
+    ///     format, and that the answer is a device that says whether it is usable and never an exception, on a machine
+    ///     with or without audio hardware.
+    /// </summary>
+    [Fact]
+    public void Speech_AudioDeviceFactory_CreatePlaybackDevice_UnknownName_ReturnsDeviceWithoutThrowing()
+    {
+        // Arrange: the factory the application uses, a speaker name that no machine has, and the system default
+        var factory = new AudioDeviceFactory();
+        var unknown = new AudioDeviceSelection("No such speakers, DemaConsulting test");
+
+        // Act: ask for both without a preferred format, as spoken replies do
+        var named = factory.CreatePlaybackDevice(unknown, null);
+        var systemDefault = factory.CreatePlaybackDevice(AudioDeviceSelection.SystemDefault, null);
+
+        // Assert: both are devices, and a usable one has a sample rate and channels
+        foreach (var device in new[] { named, systemDefault })
+        {
+            Assert.NotNull(device);
+            if (device.IsAvailable)
+            {
+                Assert.True(device.SampleRate > 0);
+                Assert.True(device.ChannelCount > 0);
+            }
+
+            (device as IDisposable)?.Dispose();
+        }
+    }
+
+    /// <summary>
+    ///     Test that asking for a synthesizer of a text-to-speech model that is not installed gives an unavailable engine
+    ///     and an unavailable session instead of an exception, without loading any native speech runtime.
+    /// </summary>
+    [Fact]
+    public async Task Speech_SynthesizerFactory_ModelNotInstalled_ReturnsUnavailableEngineWithoutThrowing()
+    {
+        // Arrange: a catalog over an empty store, and a text-to-speech model from it
+        using var catalog = CreateCatalog();
+        var model = (ISynthesisModel)catalog.Enumerate().First(descriptor => descriptor.Model is ISynthesisModel).Model;
+
+        // Act: load the synthesizer, and ask it for a session
+        var engine = await SpeechSynthesizerFactory.LoadAsync(model, catalog, null, null, TestContext.Current.CancellationToken);
+        await using var session = await engine.CreateSessionAsync(UnavailableAudioPlaybackDevice.Instance, TestContext.Current.CancellationToken);
+
+        // Assert: both say they are unavailable, and nothing was thrown
+        Assert.False(engine.IsAvailable);
+        Assert.False(session.IsAvailable);
+        await engine.DisposeAsync();
+    }
+
+    /// <summary>
+    ///     Test that the library's own synthesis pipeline, run with a synthesis backend written in managed code, speaks a
+    ///     text sentence by sentence with the speaker chosen by the parameter values given at load, writes the audio to the
+    ///     playback device of the session, starts the device before and stops it after, and completes when the audio has
+    ///     been played.
+    /// </summary>
+    [Fact]
+    public async Task Speech_SynthesizerFactory_ManagedBackend_SpeaksEachSentenceThroughThePlaybackDevice()
+    {
+        // Arrange: a managed voice installed in a store in the temporary folder, the second speaker chosen, and a device
+        // that records what it is given
+        var model = new ManagedSynthesisModel();
+        InstallModel(model.Id);
+        using var catalog = new SpeechModelCatalog(new SpeechModelStoreOptions { RootPathOverride = Path.Combine(_root, "models") }).AddModels(model);
+        var engine = await SpeechSynthesizerFactory.LoadAsync(
+            model,
+            catalog,
+            null,
+            new Dictionary<string, object> { ["speaker"] = "1" },
+            TestContext.Current.CancellationToken);
+        var device = new RecordingPlaybackDevice();
+        await using var session = await engine.CreateSessionAsync(device, TestContext.Current.CancellationToken);
+
+        // Act: speak two sentences
+        await session.SpeakAsync("The title is larger now. The box is blue.", TestContext.Current.CancellationToken);
+
+        // Assert: one generation per sentence with the chosen speaker, audio was written, and the device was started and
+        // stopped
+        Assert.True(engine.IsAvailable);
+        Assert.True(session.IsAvailable);
+        var generated = model.Backend.Generated.ToArray();
+        Assert.Equal(2, generated.Length);
+        Assert.Contains("title is larger", generated[0].Text, StringComparison.Ordinal);
+        Assert.Contains("box is blue", generated[1].Text, StringComparison.Ordinal);
+        Assert.All(generated, item => Assert.Equal(1, item.SpeakerId));
+        Assert.True(device.SamplesWritten > 0);
+        Assert.Equal(1, device.Starts);
+        Assert.True(device.Stops >= 1);
+        await engine.DisposeAsync();
+    }
+
+    /// <summary>
+    ///     Test that stopping a synthesis session while it speaks ends the speaking at once with a cancellation, stops the
+    ///     playback device, and leaves the session able to speak again.
+    /// </summary>
+    [Fact]
+    public async Task Speech_SynthesisSession_StopAsync_EndsSpeakingAndLeavesTheSessionReusable()
+    {
+        // Arrange: a managed voice and a device that holds its audio as pending until it is stopped, so that the speech
+        // is still playing when the test stops it
+        var model = new ManagedSynthesisModel();
+        InstallModel(model.Id);
+        using var catalog = new SpeechModelCatalog(new SpeechModelStoreOptions { RootPathOverride = Path.Combine(_root, "models") }).AddModels(model);
+        var engine = await SpeechSynthesizerFactory.LoadAsync(model, catalog, null, null, TestContext.Current.CancellationToken);
+        var device = new RecordingPlaybackDevice { HoldAudio = true };
+        await using var session = await engine.CreateSessionAsync(device, TestContext.Current.CancellationToken);
+
+        // Act: start speaking, wait until the audio is written, then stop
+        var speaking = session.SpeakAsync("A sentence that keeps playing.", TestContext.Current.CancellationToken);
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(30);
+        while (device.SamplesWritten == 0 && DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+
+        await session.StopAsync(TestContext.Current.CancellationToken);
+        var stopped = await Record.ExceptionAsync(() => speaking.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken));
+        var stopsAfterStop = device.Stops;
+
+        // Act: speak again with audio that plays out
+        device.HoldAudio = false;
+        await session.SpeakAsync("Again.", TestContext.Current.CancellationToken);
+
+        // Assert: the speaking ended with a cancellation, the device was stopped, and the session spoke again
+        Assert.IsAssignableFrom<OperationCanceledException>(stopped);
+        Assert.True(stopsAfterStop >= 1);
+        Assert.True(session.IsAvailable);
+        Assert.Contains(model.Backend.Generated, item => item.Text.Contains("Again", StringComparison.Ordinal));
+        await engine.DisposeAsync();
+    }
+
+    /// <summary>
+    ///     Marks a model as installed in the store in the temporary folder, the way the store's own installer does: a
+    ///     manifest next to a <c>current</c> folder that holds the model's files.
+    /// </summary>
+    /// <param name="modelId">The model identifier.</param>
+    private void InstallModel(string modelId)
+    {
+        var modelFolder = Path.Combine(_root, "models", modelId);
+        Directory.CreateDirectory(Path.Combine(modelFolder, "current"));
+        File.WriteAllText(Path.Combine(modelFolder, "current", "model.bin"), "x");
+        File.WriteAllText(
+            Path.Combine(modelFolder, "install-manifest.json"),
+            "{\"TotalSizeBytes\":1,\"InstalledAtUtc\":\"2026-01-01T00:00:00+00:00\"}");
+    }
+
+    /// <summary>
     ///     Writes a mono 16-bit PCM WAVE file of one second of silence.
     /// </summary>
     /// <param name="path">The file to write.</param>
@@ -487,6 +634,161 @@ public sealed class SpeechTests : IDisposable
         public IRecognitionBackend CreateBackend(string installedModelDirectory)
         {
             return new ManagedRecognitionBackend();
+        }
+    }
+
+    /// <summary>
+    ///     A text-to-speech model written in managed code, so that the library's own synthesis pipeline can be tested
+    ///     without a native speech runtime or a downloaded model. Its <c>speaker</c> parameter value is the speaker number.
+    /// </summary>
+    private sealed class ManagedSynthesisModel : ISynthesisModel
+    {
+        /// <summary>
+        ///     Gets the backend that the engine of the model uses.
+        /// </summary>
+        public ManagedSynthesisBackend Backend { get; } = new();
+
+        /// <inheritdoc />
+        public string Id => "managed-voice";
+
+        /// <inheritdoc />
+        public string DisplayName => "Managed test voice";
+
+        /// <inheritdoc />
+        public SpeechModelRole Role => SpeechModelRole.Synthesis;
+
+        /// <inheritdoc />
+        public IReadOnlyList<ISpeechModelParameter> Parameters { get; } = [];
+
+        /// <inheritdoc />
+        public SpeechModelAudioTagSupport AudioTagSupport => default;
+
+        /// <inheritdoc />
+        public SpeechModelDownloadDescriptor DownloadDescriptor => default!;
+
+        /// <inheritdoc />
+        public AudioFormat PreferredAudioFormat => AudioFormat.Mono(16000);
+
+        /// <inheritdoc />
+        public ISynthesisBackend CreateBackend(string installedModelDirectory)
+        {
+            return Backend;
+        }
+
+        /// <inheritdoc />
+        public int ResolveSpeakerId(IReadOnlyDictionary<string, object>? parameterValues)
+        {
+            return parameterValues is not null
+                   && parameterValues.TryGetValue("speaker", out var value)
+                   && int.TryParse(value?.ToString(), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var speaker)
+                ? speaker
+                : 0;
+        }
+    }
+
+    /// <summary>
+    ///     A synthesis backend that records what it is asked to say and answers with a tenth of a second of silence.
+    /// </summary>
+    private sealed class ManagedSynthesisBackend : ISynthesisBackend
+    {
+        /// <summary>
+        ///     Gets the texts and the speaker numbers the backend was asked for, in order.
+        /// </summary>
+        public System.Collections.Concurrent.ConcurrentQueue<(string Text, int SpeakerId)> Generated { get; } = new();
+
+        /// <inheritdoc />
+        public int SampleRate => 16000;
+
+        /// <inheritdoc />
+        public BackendAudio Generate(string text, float speed, int speakerId)
+        {
+            Generated.Enqueue((text, speakerId));
+            return new BackendAudio(new float[1600], SampleRate);
+        }
+
+        /// <inheritdoc />
+        public void Dispose()
+        {
+            // The scripted backend holds nothing to release.
+        }
+    }
+
+    /// <summary>
+    ///     A playback device that plays nothing: it counts starts, stops, and the samples written, and can hold the audio
+    ///     as pending until it is stopped, as a real device does while the audio plays.
+    /// </summary>
+    private sealed class RecordingPlaybackDevice : IAudioPlaybackDevice
+    {
+        /// <summary>
+        ///     The samples written and not yet cleared by a stop.
+        /// </summary>
+        private long _pending;
+
+        /// <summary>
+        ///     The samples written in total.
+        /// </summary>
+        private long _written;
+
+        /// <summary>
+        ///     The number of starts.
+        /// </summary>
+        private int _starts;
+
+        /// <summary>
+        ///     The number of stops.
+        /// </summary>
+        private int _stops;
+
+        /// <summary>
+        ///     Gets or sets a value indicating whether the written audio stays pending until a stop.
+        /// </summary>
+        public bool HoldAudio { get; set; }
+
+        /// <inheritdoc />
+        public bool IsAvailable => true;
+
+        /// <inheritdoc />
+        public int ChannelCount => 1;
+
+        /// <inheritdoc />
+        public int SampleRate => 16000;
+
+        /// <inheritdoc />
+        public long PendingSampleCount => HoldAudio ? Interlocked.Read(ref _pending) : 0;
+
+        /// <summary>
+        ///     Gets how many samples were written.
+        /// </summary>
+        public long SamplesWritten => Interlocked.Read(ref _written);
+
+        /// <summary>
+        ///     Gets how many times the device was started.
+        /// </summary>
+        public int Starts => Volatile.Read(ref _starts);
+
+        /// <summary>
+        ///     Gets how many times the device was stopped.
+        /// </summary>
+        public int Stops => Volatile.Read(ref _stops);
+
+        /// <inheritdoc />
+        public void Start()
+        {
+            Interlocked.Increment(ref _starts);
+        }
+
+        /// <inheritdoc />
+        public void Stop()
+        {
+            Interlocked.Increment(ref _stops);
+            Interlocked.Exchange(ref _pending, 0);
+        }
+
+        /// <inheritdoc />
+        public void Write(IReadOnlyList<float> samples)
+        {
+            Interlocked.Add(ref _pending, samples.Count);
+            Interlocked.Add(ref _written, samples.Count);
         }
     }
 

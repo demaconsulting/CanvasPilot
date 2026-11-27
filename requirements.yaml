@@ -41,6 +41,8 @@ includes:
   - docs/reqstream/canvas-pilot/chat-subsystem/follow-up-suggestions.yaml
   - docs/reqstream/canvas-pilot/chat-subsystem/payload-inspector.yaml
   - docs/reqstream/canvas-pilot/chat-subsystem/reply-markdown.yaml
+  - docs/reqstream/canvas-pilot/chat-subsystem/spoken-replies.yaml
+  - docs/reqstream/canvas-pilot/chat-subsystem/spoken-reply-text.yaml
   - docs/reqstream/canvas-pilot/composer-subsystem.yaml
   - docs/reqstream/canvas-pilot/composer-subsystem/composer-document.yaml
   - docs/reqstream/canvas-pilot/composer-subsystem/composer-history.yaml
@@ -84,6 +86,7 @@ includes:
   - docs/reqstream/canvas-pilot/speech-subsystem/model-parameter-editor.yaml
   - docs/reqstream/canvas-pilot/speech-subsystem/speech-settings-page.yaml
   - docs/reqstream/canvas-pilot/speech-subsystem/push-to-talk-binding.yaml
+  - docs/reqstream/canvas-pilot/speech-subsystem/reply-speaker.yaml
   - docs/reqstream/canvas-pilot/style-subsystem.yaml
   - docs/reqstream/canvas-pilot/style-subsystem/style-kit-document.yaml
   - docs/reqstream/canvas-pilot/style-subsystem/style-kit-catalog.yaml

@@ -79,6 +79,29 @@ public sealed class SettingsSubsystemTests : IDisposable
     }
 
     /// <summary>
+    ///     Test that the choice of spoken replies survives a restart and a change made through the settings dialog.
+    /// </summary>
+    [Fact]
+    public void SettingsSubsystem_RememberSpokenReplies_ChoiceSurvivesReload()
+    {
+        // Arrange: a stored choice of spoken replies, and a dialog over the AI provider page
+        var service = new SettingsService(_tempRoot);
+        service.Load();
+        service.Update(settings => settings with { Speech = settings.Speech with { SpeakReplies = true } });
+        var page = new AiProviderSettingsPageViewModel();
+        var dialog = new SettingsDialogViewModel(service, [page]);
+        page.ModelName = "llama3";
+
+        // Act: choose OK, then start a fresh service as after a restart
+        dialog.OkCommand.Execute(null);
+        var restarted = new SettingsService(_tempRoot).Load();
+
+        // Assert: the dialog's choice was stored and spoken replies are still on
+        Assert.Equal("llama3", restarted.AiProvider.ModelName);
+        Assert.True(restarted.Speech.SpeakReplies);
+    }
+
+    /// <summary>
     ///     Test that the picture last shown in a recent project is stored with the other settings, survives a restart, is
     ///     kept when the dialog stores its own choices, and goes when the project leaves the list of recent projects.
     /// </summary>
