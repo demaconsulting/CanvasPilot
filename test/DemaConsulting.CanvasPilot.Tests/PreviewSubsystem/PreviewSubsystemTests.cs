@@ -296,14 +296,23 @@ public sealed class PreviewSubsystemTests : IDisposable
 
         // Act: the file is replaced by a 10 x 10 SVG and the debounce delay passes
         await File.WriteAllTextAsync(file, SquareSvg, TestContext.Current.CancellationToken);
+        // The watcher may report the earlier write first or the render may meet the file mid-write, so a
+        // render that still shows the old picture is retried on the next report until the deadline.
         var deadline = DateTime.UtcNow.AddSeconds(15);
-        while (_previewScheduler.ScheduledCount == 0 && DateTime.UtcNow < deadline)
+        while (DateTime.UtcNow < deadline)
         {
+            if (_previewScheduler.ScheduledCount > 0)
+            {
+                _previewScheduler.RunPending();
+                await pane.RenderCompletion;
+                if (pane.Image.Width == 10)
+                {
+                    break;
+                }
+            }
+
             await Task.Delay(25, TestContext.Current.CancellationToken);
         }
-
-        _previewScheduler.RunPending();
-        await pane.RenderCompletion;
 
         // Assert: the picture shown first was the old one, and the pane now shows the new content
         Assert.Equal((40, 20), before);
