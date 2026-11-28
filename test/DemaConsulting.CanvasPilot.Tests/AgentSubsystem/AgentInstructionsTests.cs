@@ -23,6 +23,8 @@ using DemaConsulting.CanvasPilot.KnowledgeSubsystem;
 using DemaConsulting.CanvasPilot.PreviewSubsystem;
 using DemaConsulting.CanvasPilot.SettingsSubsystem;
 using DemaConsulting.CanvasPilot.StyleSubsystem;
+using DemaConsulting.HelpCards.Catalog;
+using DemaConsulting.HelpCards.Presentation;
 using Microsoft.Extensions.AI;
 using NSubstitute;
 
@@ -37,14 +39,24 @@ namespace DemaConsulting.CanvasPilot.Tests;
 public sealed class AgentInstructionsTests
 {
     /// <summary>
-    ///     The writer of the index over the real cards.
+    ///     The real cards.
     /// </summary>
-    private static readonly KnowledgePromptBuilder Prompts = new(KnowledgeCatalog.Default);
+    private static readonly HelpCatalog Prompts = KnowledgeCatalog.Default;
 
     /// <summary>
     ///     Gets the folder of the kits that come with the program, beside the test assembly.
     /// </summary>
     private static string BuiltInFolder => Path.Combine(AppContext.BaseDirectory, StyleKitCatalog.BuiltInFolderName);
+
+    /// <summary>
+    ///     Writes the index of the real cards, as the instructions do.
+    /// </summary>
+    /// <param name="maxDepth">The depth of the index.</param>
+    /// <returns>The index.</returns>
+    private static string Index(int maxDepth = int.MaxValue)
+    {
+        return Prompts.RenderIndex(new HelpRenderOptions { Format = HelpFormat.Markdown }, maxDepth);
+    }
 
     /// <summary>
     ///     Validates that the role prompt that comes with the application is within its budget and gives the copilot the
@@ -140,7 +152,7 @@ public sealed class AgentInstructionsTests
 
         // Assert: every part is there, once, in order
         var role = text.IndexOf(instructions.RolePrompt, StringComparison.Ordinal);
-        var index = text.IndexOf(Prompts.BuildIndex(), StringComparison.Ordinal);
+        var index = text.IndexOf(Index(), StringComparison.Ordinal);
         var project = text.IndexOf("## This project", StringComparison.Ordinal);
         var style = text.IndexOf("## Style", StringComparison.Ordinal);
         Assert.Equal(0, role);
@@ -175,11 +187,11 @@ public sealed class AgentInstructionsTests
         var compact = instructions.Build(facts, InstructionTier.Compact);
 
         // Assert: the compact text has the shallow index, the style without examples, and the shorter list of files
-        Assert.NotEqual(Prompts.BuildIndex(), Prompts.BuildIndex(0));
+        Assert.NotEqual(Index(), Index(0));
         Assert.StartsWith(instructions.RolePrompt, compact, StringComparison.Ordinal);
-        Assert.Contains(Prompts.BuildIndex(0), compact, StringComparison.Ordinal);
-        Assert.DoesNotContain(Prompts.BuildIndex(), compact, StringComparison.Ordinal);
-        Assert.Contains(Prompts.BuildIndex(), full, StringComparison.Ordinal);
+        Assert.Contains(Index(0), compact, StringComparison.Ordinal);
+        Assert.DoesNotContain(Index(), compact, StringComparison.Ordinal);
+        Assert.Contains(Index(), full, StringComparison.Ordinal);
         Assert.DoesNotContain("## Example images", compact, StringComparison.Ordinal);
         Assert.Contains("## Palette", compact, StringComparison.Ordinal);
         Assert.Contains("the first 15 of 30; call project_list for the rest", compact, StringComparison.Ordinal);
@@ -271,7 +283,7 @@ public sealed class AgentInstructionsTests
         var facts = new AgentProjectFacts("Brochure", @"C:\Work\Brochure", ["a.svg"], entry, entry.Kit.Id);
 
         // Act and assert
-        Assert.Equal(instructions.Build(facts, InstructionTier.Full), new AgentInstructions(new KnowledgePromptBuilder(KnowledgeCatalog.Default)).Build(facts, InstructionTier.Full));
+        Assert.Equal(instructions.Build(facts, InstructionTier.Full), new AgentInstructions(KnowledgeCatalog.Default).Build(facts, InstructionTier.Full));
         Assert.Throws<ArgumentNullException>(() => instructions.Build(null!, InstructionTier.Full));
         Assert.Throws<ArgumentOutOfRangeException>(() => instructions.Build(facts, (InstructionTier)7));
     }

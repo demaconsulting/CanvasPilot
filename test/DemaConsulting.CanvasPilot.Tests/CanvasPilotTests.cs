@@ -33,6 +33,7 @@ using DemaConsulting.CanvasPilot.SettingsSubsystem;
 using DemaConsulting.CanvasPilot.SpeechSubsystem;
 using DemaConsulting.CanvasPilot.StyleSubsystem;
 using DemaConsulting.CanvasPilot.UtilitiesSubsystem;
+using DemaConsulting.HelpCards.Presentation;
 using DemaConsulting.Speech.AudioSubsystem;
 using DemaConsulting.Speech.ModelManagementSubsystem;
 using DemaConsulting.Speech.RecognitionSubsystem;
@@ -45,6 +46,11 @@ namespace DemaConsulting.CanvasPilot.Tests;
 /// </summary>
 public sealed class CanvasPilotTests : IDisposable
 {
+    /// <summary>
+    ///     The most characters that the full index of the drawing knowledge may have in the instructions.
+    /// </summary>
+    private const int IndexBudgetCharacters = 13_000;
+
     /// <summary>
     ///     Temporary root directory created fresh for each test and removed on disposal.
     /// </summary>
@@ -1140,7 +1146,7 @@ public sealed class CanvasPilotTests : IDisposable
     /// <summary>
     ///     Test that the knowledge that the application holds can be looked up as an assistant would: the compact index
     ///     fits its budget and names the cards of CanvasNet and of CanvasPilot, the tool answers the index, a card, an
-    ///     example, and a search, the skills cover every card, and the cards that are only about the host program are not
+    ///     example, and a search, and the cards that are only about the host program are not
     ///     there while the cards for embedding pages and files are, all from the program itself without a network, a
     ///     window, or a language model.
     /// </summary>
@@ -1149,33 +1155,28 @@ public sealed class CanvasPilotTests : IDisposable
     {
         // Arrange: the catalog of the application, with the units that are built on it
         var catalog = KnowledgeCatalog.Default;
-        var prompts = new KnowledgePromptBuilder(catalog);
         var tool = Assert.Single(KnowledgeTools.CreateAll(catalog), t => t.Name == KnowledgeTools.HelpToolName);
 
         // Act: read the index, then ask the tool as an assistant would, and make the skills
-        var index = prompts.BuildIndex();
+        var index = catalog.RenderIndex(new HelpRenderOptions { Format = HelpFormat.Markdown });
         var indexAnswer = tool.Invoke("{}");
         var cardAnswer = tool.Invoke("{\"topic\":\"canvaspilot/marks\"}");
         var exampleAnswer = tool.Invoke("{\"example\":\"mark-payload\"}");
         var searchAnswer = tool.Invoke("{\"query\":\"gradient\"}");
-        var skills = KnowledgeSkills.Create(catalog).ToList();
 
         // Assert: the index fits its budget and has a card of each source; the tool answers each kind of request from the
-        // catalog; there is a skill for every card; and nothing that is only about the host program is offered
-        Assert.True(index.Length <= KnowledgePromptBuilder.IndexBudgetCharacters);
-        Assert.Contains("- canvaspilot: ", index, StringComparison.Ordinal);
-        Assert.Contains("- svg: ", index, StringComparison.Ordinal);
-        Assert.Equal(index, indexAnswer);
-        Assert.Contains("canvaspilot/marks", cardAnswer, StringComparison.Ordinal);
+        // catalog; and nothing that is only about the host program is offered
+        Assert.True(index.Length <= IndexBudgetCharacters);
+        Assert.Contains("canvaspilot", index, StringComparison.Ordinal);
+        Assert.Contains("svg", index, StringComparison.Ordinal);
+        Assert.Contains("canvaspilot", indexAnswer, StringComparison.Ordinal);
+        Assert.Contains(catalog.Find("canvaspilot/marks")!.Title, cardAnswer, StringComparison.Ordinal);
         Assert.Contains("```", exampleAnswer, StringComparison.Ordinal);
         Assert.DoesNotContain("No card matches", searchAnswer, StringComparison.Ordinal);
-        Assert.Equal(catalog.Cards.Count, skills.Count);
-        Assert.Equal(skills.Count, skills.Select(s => s.Name).Distinct(StringComparer.Ordinal).Count());
         Assert.NotNull(catalog.Find("canvaspilot/project-layout"));
         Assert.DoesNotContain(catalog.Cards, card => card.Id is "errors" or "svg/options" or "svg/flatten");
         Assert.NotNull(catalog.Find("pdf"));
-        Assert.Contains("\n- pdf: ", index, StringComparison.Ordinal);
-        Assert.DoesNotContain("\n- svg/options: ", index, StringComparison.Ordinal);
+        Assert.DoesNotContain("svg/options", index, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -1235,7 +1236,7 @@ public sealed class CanvasPilotTests : IDisposable
 
         // Assert: the good file was rendered at its size and could be exported; the broken one gave an error and no picture
         Assert.Equal((true, 32, 16, true), shown);
-        Assert.Equal((true, "cannot-draw", false), failed);
+        Assert.Equal((true, "corrupt-input", false), failed);
     }
 
     /// <summary>
@@ -3184,7 +3185,6 @@ public sealed class CanvasPilotTests : IDisposable
         await File.WriteAllTextAsync(outside, Head + "</svg>", token);
         var get = Assert.Single(composition.StyleToolDescriptors, tool => tool.Name == StyleTools.GetToolName);
         var check = Assert.Single(composition.StyleToolDescriptors, tool => tool.Name == StyleTools.CheckToolName);
-        var prompts = new KnowledgePromptBuilder(KnowledgeCatalog.Default);
 
         // Act: ask for the style, check the two pictures and the one outside, then take the style away and ask again
         var style = get.Invoke("{}");
@@ -3208,7 +3208,7 @@ public sealed class CanvasPilotTests : IDisposable
         Assert.NotNull(card);
         Assert.Contains(StyleTools.GetToolName, card.Body, StringComparison.Ordinal);
         Assert.Contains(StyleTools.CheckToolName, card.Body, StringComparison.Ordinal);
-        Assert.True(prompts.BuildIndex().Length <= KnowledgePromptBuilder.IndexBudgetCharacters);
+        Assert.True(KnowledgeCatalog.Default.RenderIndex(new HelpRenderOptions { Format = HelpFormat.Markdown }).Length <= IndexBudgetCharacters);
     }
 
     /// <summary>

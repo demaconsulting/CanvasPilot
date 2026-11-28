@@ -29,14 +29,11 @@ sections:
                   and no reference may lead to a card that is not offered.
                 children:
                   - CanvasPilot-OTS-CanvasNet-ProvideHelpCards
+                  - CanvasPilot-OTS-HelpCards-ProvideCatalog
                 tests:
                   - KnowledgeCatalog_Default_HostOnlyCardsAreAbsentAndAllOtherCardsRemain
-                  - KnowledgeCatalog_Default_DrawingCardsThatCarryTheHostingTagRemain
-                  - KnowledgeCatalog_Default_NoReferenceNamesACardThatIsLeftOut
-                  - KnowledgeCatalog_Default_RelatedCardThatIsLeftOutIsDropped
                   - KnowledgeCatalog_Default_VisibleCardsBelowAHiddenCardArePromotedToRoots
-                  - KnowledgeCatalog_Create_UnknownExcludedCardId_ThrowsArgumentException
-                  - KnowledgeCatalog_Create_NullArguments_ThrowArgumentNullException
+                  - KnowledgeCatalog_Create_UnknownExcludedCardIdOrNullArguments_AreRefused
 
               - id: CanvasPilot-KnowledgeCatalog-TellWhatTheAssistantCannotRun
                 title: >-
@@ -62,51 +59,11 @@ sections:
                 children:
                   - CanvasPilot-OTS-CanvasNet-ProvideHelpCards
                   - CanvasPilot-OTS-CanvasNet-ExtendHelpCards
+                  - CanvasPilot-OTS-HelpCards-ValidateCards
                 tests:
-                  - KnowledgeCatalog_Default_HasTheCanvasPilotCardsAsOneTreeAfterTheLibraryRoots
-                  - KnowledgeCatalog_Default_EveryCardIsComplete
-
-              - id: CanvasPilot-KnowledgeCatalog-FindByPathOrAlias
-                title: >-
-                  The KnowledgeCatalog shall find a card by its path, with segments separated by a slash or by white space,
-                  each the name or another name of a card, ignoring case, shall find no card for a path that names no card
-                  or a card that is left out, and shall give the cards below a card and the cards related to it in order.
-                justification: |
-                  An assistant names cards in the way that comes to mind: a path, a name, a shorter name. Finding
-                  the card in each way, and nothing for a name that is not offered, lets a request be answered or refused
-                  exactly.
-                tests:
-                  - KnowledgeCatalog_Find_PathNameAliasAndCase_FindTheCard
-                  - KnowledgeCatalog_Find_UnknownHiddenOrBlankPath_FindsNothing
-                  - KnowledgeCatalog_GetChildrenAndGetSeeAlso_ReturnTheNamedCardsInOrder
-
-              - id: CanvasPilot-KnowledgeCatalog-RewriteLinksToCardIds
-                title: >-
-                  The KnowledgeCatalog shall write each link in the body of a card as the identifier of the card in code
-                  quotes, or as the name of the example and the identifier of the card that holds it, and shall write a
-                  link to a card that is left out as the plain title of that card.
-                justification: |
-                  A reader of a body that is given to an assistant can follow an identifier with the tool that gives a card,
-                  and cannot follow the bracket syntax of CanvasNet. A link to a card that is not offered must not send the
-                  reader to a place it cannot go.
-                tests:
-                  - KnowledgeCatalog_Default_BodiesHaveLinksWrittenAsCardIds
-                  - KnowledgeCatalog_Default_LinksToHiddenCardsAreNotCardIds
-
-              - id: CanvasPilot-KnowledgeCatalog-ListExamplesByName
-                title: >-
-                  The KnowledgeCatalog shall find the examples of a name in all cards, in a card and the cards below it, or
-                  in the card that a name with a card in front of it selects, ignoring case, shall find every example of
-                  that name where several cards hold one, and shall give the text of each example as the library holds it.
-                justification: |
-                  Examples are named within one tree of cards, so a name such as the sequence diagram is the name of an
-                  example of two formats. The reader must be able to see that and to choose, and the text of an example
-                  must be exactly the file that the library has tested, because a copy that differs is of no use.
-                tests:
-                  - KnowledgeCatalog_FindExamples_SharedNameCardPrefixAndScope_SelectTheExamples
-                  - KnowledgeCatalog_FindExamples_UnknownNameOrCard_FindsNothing
-                  - KnowledgeCatalog_FindExamples_CanvasPilotExamples_AreTheEmbeddedFiles
-                  - KnowledgeCatalog_Default_LibraryExamples_EqualTheLibraryFiles
+                  - KnowledgeCatalog_Default_CardsAreValid
+                  - KnowledgeCatalog_Default_CanvasPilotCardsAreOneTreeThatQuotesTheNamesThatTheCodeUses
+                  - KnowledgeCatalog_Default_CanvasPilotExamples_AreTheEmbeddedFiles
 
               - id: CanvasPilot-KnowledgeCatalog-AgreeWithApplication
                 title: >-
@@ -134,16 +91,4 @@ sections:
                   card is checked against the constants of the application, so that a change of a name in the code fails
                   the build until the card is changed with it.
                 tests:
-                  - KnowledgeCatalog_Default_StylesCardQuotesTheNamesThatTheCodeUses
-                  - KnowledgeCatalog_Default_HasTheCanvasPilotCardsAsOneTreeAfterTheLibraryRoots
-
-              - id: CanvasPilot-KnowledgeCatalog-ExposeOwnValues
-                title: >-
-                  The KnowledgeCatalog shall offer its cards, examples, and results as values that do not change after they
-                  are built: the lists that it hands out refuse every change.
-                justification: |
-                  What searches the cards, writes them for a prompt, makes skills of them, and answers the help tool
-                  reads the same values from many threads and many consumers. Values that cannot change can be shared
-                  between threads without a lock, and no consumer can alter what the others see.
-                tests:
-                  - KnowledgeCatalog_Default_ListsCannotBeChanged
+                  - KnowledgeCatalog_Default_CanvasPilotCardsAreOneTreeThatQuotesTheNamesThatTheCodeUses

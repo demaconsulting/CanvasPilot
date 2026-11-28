@@ -1,7 +1,7 @@
 package CanvasPilot_AgentInstructions {
     private import SoftwareItemMetadata::*;
     private import ScalarValues::Integer;
-    private import CanvasPilot_KnowledgePromptBuilder::*;
+    private import CanvasPilot_KnowledgeCatalog::*;
     private import CanvasPilot_StyleGuidance::*;
     private import CanvasPilot_SettingsService::*;
 
@@ -21,7 +21,7 @@ package CanvasPilot_AgentInstructions {
         }
 
         // Writes the index of the drawing knowledge that follows the role prompt, in full or for the top cards only.
-        dependency AgentInstructions to KnowledgePromptBuilder;
+        dependency AgentInstructions to KnowledgeCatalog;
 
         // Writes the style block of the active kit, with or without the example images.
         dependency AgentInstructions to StyleGuidance;

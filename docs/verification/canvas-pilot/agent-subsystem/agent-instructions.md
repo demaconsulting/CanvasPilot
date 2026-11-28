@@ -4,7 +4,7 @@
 
 `AgentInstructions` is verified with unit tests in `AgentInstructionsTests.cs` and with one subsystem test in
 `AgentSubsystemTests.cs`. The unit tests use the real parts and no stand-in for them: the real cards of the application
-(`KnowledgeCatalog.Default` and the real `KnowledgePromptBuilder`), the real role prompt that is embedded in the
+(`KnowledgeCatalog.Default`), the real role prompt that is embedded in the
 assembly, and the real style kits that come with the program (read from the folder beside the test assembly, the same
 way the `StyleGuidance` tests read them). The size tests are measurements and not estimates: they build the instructions
 for every kit in the folder, with a project whose name and folder have 150 characters each and a list of 100 files with

@@ -148,8 +148,8 @@
   <rect x="40" y="484" width="430" height="78" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
   <text x="255" y="505" font-size="14" font-weight="700" fill="#4c1d95" text-anchor="middle">Knowledge</text>
   <g font-size="11" fill="#5b21b6" text-anchor="middle">
-    <text x="255" y="522">KnowledgeCatalog, KnowledgeSearch, KnowledgePromptBuilder,</text>
-    <text x="255" y="536">KnowledgeTools, KnowledgeSkills</text>
+    <text x="255" y="522">KnowledgeCatalog,</text>
+    <text x="255" y="536">KnowledgeTools</text>
     <text x="255" y="550">no user interface, no language model</text>
   </g>
 

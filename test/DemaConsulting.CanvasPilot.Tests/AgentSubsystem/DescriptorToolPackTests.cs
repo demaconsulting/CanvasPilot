@@ -253,7 +253,7 @@ public sealed class DescriptorToolPackTests : IDisposable
     public async Task DescriptorToolPack_CreateTools_RealKnowledgeDescriptor_RoundTripsSchemaAndAnswer()
     {
         // Arrange: the real description over a small catalog
-        var catalog = new FakeKnowledgeCatalog(FakeKnowledgeCatalog.Card("svg", "SVG Basics"));
+        var catalog = KnowledgeCatalog.Default;
         var descriptor = Assert.Single(KnowledgeTools.CreateAll(catalog));
         var tool = Assert.Single(new DescriptorToolPack("canvasnet", [descriptor]).CreateTools(Policy()));
 
@@ -262,10 +262,10 @@ public sealed class DescriptorToolPackTests : IDisposable
         var card = await tool.InvokeAsync(new AIFunctionArguments { ["topic"] = "svg" }, TestContext.Current.CancellationToken);
 
         // Assert: the schema is the one of the description, the index names the card, and the topic gives the card
-        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(KnowledgeTools.HelpParametersSchema), JsonNode.Parse(tool.JsonSchema.GetRawText())));
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(descriptor.ParametersSchema), JsonNode.Parse(tool.JsonSchema.GetRawText())));
         Assert.Equal(KnowledgeTools.HelpToolName, tool.Name);
         Assert.Contains("svg", ResultText(index), StringComparison.Ordinal);
-        Assert.Contains("A body.", ResultText(card), StringComparison.Ordinal);
+        Assert.Contains(catalog.Find("svg")!.Title, ResultText(card), StringComparison.Ordinal);
     }
 
     /// <summary>

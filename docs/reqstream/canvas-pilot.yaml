@@ -938,7 +938,7 @@ sections:
         title: >-
           The application shall hold, in the program and without a network or an assistant, the knowledge of how to draw
           with the formats CanvasNet draws and how to work in a CanvasPilot project, as cards that can be looked up by
-          name, searched by words, and written as text for a prompt of an assistant, without the cards about what the
+          name, searched by words, and answered by a tool of an assistant, without the cards about what the
           program that hosts CanvasNet controls, and without depending on any language model or agent library.
         tags: [system]
         justification: |
@@ -948,10 +948,7 @@ sections:
           than one provider, so the knowledge is kept apart from every provider and offered as plain values and text.
         children:
           - CanvasPilot-Knowledge-OfferDrawingCards
-          - CanvasPilot-Knowledge-FindCards
-          - CanvasPilot-Knowledge-BuildPromptParts
           - CanvasPilot-Knowledge-DescribeAgentTools
-          - CanvasPilot-Knowledge-DescribeAgentSkills
         tests:
           - CanvasPilot_ProvideDrawingKnowledge_ComposedCatalog_IndexCardExampleAndSearchWork
 

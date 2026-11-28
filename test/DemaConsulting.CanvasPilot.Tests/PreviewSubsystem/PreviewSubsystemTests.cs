@@ -99,7 +99,7 @@ public sealed class PreviewSubsystemTests : IDisposable
         Assert.Equal(40, pane.Image!.Width);
         Assert.Equal(20, pane.Image.Height);
         Assert.Equal("wide.svg: 40 x 20 px, svg", pane.StatusText);
-        Assert.Equal([255, 0, 0, 128], pane.Image.RgbaPixels.Span[..4].ToArray().Select(b => (int)b));
+        Assert.Equal([255, 127, 127, 255], pane.Image.RgbaPixels.Span[..4].ToArray().Select(b => (int)b));
     }
 
     /// <summary>
@@ -238,9 +238,9 @@ public sealed class PreviewSubsystemTests : IDisposable
         explorer.SelectFile(Path.Combine(_folder, "good.svg"));
         await pane.RenderCompletion;
 
-        // Assert: the broken file produced a cannot-draw error and nothing to export; the good file recovered
+        // Assert: the broken file produced a corrupt-input error and nothing to export; the good file recovered
         Assert.True(errorShown.HasError);
-        Assert.Equal(RenderErrorCodes.CannotDraw, errorShown.Code);
+        Assert.Equal("corrupt-input", errorShown.Code);
         Assert.False(errorShown.Item3);
         Assert.False(pane.HasError);
         Assert.True(pane.HasImage);

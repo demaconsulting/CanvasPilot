@@ -27,6 +27,8 @@ using DemaConsulting.CanvasNet.ImageSources;
 using DemaConsulting.CanvasNet.Positions;
 using DemaConsulting.CanvasNet.Viewer;
 using DemaConsulting.CanvasNet.Viewer.Help;
+using DemaConsulting.HelpCards.Catalog;
+using DemaConsulting.HelpCards.Loading;
 
 namespace OtsSoftwareTests;
 
@@ -65,7 +67,7 @@ public sealed class CanvasNetTests : IDisposable
 
     /// <summary>
     ///     Test that CanvasNet renders an SVG file to a surface of the file's size whose pixels are red, green, blue,
-    ///     alpha bytes with straight alpha, and reports the format that was drawn.
+    ///     alpha bytes over the default white background, and reports the format that was drawn.
     /// </summary>
     [Fact]
     public void CanvasNet_Render_SvgFile_ProducesStraightAlphaPixels()
@@ -76,13 +78,13 @@ public sealed class CanvasNetTests : IDisposable
         // Act: render it as the application does
         using var image = CanvasNetViewer.Render(file, new ViewerRenderOptions { FileAccess = FileAccessPolicy.UnderRoots(Project) });
 
-        // Assert: size, format, tightly packed rows, and straight-alpha RGBA in the first pixel
+        // Assert: size, format, tightly packed rows, and RGBA in the first pixel, the half-transparent red flattened over white
         Assert.Equal(40, image.Surface.Width);
         Assert.Equal(20, image.Surface.Height);
         Assert.Equal("svg", image.Format);
         var row = image.Surface.GetRowSpanBytes(0);
         Assert.Equal(40 * 4, row.Length);
-        Assert.Equal([255, 0, 0, 128], row[..4].ToArray().Select(b => (int)b));
+        Assert.Equal([255, 127, 127, 255], row[..4].ToArray().Select(b => (int)b));
         Assert.Empty(image.Diagnostics);
     }
 
@@ -198,10 +200,11 @@ public sealed class CanvasNetTests : IDisposable
         var text = Write("notes.txt", "hello");
 
         // Act / Assert: each failure has its own exception type and a message about the problem
-        var cannotDraw = Assert.Throws<ImageSourceException>(() => CanvasNetViewer.Render(malformed));
+        var cannotDraw = Assert.Throws<ViewerException>(() => CanvasNetViewer.Render(malformed));
         Assert.Contains("well-formed", cannotDraw.Message, StringComparison.Ordinal);
-        Assert.Throws<FileNotFoundException>(() => CanvasNetViewer.Render(Path.Combine(Project, "missing.svg")));
-        var unsupported = Assert.Throws<NotSupportedException>(() => CanvasNetViewer.Render(text));
+        var missing = Assert.Throws<ViewerException>(() => CanvasNetViewer.Render(Path.Combine(Project, "missing.svg")));
+        var unsupported = Assert.Throws<ViewerException>(() => CanvasNetViewer.Render(text));
+        Assert.Contains("does not exist", missing.Message, StringComparison.Ordinal);
         Assert.Contains(".svg", unsupported.Message, StringComparison.Ordinal);
     }
 
@@ -396,10 +399,10 @@ public sealed class CanvasNetTests : IDisposable
     ///     title, summary, tags, a body, related cards, and examples with their content.
     /// </summary>
     [Fact]
-    public void CanvasNet_HelpCatalog_Default_ProvidesCardsWithBodiesRelatedCardsAndExamples()
+    public void CanvasNet_Help_Catalog_ProvidesCardsWithBodiesRelatedCardsAndExamples()
     {
         // Arrange: the help catalog of the library
-        var catalog = HelpCatalog.Default;
+        var catalog = CanvasNetHelp.Catalog;
 
         // Act: find a card by path and by alias, and read its parts
         var card = catalog.Find("svg/framed-figure");
@@ -411,7 +414,7 @@ public sealed class CanvasNetTests : IDisposable
         Assert.False(string.IsNullOrWhiteSpace(card.Title));
         Assert.False(string.IsNullOrWhiteSpace(card.Summary));
         Assert.Contains("svg", card.Tags);
-        Assert.False(string.IsNullOrWhiteSpace(card.Markdown));
+        Assert.False(string.IsNullOrWhiteSpace(card.Body));
         Assert.NotEmpty(catalog.GetSeeAlso(card));
         Assert.Contains(card.Examples, e => e.Name == "framed" && e.Content.Contains("<svg", StringComparison.Ordinal));
         var svg = catalog.Find("svg");
@@ -423,31 +426,30 @@ public sealed class CanvasNetTests : IDisposable
     }
 
     /// <summary>
-    ///     Test that CanvasNet extends its help cards with the cards of another assembly: the card is a new root after the
-    ///     library roots, its links resolve, and the library catalog is unchanged.
+    ///     Test that a source of another program that imports the source of CanvasNet adds its cards as a new root after
+    ///     the library roots, with its links to the library cards resolved, and leaves the library catalog unchanged.
     /// </summary>
     [Fact]
-    public void CanvasNet_HelpCatalog_Extend_EmbeddedCard_AddsANewRootAndLeavesTheLibraryUnchanged()
+    public void CanvasNet_Help_Source_ImportedByAnotherSource_AddsANewRootAndLeavesTheLibraryUnchanged()
     {
-        // Arrange: the help catalog of the library
-        var library = HelpCatalog.Default;
+        // Arrange: a source with one card that links to a card of the library
+        var files = new Dictionary<string, string>
+        {
+            ["_source.md"] = "---\nname: ots-sample\nschema: 2\n---\n",
+            ["ots-sample.md"] = "---\ntitle: Sample card of the tests\nsummary: A card that the tests add to the CanvasNet help.\ntags:\n  - authoring\nsee-also:\n  - svg\n---\nThis card links to [[svg]].\n"
+        };
+        var source = HelpSource.FromFiles(files).Imports(CanvasNetHelp.Source);
 
-        // Act: add the card that is embedded in the tests, and write its body with the links as card names
-        var extended = library.Extend(typeof(CanvasNetTests).Assembly, "OtsSoftwareTests.HelpCards");
-        var card = extended.Find("sample");
-        var body = card is null ? string.Empty : extended.FormatMarkdown(card, l => l.ExampleName is null ? $"<{l.CardId}>" : $"<{l.ExampleName}@{l.ExampleCardId}>");
+        // Act: build a catalog of the library and the new source
+        var extended = HelpCatalog.Create(builder => CanvasNetHelp.Configure(builder).AddSource(source));
+        var card = extended.Find("ots-sample");
 
-        // Assert: the card is the last root, found by its alias, with its related card and links resolved, and the
-        // library catalog does not hold it
+        // Assert: the card is the last root and relates to the library card, and the library catalog does not hold it
         Assert.NotNull(card);
-        Assert.Equal("ots-sample", card.Id);
         Assert.Equal("ots-sample", extended.Roots[^1].Id);
-        Assert.Equal(library.Roots.Count + 1, extended.Roots.Count);
+        Assert.Equal(CanvasNetHelp.Catalog.Roots.Count + 1, extended.Roots.Count);
         Assert.Equal("svg", Assert.Single(extended.GetSeeAlso(card)).Id);
-        Assert.Contains("<svg>", body, StringComparison.Ordinal);
-        Assert.Contains("<framed@svg/framed-figure>", body, StringComparison.Ordinal);
-        Assert.Null(library.Find("ots-sample"));
-        Assert.DoesNotContain(library.Cards, c => c.Id == "ots-sample");
+        Assert.Null(CanvasNetHelp.Catalog.Find("ots-sample"));
     }
 
     /// <summary>

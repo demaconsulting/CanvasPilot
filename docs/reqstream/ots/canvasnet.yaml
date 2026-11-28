@@ -140,12 +140,13 @@ sections:
               found.
             tags: [ots]
             tests:
-              - CanvasNet_HelpCatalog_Default_ProvidesCardsWithBodiesRelatedCardsAndExamples
+              - CanvasNet_Help_Catalog_ProvidesCardsWithBodiesRelatedCardsAndExamples
 
           - id: CanvasPilot-OTS-CanvasNet-ExtendHelpCards
             title: >-
-              CanvasNet shall add the cards that are embedded in another assembly to its help cards as new trees after
-              its own, resolving their links against the cards of both, without changing the catalog it was made from.
+              CanvasNet shall provide its help cards as a source that the source of another program can import, so that
+              the cards of that program are added as new trees after its own and link to them, without changing the
+              catalog of the library cards.
             justification: |
               The application adds its own cards, about working in a project, to the cards of the library and offers them
               together. They must follow the cards of the library, link to them, and leave the library catalog as it was,
@@ -153,7 +154,7 @@ sections:
               catalog.
             tags: [ots]
             tests:
-              - CanvasNet_HelpCatalog_Extend_EmbeddedCard_AddsANewRootAndLeavesTheLibraryUnchanged
+              - CanvasNet_Help_Source_ImportedByAnotherSource_AddsANewRootAndLeavesTheLibraryUnchanged
 
           - id: CanvasPilot-OTS-CanvasNet-ClassifyFontFamilies
             title: >-

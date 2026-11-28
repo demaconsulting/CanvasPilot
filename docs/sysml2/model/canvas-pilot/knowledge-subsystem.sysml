@@ -1,9 +1,6 @@
 package CanvasPilot_KnowledgeSubsystem {
     private import SoftwareItemMetadata::*;
     private import CanvasPilot_KnowledgeCatalog::*;
-    private import CanvasPilot_KnowledgePromptBuilder::*;
-    private import CanvasPilot_KnowledgeSearch::*;
-    private import CanvasPilot_KnowledgeSkills::*;
     private import CanvasPilot_KnowledgeTools::*;
 
     part def KnowledgeSubsystem {
@@ -17,9 +14,6 @@ package CanvasPilot_KnowledgeSubsystem {
         }
 
         part knowledgeCatalog : KnowledgeCatalog;
-        part knowledgeSearch : KnowledgeSearch;
-        part knowledgePromptBuilder : KnowledgePromptBuilder;
         part knowledgeTools : KnowledgeTools;
-        part knowledgeSkills : KnowledgeSkills;
     }
 }

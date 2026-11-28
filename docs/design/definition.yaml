@@ -67,10 +67,7 @@ input-files:
   - docs/design/canvas-pilot/composer-subsystem/composer-editor.md
   - docs/design/canvas-pilot/knowledge-subsystem.md
   - docs/design/canvas-pilot/knowledge-subsystem/knowledge-catalog.md
-  - docs/design/canvas-pilot/knowledge-subsystem/knowledge-search.md
-  - docs/design/canvas-pilot/knowledge-subsystem/knowledge-prompt-builder.md
   - docs/design/canvas-pilot/knowledge-subsystem/knowledge-tools.md
-  - docs/design/canvas-pilot/knowledge-subsystem/knowledge-skills.md
   - docs/design/canvas-pilot/logging-subsystem.md
   - docs/design/canvas-pilot/logging-subsystem/rolling-file-logger.md
   - docs/design/canvas-pilot/payload-subsystem.md
@@ -126,6 +123,7 @@ input-files:
   - docs/design/ots/buildmark.md
   - docs/design/ots/canvasnet.md
   - docs/design/ots/communitytoolkit-mvvm.md
+  - docs/design/ots/helpcards.md
   - docs/design/ots/copilot-sdk.md
   - docs/design/ots/extensions-ai.md
   - docs/design/ots/fileassert.md

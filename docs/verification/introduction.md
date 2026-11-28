@@ -77,10 +77,7 @@ This document covers the verification design for the following software items:
       keys, paste, and drop
   - **Knowledge** subsystem
     - **KnowledgeCatalog** — the tree of cards from the help of CanvasNet and the cards of CanvasPilot
-    - **KnowledgeSearch** — the cards that fit some words, best first
-    - **KnowledgePromptBuilder** — the cards as text for the prompt of an assistant, within a size budget
     - **KnowledgeTools** — the tool description and function by which an assistant gets the cards
-    - **KnowledgeSkills** — each card as a skill for an assistant
   - **Logging** subsystem
     - **RollingFileLogger** — local rolling log file writer
   - **Payload** subsystem
@@ -135,6 +132,7 @@ This document covers the verification design for the following software items:
 - **AvaloniaEdit** — text editing control of the message composer
 - **BuildMark** — build-notes documentation tool
 - **CanvasNet** — image source rendering library
+- **HelpCards** — help card library of the drawing assistant
 - **CommunityToolkit.Mvvm** — view model source generators
 - **FileAssert** — document assertion tool
 - **Pandoc** — Markdown-to-HTML conversion tool
@@ -193,8 +191,8 @@ test/
 
 Headless user-interface tests for the views live in `test/DemaConsulting.CanvasPilot.UiTests/` and are referenced by the
 unit verification documents of the items that own the views. The tests of the runtime OTS libraries (Avalonia,
-AvaloniaEdit, CommunityToolkit.Mvvm, CanvasNet, and Speech) live in `test/OtsSoftwareTests/` and are referenced by the
-OTS verification documents.
+AvaloniaEdit, CommunityToolkit.Mvvm, CanvasNet, HelpCards, and Speech) live in `test/OtsSoftwareTests/` and are
+referenced by the OTS verification documents.
 
 ## Verification Layers
 

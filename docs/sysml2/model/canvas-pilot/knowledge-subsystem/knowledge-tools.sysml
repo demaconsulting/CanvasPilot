@@ -1,8 +1,7 @@
 package CanvasPilot_KnowledgeTools {
     private import SoftwareItemMetadata::*;
     private import CanvasPilot_KnowledgeCatalog::*;
-    private import CanvasPilot_KnowledgePromptBuilder::*;
-    private import CanvasPilot_KnowledgeSearch::*;
+    private import OtsDependencies::*;
     private import ScalarValues::String;
 
     part def KnowledgeTools {
@@ -22,10 +21,7 @@ package CanvasPilot_KnowledgeTools {
         // Reads the cards, their paths, and their examples from the catalog.
         dependency KnowledgeTools to KnowledgeCatalog;
 
-        // Finds the cards that fit the words of a query and the suggestions for an unknown topic.
-        dependency KnowledgeTools to KnowledgeSearch;
-
-        // Writes the index, a card, an example, and the results of a search as text.
-        dependency KnowledgeTools to KnowledgePromptBuilder;
+        // Answers the index, a card, an example, and a search from the catalog with the tool of the library.
+        dependency KnowledgeTools to HelpCards;
     }
 }

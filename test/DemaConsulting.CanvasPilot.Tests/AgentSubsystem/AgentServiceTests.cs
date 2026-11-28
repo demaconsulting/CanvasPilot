@@ -647,7 +647,7 @@ public sealed class AgentServiceTests
             rig.Projects,
             rig.Settings,
             new AgentToolRegistry(KnowledgeTools.CreateAll(KnowledgeCatalog.Default), []),
-            new AgentInstructions(new KnowledgePromptBuilder(KnowledgeCatalog.Default)),
+            new AgentInstructions(KnowledgeCatalog.Default),
             rig.Factory,
             new AgentReadiness(ollama: rig.Probe),
             localDataRoot: rig.LocalDataRoot,
@@ -811,7 +811,7 @@ public sealed class AgentServiceTests
             rig.Projects,
             rig.Settings,
             new AgentToolRegistry(KnowledgeTools.CreateAll(KnowledgeCatalog.Default), []),
-            new AgentInstructions(new KnowledgePromptBuilder(KnowledgeCatalog.Default)),
+            new AgentInstructions(KnowledgeCatalog.Default),
             factory,
             new AgentReadiness(ollama: rig.Probe),
             logger: rig.Logger,
@@ -882,7 +882,7 @@ public sealed class AgentServiceTests
         var token = TestContext.Current.CancellationToken;
         using var rig = new AgentServiceRig(new ScriptedChatClient());
         var registry = new AgentToolRegistry(KnowledgeTools.CreateAll(KnowledgeCatalog.Default), []);
-        var instructions = new AgentInstructions(new KnowledgePromptBuilder(KnowledgeCatalog.Default));
+        var instructions = new AgentInstructions(KnowledgeCatalog.Default);
         var readiness = new AgentReadiness(ollama: rig.Probe);
 
         // Act and assert: every required argument is refused when it is missing

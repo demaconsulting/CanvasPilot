@@ -60,6 +60,7 @@ package CanvasPilotDesignViews {
         expose OtsDependencies::AvaloniaEdit;
         expose OtsDependencies::CommunityToolkitMvvm;
         expose OtsDependencies::CanvasNet;
+        expose OtsDependencies::HelpCards;
         expose OtsDependencies::Speech;
         expose OtsDependencies::AgentKit;
         expose OtsDependencies::CopilotSdk;
@@ -202,14 +203,14 @@ package CanvasPilotDesignViews {
     }
 
     view AgentToolsView : GeneralView {
-        doc /* Dependencies of the tool registry and the project tools of the AI copilot: the registry on the drawing knowledge tool descriptions it offers and on the AI libraries that confine and carry the tools, and the project tools on the registry that composes them, on the active style kit and the styles folder name, on the project explorer's filter of image sources, and on the AI libraries, and the instructions on the knowledge prompt builder that writes the index, the style guidance that writes the style, and the settings that give the recommended context window, and the payload mapper on the message payload that it maps and on the AI library that carries the message. Hub suppliers omitted: ProjectService (both read the data folder name and project file extension from the project document), ImageRenderService (the picture tool draws through it), and RollingFileLogger (the project tools log each call). */
+        doc /* Dependencies of the tool registry and the project tools of the AI copilot: the registry on the drawing knowledge tool descriptions it offers and on the AI libraries that confine and carry the tools, and the project tools on the registry that composes them, on the active style kit and the styles folder name, on the project explorer's filter of image sources, and on the AI libraries, and the instructions on the knowledge catalog that gives the index, the style guidance that writes the style, and the settings that give the recommended context window, and the payload mapper on the message payload that it maps and on the AI library that carries the message. Hub suppliers omitted: ProjectService (both read the data folder name and project file extension from the project document), ImageRenderService (the picture tool draws through it), and RollingFileLogger (the project tools log each call). */
         expose CanvasPilot_AgentToolRegistry::AgentToolRegistry;
         expose CanvasPilot_ProjectTools::ProjectTools;
         expose CanvasPilot_AgentInstructions::AgentInstructions;
         expose CanvasPilot_PayloadMessageMapper::PayloadMessageMapper;
         expose CanvasPilot_MessagePayload::MessagePayload;
         expose CanvasPilot_KnowledgeTools::KnowledgeTools;
-        expose CanvasPilot_KnowledgePromptBuilder::KnowledgePromptBuilder;
+        expose CanvasPilot_KnowledgeCatalog::KnowledgeCatalog;
         expose CanvasPilot_StyleGuidance::StyleGuidance;
         expose CanvasPilot_SettingsService::SettingsService;
         expose CanvasPilot_StyleSelection::StyleSelection;
@@ -325,10 +326,8 @@ package CanvasPilotDesignViews {
     view KnowledgeSubsystemDependencyView : GeneralView {
         doc /* Dependencies of every knowledge unit and their suppliers. */
         expose CanvasPilot_KnowledgeCatalog::KnowledgeCatalog;
-        expose CanvasPilot_KnowledgeSearch::KnowledgeSearch;
-        expose CanvasPilot_KnowledgePromptBuilder::KnowledgePromptBuilder;
+        expose CanvasPilot_KnowledgeCatalog::KnowledgeCatalog;
         expose CanvasPilot_KnowledgeTools::KnowledgeTools;
-        expose CanvasPilot_KnowledgeSkills::KnowledgeSkills;
         expose OtsDependencies::CanvasNet;
         filter not (@SysML::Documentation);
     }

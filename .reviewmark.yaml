@@ -12,7 +12,7 @@ needs-review:
   # Avalonia view markup carries behavior (bindings, commands, menus, key bindings, automation names, templates),
   # so it is reviewed with the unit whose {Unit}.axaml.cs it pairs with; shared styles go to ThemeResources.
   - "src/**/*.axaml"              # Avalonia view and style markup
-  - "src/**/KnowledgeSubsystem/Cards/**/*.md"  # Knowledge cards: they steer the drawing assistant
+  - "src/**/Help/**/*.md"           # Help cards: they steer the drawing assistant
   - "src/**/StyleSubsystem/BuiltIn/**/style.json"  # Built-in style kits: they steer the drawing assistant
   - "docs/reqstream/**/*.yaml"    # Requirements files
   - "docs/design/**/*.md"         # Design documentation files
@@ -862,43 +862,9 @@ reviews:
       - "docs/reqstream/canvas-pilot/knowledge-subsystem/knowledge-catalog.yaml"
       - "docs/design/canvas-pilot/knowledge-subsystem/knowledge-catalog.md"
       - "docs/verification/canvas-pilot/knowledge-subsystem/knowledge-catalog.md"
-      - "src/**/KnowledgeSubsystem/IKnowledgeCatalog.cs"
-      - "src/**/KnowledgeSubsystem/KnowledgeCard.cs"
       - "src/**/KnowledgeSubsystem/KnowledgeCatalog.cs"
-      - "src/**/KnowledgeSubsystem/KnowledgeExample.cs"
-      - "src/**/KnowledgeSubsystem/KnowledgeExampleReference.cs"
-      - "src/**/KnowledgeSubsystem/Cards/**/*.md"
+      - "src/**/Help/**/*.md"
       - "test/**/KnowledgeSubsystem/KnowledgeCatalogTests.cs"
-
-  - id: CanvasPilot-Knowledge-KnowledgeSearch
-    title: Review of CanvasPilot KnowledgeSearch unit implementation
-    context:
-      - docs/design/canvas-pilot.md
-      - docs/reqstream/canvas-pilot.yaml
-      - docs/design/canvas-pilot/knowledge-subsystem.md
-      - docs/reqstream/canvas-pilot/knowledge-subsystem.yaml
-    paths:
-      - "docs/reqstream/canvas-pilot/knowledge-subsystem/knowledge-search.yaml"
-      - "docs/design/canvas-pilot/knowledge-subsystem/knowledge-search.md"
-      - "docs/verification/canvas-pilot/knowledge-subsystem/knowledge-search.md"
-      - "src/**/KnowledgeSubsystem/KnowledgeSearch.cs"
-      - "src/**/KnowledgeSubsystem/KnowledgeSearchResult.cs"
-      - "test/**/KnowledgeSubsystem/KnowledgeSearchTests.cs"
-      - "test/**/KnowledgeSubsystem/FakeKnowledgeCatalog.cs"
-
-  - id: CanvasPilot-Knowledge-KnowledgePromptBuilder
-    title: Review of CanvasPilot KnowledgePromptBuilder unit implementation
-    context:
-      - docs/design/canvas-pilot.md
-      - docs/reqstream/canvas-pilot.yaml
-      - docs/design/canvas-pilot/knowledge-subsystem.md
-      - docs/reqstream/canvas-pilot/knowledge-subsystem.yaml
-    paths:
-      - "docs/reqstream/canvas-pilot/knowledge-subsystem/knowledge-prompt-builder.yaml"
-      - "docs/design/canvas-pilot/knowledge-subsystem/knowledge-prompt-builder.md"
-      - "docs/verification/canvas-pilot/knowledge-subsystem/knowledge-prompt-builder.md"
-      - "src/**/KnowledgeSubsystem/KnowledgePromptBuilder.cs"
-      - "test/**/KnowledgeSubsystem/KnowledgePromptBuilderTests.cs"
 
   - id: CanvasPilot-Knowledge-KnowledgeTools
     title: Review of CanvasPilot KnowledgeTools unit implementation
@@ -914,25 +880,7 @@ reviews:
       - "src/**/KnowledgeSubsystem/KnowledgeTool.cs"
       - "src/**/KnowledgeSubsystem/KnowledgeTools.cs"
       - "test/**/KnowledgeSubsystem/KnowledgeToolsTests.cs"
-      - "test/**/KnowledgeSubsystem/FakeKnowledgeCatalog.cs"
 
-  - id: CanvasPilot-Knowledge-KnowledgeSkills
-    title: Review of CanvasPilot KnowledgeSkills unit implementation
-    context:
-      - docs/design/canvas-pilot.md
-      - docs/reqstream/canvas-pilot.yaml
-      - docs/design/canvas-pilot/knowledge-subsystem.md
-      - docs/reqstream/canvas-pilot/knowledge-subsystem.yaml
-    paths:
-      - "docs/reqstream/canvas-pilot/knowledge-subsystem/knowledge-skills.yaml"
-      - "docs/design/canvas-pilot/knowledge-subsystem/knowledge-skills.md"
-      - "docs/verification/canvas-pilot/knowledge-subsystem/knowledge-skills.md"
-      - "src/**/KnowledgeSubsystem/KnowledgeSkill.cs"
-      - "src/**/KnowledgeSubsystem/KnowledgeSkills.cs"
-      - "test/**/KnowledgeSubsystem/KnowledgeSkillsTests.cs"
-      - "test/**/KnowledgeSubsystem/FakeKnowledgeCatalog.cs"
-
-  # CanvasPilot - Logging
   - id: CanvasPilot-Logging
     title: Review of CanvasPilot Logging subsystem architecture and interfaces
     context:
@@ -1784,6 +1732,14 @@ reviews:
       - "docs/design/ots/communitytoolkit-mvvm.md"
       - "docs/verification/ots/communitytoolkit-mvvm.md"
       - "test/OtsSoftwareTests/CommunityToolkitMvvmTests.cs"
+
+  - id: OTS-HelpCards
+    title: Review of HelpCards OTS verification evidence
+    paths:
+      - "docs/reqstream/ots/helpcards.yaml"
+      - "docs/design/ots/helpcards.md"
+      - "docs/verification/ots/helpcards.md"
+      - "test/OtsSoftwareTests/HelpCardsTests.cs"
 
   - id: OTS-AgentKit
     title: Review of AgentKit OTS verification evidence and the Copilot runtime exclusion

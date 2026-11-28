@@ -218,7 +218,7 @@ public sealed class MarkImageComposer : IMarkImageComposer
         ViewerImage drawn;
         try
         {
-            drawn = CanvasNetViewer.Render(document, "marks.svg", new ViewerRenderOptions());
+            drawn = CanvasNetViewer.Render(document, "marks.svg", new ViewerRenderOptions { Background = new Rgba32(0, 0, 0, 0) });
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

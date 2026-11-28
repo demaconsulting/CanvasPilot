@@ -161,7 +161,7 @@ public sealed class PreviewPaneViewTests : IDisposable
         var image = SettingsUiHelpers.Find<Image>(window, "PreviewImage");
         var bitmap = Assert.IsType<WriteableBitmap>(image.Source);
         Assert.Equal(new PixelSize(40, 20), bitmap.PixelSize);
-        Assert.Equal([0, 0, 128, 128], FirstPixel(bitmap));
+        Assert.Equal([127, 127, 255, 255], FirstPixel(bitmap));
         Assert.True(SettingsUiHelpers.Find<ScrollViewer>(window, "PreviewScroller").IsVisible);
         Assert.Equal("red.svg: 40 x 20 px, svg", pane.StatusText);
         Assert.False(SettingsUiHelpers.Find<TextBlock>(window, "PreviewPlaceholder").IsVisible);
@@ -188,7 +188,7 @@ public sealed class PreviewPaneViewTests : IDisposable
 
         // Assert: the error panel names the code, the message, and the hint; the image is gone
         Assert.True(SettingsUiHelpers.Find<StackPanel>(window, "PreviewErrorPanel").IsVisible);
-        Assert.Contains("cannot-draw", SettingsUiHelpers.Find<TextBlock>(window, "PreviewErrorTitle").Text, StringComparison.Ordinal);
+        Assert.Contains("corrupt-input", SettingsUiHelpers.Find<TextBlock>(window, "PreviewErrorTitle").Text, StringComparison.Ordinal);
         Assert.Contains("well-formed", SettingsUiHelpers.Find<TextBlock>(window, "PreviewErrorMessage").Text, StringComparison.Ordinal);
         var hint = SettingsUiHelpers.Find<TextBlock>(window, "PreviewErrorHint");
         Assert.True(hint.IsVisible);

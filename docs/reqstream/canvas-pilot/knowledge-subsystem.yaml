@@ -5,7 +5,8 @@
 # - Define requirements for the CanvasPilot Knowledge subsystem
 # - The Knowledge subsystem holds what the drawing assistant needs to know to draw with the formats CanvasNet draws and to
 #   work in a CanvasPilot project: a catalog of cards that is taken from the help of CanvasNet and extended with cards of
-#   CanvasPilot, a search of the cards, and the text of cards for the prompt of an assistant. It has no user interface,
+#   CanvasPilot, and the tool that gives an assistant the cards. The HelpCards library holds, searches, and writes the cards.
+#   It has no user interface,
 #   and it is kept apart from every provider of a language model
 # - Subsystem requirements describe the behavior of the units working together
 
@@ -32,45 +33,12 @@ sections:
               - CanvasPilot-KnowledgeCatalog-ExcludeHostOnlyCards
               - CanvasPilot-KnowledgeCatalog-TellWhatTheAssistantCannotRun
               - CanvasPilot-KnowledgeCatalog-ExtendWithApplicationCards
-              - CanvasPilot-KnowledgeCatalog-FindByPathOrAlias
-              - CanvasPilot-KnowledgeCatalog-RewriteLinksToCardIds
-              - CanvasPilot-KnowledgeCatalog-ListExamplesByName
               - CanvasPilot-KnowledgeCatalog-AgreeWithApplication
               - CanvasPilot-KnowledgeCatalog-DescribeStyleKits
-              - CanvasPilot-KnowledgeCatalog-ExposeOwnValues
             tests:
               - KnowledgeSubsystem_Default_OffersDrawingCardsOfCanvasNetAndCanvasPilotWithoutHostOnlyCards
               - KnowledgeSubsystem_Default_IsOneSharedCatalogReadableFromManyThreads
-
-          - id: CanvasPilot-Knowledge-FindCards
-            title: >-
-              The Knowledge subsystem shall find the cards that fit some words, such as the name of a format or of a thing to
-              draw, best first, with the same answer every time.
-            justification: |
-              The assistant seldom knows the name of the card it needs. Finding cards from the words of the
-              question puts the card that is about the thing in front of the cards that only mention it, and a list that is
-              the same every time can be relied on in a prompt and compared in a test.
-            children:
-              - CanvasPilot-KnowledgeSearch-RankByWeightedTokens
-              - CanvasPilot-KnowledgeSearch-BeDeterministic
-            tests:
               - KnowledgeSubsystem_Search_QuestionsAboutDrawing_FindTheCardsThatAnswerThem
-
-          - id: CanvasPilot-Knowledge-BuildPromptParts
-            title: >-
-              The Knowledge subsystem shall write the cards as plain text for the prompt of an assistant: an index of every
-              card that stays within a fixed size, a card with the cards related to it and its examples, an example, and the
-              result of a search.
-            justification: |
-              An assistant cannot be given all the cards in every request, because their text is many times what a prompt
-              can hold. A short index tells it what exists, and the cards, examples, and search results that it asks for
-              are given as text it can read. Keeping the size of the index under a limit that is checked keeps the cost of
-              every request known.
-            children:
-              - CanvasPilot-KnowledgePromptBuilder-BuildCompactIndex
-              - CanvasPilot-KnowledgePromptBuilder-RenderCards
-            tests:
-              - KnowledgeSubsystem_PromptBuilder_IndexSearchAndCard_AreReadyForAPrompt
 
           - id: CanvasPilot-Knowledge-DescribeAgentTools
             title: >-
@@ -84,22 +52,6 @@ sections:
               call with a message lets the assistant correct itself.
             children:
               - CanvasPilot-KnowledgeTools-AnswerIndexTopicExampleQuery
-              - CanvasPilot-KnowledgeTools-SuggestForUnknownTopic
               - CanvasPilot-KnowledgeTools-NeverThrowOnBadArguments
             tests:
               - KnowledgeSubsystem_Tools_HelpTool_AnswersFromTheApplicationCatalog
-
-          - id: CanvasPilot-Knowledge-DescribeAgentSkills
-            title: >-
-              The Knowledge subsystem shall describe every card as a skill for an assistant, with a name made from the
-              identifier of the card, the title and summary of the card as its description, and the card with its examples
-              as its content, as plain values that can be given to any provider of a language model.
-            justification: |
-              Some providers and agents take knowledge as a set of named skills instead of a tool that is called. Offering
-              each card as a skill, with a name that tells which card it is, lets the same knowledge be given either way
-              without a second copy of the text to keep up to date, and without tying the knowledge to one provider.
-            children:
-              - CanvasPilot-KnowledgeSkills-OneSkillPerCard
-              - CanvasPilot-KnowledgeSkills-NameSkillsFromIds
-            tests:
-              - KnowledgeSubsystem_Skills_ApplicationCatalog_HasOneSkillPerCardWithoutHostOnlyCards

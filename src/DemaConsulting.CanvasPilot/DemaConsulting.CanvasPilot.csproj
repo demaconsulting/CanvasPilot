@@ -15,7 +15,7 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="DemaConsulting.Speech" Version="0.2.0" />
     <PackageReference Include="DemaConsulting.Speech.Sherpa" Version="0.2.0" />
-    <PackageReference Include="DemaConsulting.CanvasNet.Viewer" Version="0.2.0-beta.13" />
+    <PackageReference Include="DemaConsulting.CanvasNet.Viewer" Version="0.2.0-beta.16" />
     <!-- The AI agent library. Core gives the confined tool framework, Agents.Copilot the GitHub Copilot agent factory
          and the runtime that runs the Copilot CLI that the user installed (its own bundled runtime is never shipped, see
          CopilotSkipCliDownload in Directory.Build.props), Agents.ChatClient the agent factory for any chat client, and
@@ -40,13 +40,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The knowledge cards and examples of CanvasPilot, in the layout that CanvasNet's help catalog reads from an
-         assembly: a card is named by its path under Cards, an example by its file name under Examples.
-         WithCulture="false" keeps MSBuild from reading a dotted name as a satellite-resource culture. -->
-    <EmbeddedResource Include="KnowledgeSubsystem\Cards\**\*.md" WithCulture="false"
-                      LogicalName="DemaConsulting.CanvasPilot.Knowledge/%(RecursiveDir)%(Filename)%(Extension)" />
-    <EmbeddedResource Include="KnowledgeSubsystem\Examples\*" WithCulture="false"
-                      LogicalName="DemaConsulting.CanvasPilot.Knowledge.Examples.%(Filename)%(Extension)" />
+    <!-- The help cards of CanvasPilot are the files below the Help folder; DemaConsulting.HelpCards embeds them from
+         its build targets (a direct reference is needed, the targets are not transitive). -->
+    <PackageReference Include="DemaConsulting.HelpCards" Version="0.1.0-beta.4" />
   </ItemGroup>
 
   <ItemGroup>

@@ -49,13 +49,10 @@ whole set always moves to one version together.
 - `Surface.GetRowSpanBytes` and `PngCodec.Save` — reading pixels and encoding a PNG.
 - `Surface.Crop` and `PngCodec.Save` — `MarkImageComposer` cuts the area around a mark from the picture it drew and
   encodes it.
-- `HelpCatalog` (namespace `DemaConsulting.CanvasNet.Viewer.Help`) — the help of the library as a tree of cards.
-  `HelpCatalog.Default` is the library's own tree; `Extend(assembly, resourcePrefix)` adds the cards that are embedded
-  in another assembly as new trees; `Filter(include, exclude)` gives a view without the cards that carry given tags (the
-  application does not use it, because the tag `hosting` is also on cards that a drawing needs, and leaves cards out by
-  identifier instead); `Find`, `GetChildren`, `GetSeeAlso`, `Roots`, and `Cards` read the tree;
-  `FormatMarkdown(card, formatLink)` writes the body of a card with the links in the caller's words. `HelpCard` and
-  `HelpExample` carry the parts of a card.
+- `CanvasNetHelp` (namespace `DemaConsulting.CanvasNet.Viewer.Help`) — the help of the library as cards of the HelpCards
+  library. `Catalog` is the library's own tree; `Source` is the source of its cards, with the live limits of the code as
+  tokens, that the source of another program imports to add its own cards after them; `Configure(builder)` adds the
+  library cards to a catalog builder with the closed vocabulary of tags `HelpTags`.
 - `GenericFontFamilies` (namespace `DemaConsulting.CanvasNet.Fonts`) —
   `TryClassify(name, includeCommonAliases: true, ...)` says whether a font family name is a generic CSS family, a common
   alias of one (such as `Arial` or `Segoe UI`), or a bundled Liberation family, and which bundled design stands in for
@@ -68,13 +65,14 @@ whole set always moves to one version together.
 
 CanvasNet is consumed as a NuGet package reference of the application library. `ImageRenderService` calls
 `CanvasNetViewer.Render` for files and `PngCodec`; `MarkImageComposer` calls `CanvasNetViewer.Render` only for the SVG
-document it builds in memory, and `Surface.Crop` and `PngCodec`; `KnowledgeCatalog` extends `HelpCatalog.Default` with
-the cards embedded in the application, leaves out the cards that are only about the host program (by identifier), and
-copies the cards into values of its own, once, on first use; `StyleKitDocument` asks `GenericFontFamilies` whether the
-first family of a font list is one that CanvasNet draws the same on every machine; `CanvasNetImageSourceFilter` of the
-project explorer reads `CanvasNetViewer.Extensions`. The viewer is a static, stateless, thread-safe class, so each
-render is an independent call on a thread-pool thread, and the `ViewerImage` is disposed as soon as its pixels and notes
-are copied. The application never lets CanvasNet read outside the project folder and never draws on the user interface
-thread. CanvasNet has no self-validation mode; the OTS tests in `CanvasNetTests.cs` exercise the calls above directly
-and are the evidence that the library behaves as the application relies on, and a version upgrade re-runs them before it
-is accepted. The drawing libraries bundled with the viewer are not used separately.
+document it builds in memory, and `Surface.Crop` and `PngCodec`; `KnowledgeCatalog` adds the library cards to a catalog
+with `CanvasNetHelp.Configure`, together with the cards embedded in the application, which import
+`CanvasNetHelp.Source`, and leaves out the cards that are only about the host program (by identifier), once, on first
+use; `StyleKitDocument` asks `GenericFontFamilies` whether the first family of a font list is one that CanvasNet draws
+the same on every machine; `CanvasNetImageSourceFilter` of the project explorer reads `CanvasNetViewer.Extensions`. The
+viewer is a static, stateless, thread-safe class, so each render is an independent call on a thread-pool thread, and the
+`ViewerImage` is disposed as soon as its pixels and notes are copied. The application never lets CanvasNet read outside
+the project folder and never draws on the user interface thread. CanvasNet has no self-validation mode; the OTS tests in
+`CanvasNetTests.cs` exercise the calls above directly and are the evidence that the library behaves as the application
+relies on, and a version upgrade re-runs them before it is accepted. The drawing libraries bundled with the viewer are
+not used separately.

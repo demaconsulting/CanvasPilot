@@ -23,14 +23,6 @@
     </PackageReference>
   </ItemGroup>
 
-  <ItemGroup>
-    <!-- A small help card that the tests of the CanvasNet help catalog add to the library cards, in the layout that
-         the catalog reads from an assembly. WithCulture="false" keeps MSBuild from reading a dotted name as a
-         satellite-resource culture. -->
-    <EmbeddedResource Include="HelpCards\*.md" WithCulture="false"
-                      LogicalName="OtsSoftwareTests.HelpCards/%(Filename)%(Extension)" />
-  </ItemGroup>
-
   <!-- The application brings the OTS items under test. The Copilot SDK is not referenced directly: it comes
        transitively through the application's AgentKit Copilot package, so the OTS tests of the Copilot SDK test the
        version that the application ships. -->
