@@ -92,20 +92,23 @@ here because they only join the units together.
 - *Type*: Avalonia windows (`MainWindowView`, `AboutDialogView`, `MessageDialogView`) and a control
   (`ProjectWorkspaceView`).
 - *Role*: Provider.
-- *Contract*: The main window has a File, Edit, Image, Tools, and Help menu; every menu item has a name and an
+- *Contract*: The main window has a File, Edit, View, Image, Tools, and Help menu; every menu item has a name and an
   automation identifier that are the same (`FileMenu`, `NewProjectMenuItem`, `OpenProjectMenuItem`,
   `RecentProjectsMenuItem`, `SaveProjectMenuItem`, `CloseProjectMenuItem`, `ExitMenuItem`, `EditMenu`, `UndoMenuItem`,
-  `RedoMenuItem`, `ImageMenu`, `ExportPngMenuItem`, `CopyImageMenuItem`, `CheckAgainstStyleMenuItem`, `ToolsMenu`,
-  `StyleKitsMenuItem`, `SettingsMenuItem`, `HelpMenu`, `OpenLogFolderMenuItem`,
-  `AboutMenuItem`). The menu sits in a title bar (`AppTitleBar`, 44 pixels high, with the project name in bold and the
-  application name after it, `AppTitleBarText`) that also holds the style pill (`StylePicker`) and the AI provider pill
-  (`ProviderPill`) while a project is open and leaves room for the window buttons that the system draws (minimize,
-  maximize or restore, and close; the window has no full-screen button and no full-screen mode). The window opens 1440
-  by 900 at first and is never smaller than 960 by 600, or at the size, place, and state that the user left, fitted to
-  the screens. While no project is open the content area shows the welcome screen (`WelcomeView`); while a project is
-  open it shows the workspace, with the explorer on the left (264 wide at first), the stage with the preview in the
-  middle, a chat column on the right (400 wide at first), and between them splitters with a one pixel line and a nine
-  pixel hit area. A status bar of one height (`StatusBar`, 26 pixels) is always shown at the bottom.
+  `RedoMenuItem`, `CutMenuItem`, `CopyMenuItem`, `PasteMenuItem`, `SelectAllMenuItem` (the four act on the text box that
+  has the focus), `ViewMenu`, `FitToWindowMenuItem`, `ActualSizeMenuItem`, `ZoomInMenuItem`, `ZoomOutMenuItem` (the
+  preview zoom), `ToggleConversationMenuItem`, `ThemeSystemMenuItem`, `ThemeLightMenuItem`, `ThemeDarkMenuItem` (the
+  theme is saved in the settings), `ImageMenu`, `ExportPngMenuItem`, `CopyImageMenuItem`, `CheckAgainstStyleMenuItem`,
+  `ToolsMenu`, `StyleKitsMenuItem`, `SettingsMenuItem`, `HelpMenu`, `OpenLogFolderMenuItem`, `AboutMenuItem`). The menu
+  sits in a title bar (`AppTitleBar`, 44 pixels high, with the project name in bold and the application name after it,
+  `AppTitleBarText`) that also holds the style pill (`StylePicker`) and the AI provider pill (`ProviderPill`) while a
+  project is open and leaves room for the window buttons that the system draws (minimize, maximize or restore, and
+  close; the window has no full-screen button and no full-screen mode). The window opens 1440 by 900 at first and is
+  never smaller than 960 by 600, or at the size, place, and state that the user left, fitted to the screens. While no
+  project is open the content area shows the welcome screen (`WelcomeView`); while a project is open it shows the
+  workspace, with the explorer on the left (264 wide at first), the stage with the preview in the middle, a chat column
+  on the right (400 wide at first), and between them splitters with a one pixel line and a nine pixel hit area. A status
+  bar of one height (`StatusBar`, 26 pixels) is always shown at the bottom.
 
 ### Design
 

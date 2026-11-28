@@ -105,22 +105,20 @@ public sealed class FollowUpSuggestionsTests : IDisposable
 
     /// <summary>
     ///     Test that a project with no drawing is offered ways to start, that a project with a drawing is offered ways to
-    ///     refine it, that the export is offered only while a picture is shown, and that nothing is offered while the
+    ///     refine it, that no prompt is an action of the application or needs a style kit, and that nothing is offered while the
     ///     copilot works.
     /// </summary>
     [Fact]
-    public void FollowUpSuggestions_Plan_FollowsDrawingPictureAndBusy()
+    public void FollowUpSuggestions_Plan_FollowsDrawingAndBusy()
     {
         // Act and assert
-        Assert.Equal(FollowUpSuggestions.StarterPrompts, FollowUpSuggestions.Plan(hasDrawing: false, hasPictureShown: false, busy: false));
+        Assert.Equal(FollowUpSuggestions.StarterPrompts, FollowUpSuggestions.Plan(hasDrawing: false, busy: false));
         Assert.Contains("Draw a flowchart of our release process", FollowUpSuggestions.StarterPrompts);
         Assert.Contains("Make a title card for a launch announcement", FollowUpSuggestions.StarterPrompts);
-        Assert.Equal(FollowUpSuggestions.RefinementPrompts, FollowUpSuggestions.Plan(hasDrawing: true, hasPictureShown: false, busy: false));
-        Assert.Equal(
-            [.. FollowUpSuggestions.RefinementPrompts, FollowUpSuggestions.ExportPrompt],
-            FollowUpSuggestions.Plan(hasDrawing: true, hasPictureShown: true, busy: false));
-        Assert.Empty(FollowUpSuggestions.Plan(hasDrawing: true, hasPictureShown: true, busy: true));
-        Assert.Empty(FollowUpSuggestions.Plan(hasDrawing: false, hasPictureShown: false, busy: true));
+        Assert.Equal(FollowUpSuggestions.RefinementPrompts, FollowUpSuggestions.Plan(hasDrawing: true, busy: false));
+        Assert.DoesNotContain(FollowUpSuggestions.RefinementPrompts, p => p.Contains("Export", StringComparison.Ordinal) || p.Contains("style kit", StringComparison.OrdinalIgnoreCase));
+        Assert.Empty(FollowUpSuggestions.Plan(hasDrawing: true, busy: true));
+        Assert.Empty(FollowUpSuggestions.Plan(hasDrawing: false, busy: true));
     }
 
     /// <summary>
@@ -234,11 +232,11 @@ public sealed class FollowUpSuggestionsTests : IDisposable
     }
 
     /// <summary>
-    ///     Test that a picture that is shown gives the project a drawing and adds the export to the prompts, and that the
+    ///     Test that a picture that is shown gives the project a drawing, so that the refinements are offered, and that the
     ///     prompts go back when the picture goes away.
     /// </summary>
     [Fact]
-    public void ChatPanelViewModel_PictureShown_OffersRefinementsWithExport()
+    public void ChatPanelViewModel_PictureShown_OffersRefinements()
     {
         // Arrange
         var before = _panel.Suggestions;
@@ -251,7 +249,7 @@ public sealed class FollowUpSuggestionsTests : IDisposable
 
         // Assert
         Assert.Equal(FollowUpSuggestions.StarterPrompts, before);
-        Assert.Equal([.. FollowUpSuggestions.RefinementPrompts, FollowUpSuggestions.ExportPrompt], shown);
+        Assert.Equal(FollowUpSuggestions.RefinementPrompts, shown);
         Assert.Equal(FollowUpSuggestions.StarterPrompts, gone);
     }
 

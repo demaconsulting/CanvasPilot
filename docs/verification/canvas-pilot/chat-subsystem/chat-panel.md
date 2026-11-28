@@ -255,12 +255,12 @@ in, 7,200 out, and the multiplier 15; when it has completed the one reply shows 
 **ChatPanelViewModel_TurnWritesDrawing_SuggestionsHideWhileBusyThenBecomeRefinements**,
 **ChatPanelViewModel_TurnWritesNotes_StillOffersStarterPrompts**,
 **ChatPanelViewModel_OpenProject_WithDrawingOffersRefinementsAndEachProjectIsJudgedAlone**, and
-**ChatPanelViewModel_PictureShown_OffersRefinementsWithExport**: These scenarios, in `FollowUpSuggestionsTests.cs`, show
+**ChatPanelViewModel_PictureShown_OffersRefinements**: These scenarios, in `FollowUpSuggestionsTests.cs`, show
 that the panel offers the starter prompts in an empty project, none while a turn runs, the refinements after the copilot
 wrote a drawing (not after it wrote a text file), the refinements for a project that already holds a drawing and not
 for one whose only picture is an attachment, each project judged by its own folder, and the refinements with the export
 while a picture is shown. They are described in the verification of the `FollowUpSuggestions` unit, together with the
-planner scenario `FollowUpSuggestions_Plan_FollowsDrawingPictureAndBusy`, and are tested by the tests of those names.
+planner scenario `FollowUpSuggestions_Plan_FollowsDrawingAndBusy`, and are tested by the tests of those names.
 
 **PushToTalkHints_ChatPanel_KeyCapTooltipAndTipFollowTheSetting**: A panel over a talk key setting that follows the
 settings names `F9` in its key cap, its tooltip ("Hold this button, or hold F9, speak, and let go to add what you said

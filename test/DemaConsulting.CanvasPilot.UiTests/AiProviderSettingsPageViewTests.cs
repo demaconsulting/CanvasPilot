@@ -237,9 +237,8 @@ public sealed class AiProviderSettingsPageViewTests
         var models = SettingsUiHelpers.Find<ComboBox>(window, "AiModelComboBox");
         var message = SettingsUiHelpers.Find<TextBlock>(window, "AiModelListMessage");
         var refresh = SettingsUiHelpers.Find<Button>(window, "AiRefreshModelsButton");
-        var typed = SettingsUiHelpers.Find<TextBox>(window, "AiModelNameTextBox");
         var messageBefore = message.Text;
-        var listShownBefore = models.IsVisible;
+        var typedBefore = models.Text;
 
         // Act: the server comes up, and the user chooses Refresh models
         source.Message = string.Empty;
@@ -250,10 +249,10 @@ public sealed class AiProviderSettingsPageViewTests
         // Assert: before, no list but the message and the typed name; after, the list with the typed name chosen and the
         // model that cannot be used disabled
         Assert.Equal(2, source.Calls);
-        Assert.False(listShownBefore);
+        Assert.Equal("typed-model", typedBefore);
         Assert.Contains("did not answer", messageBefore ?? string.Empty, StringComparison.Ordinal);
-        Assert.Equal("typed-model", typed.Text);
-        Assert.True(models.IsVisible);
+        Assert.Equal("typed-model", models.Text);
+        Assert.True(models.IsEditable);
         Assert.Equal("typed-model", ((ModelChoice)models.SelectedItem!).Id);
         Assert.True(source.LastRefresh);
         Assert.False(viewModel.Models.Single(choice => choice.Id == "disabled-model").IsSelectable);
@@ -657,7 +656,7 @@ public sealed class AiProviderSettingsPageViewTests
         window.Show();
 
         // Assert: the controls show the stored values
-        Assert.Equal("stored-model", SettingsUiHelpers.Find<TextBox>(window, "AiModelNameTextBox").Text);
+        Assert.Equal("stored-model", SettingsUiHelpers.Find<ComboBox>(window, "AiModelComboBox").Text);
         Assert.Equal("4096", SettingsUiHelpers.Find<TextBox>(window, "AiContextWindowTextBox").Text);
 
         window.Close();

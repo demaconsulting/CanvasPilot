@@ -235,10 +235,10 @@ command, and running it anyway shows no message. This scenario is tested by
 **MainWindowView_Show_OpensWithShellTitle**: The window opens headless and shows the shell title. This scenario is
 tested by `MainWindowView_Show_OpensWithShellTitle`.
 
-**MainWindowView_Menus_HaveExpectedStructureAndAutomationIds**: The five menus and their items are in the expected order
-(the Help menu has Open Log Folder, a separator, and About, and the Open Log Folder item has the
-header `Open _Log Folder`), each has a matching name and automation identifier, and the Undo and Redo items show Ctrl+Z
-and Ctrl+Y as text (Cmd+Z and Cmd+Shift+Z on macOS). This scenario is tested by
+**MainWindowView_Menus_HaveExpectedStructureAndAutomationIds**: The six menus (File, Edit, View, Image, Tools, Help) and
+their items are in the expected order (the Help menu has Open Log Folder, a separator, and About, and the Open Log
+Folder item has the header `Open _Log Folder`), each has a matching name and automation identifier, and the Undo and
+Redo items show Ctrl+Z and Ctrl+Y as text (Cmd+Z and Cmd+Shift+Z on macOS). This scenario is tested by
 `MainWindowView_Menus_HaveExpectedStructureAndAutomationIds`.
 
 **MainWindowView_Menus_NoProject_EnabledStateFollowsCommands**: With no project the New, Open, Exit, Settings, Open Log

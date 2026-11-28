@@ -36,5 +36,5 @@ public sealed record ModelChoice(string Id, string Label, ProviderModelInfo? Inf
     public bool IsSelectable => Info is null || Info.IsUsable;
 
     /// <inheritdoc />
-    public override string ToString() => Label;
+    public override string ToString() => Id;
 }

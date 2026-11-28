@@ -368,14 +368,17 @@ public sealed class MainWindowViewTests : IDisposable
             .ToArray();
 
         // Assert: File, Edit, Image, Tools, and Help hold the expected items in order
-        Assert.Equal(["FileMenu", "EditMenu", "ImageMenu", "ToolsMenu", "HelpMenu"], structure.Select(top => top.Id));
+        Assert.Equal(["FileMenu", "EditMenu", "ViewMenu", "ImageMenu", "ToolsMenu", "HelpMenu"], structure.Select(top => top.Id));
         Assert.Equal(
             ["NewProjectMenuItem", "OpenProjectMenuItem", "RecentProjectsMenuItem", "SaveProjectMenuItem", "CloseProjectMenuItem", "ExitMenuItem"],
             structure[0].Children);
-        Assert.Equal(["UndoMenuItem", "RedoMenuItem"], structure[1].Children);
-        Assert.Equal(["ExportPngMenuItem", "CopyImageMenuItem", "CheckAgainstStyleMenuItem"], structure[2].Children);
-        Assert.Equal(["StyleKitsMenuItem", "SettingsMenuItem"], structure[3].Children);
-        Assert.Equal(["OpenLogFolderMenuItem", "AboutMenuItem"], structure[4].Children);
+        Assert.Equal(["UndoMenuItem", "RedoMenuItem", "CutMenuItem", "CopyMenuItem", "PasteMenuItem", "SelectAllMenuItem"], structure[1].Children);
+        Assert.Equal(
+            ["FitToWindowMenuItem", "ActualSizeMenuItem", "ZoomInMenuItem", "ZoomOutMenuItem", "ToggleConversationMenuItem", "ThemeSystemMenuItem", "ThemeLightMenuItem", "ThemeDarkMenuItem"],
+            structure[2].Children);
+        Assert.Equal(["ExportPngMenuItem", "CopyImageMenuItem", "CheckAgainstStyleMenuItem"], structure[3].Children);
+        Assert.Equal(["StyleKitsMenuItem", "SettingsMenuItem"], structure[4].Children);
+        Assert.Equal(["OpenLogFolderMenuItem", "AboutMenuItem"], structure[5].Children);
         foreach (var item in structure.SelectMany(top => top.Children.Prepend(top.Id)))
         {
             var found = window.FindControl<MenuItem>(item);
@@ -384,7 +387,7 @@ public sealed class MainWindowViewTests : IDisposable
         }
 
         Assert.Equal(
-            ["_File", "_Edit", "_Image", "_Tools", "_Help"],
+            ["_File", "_Edit", "_View", "_Image", "_Tools", "_Help"],
             menu.Items.OfType<MenuItem>().Select(top => top.Header as string));
         Assert.Equal(OperatingSystem.IsMacOS() ? new KeyGesture(Key.Z, KeyModifiers.Meta) : new KeyGesture(Key.Z, KeyModifiers.Control), window.FindControl<MenuItem>("UndoMenuItem")!.InputGesture);
         Assert.Equal(OperatingSystem.IsMacOS() ? new KeyGesture(Key.Z, KeyModifiers.Meta | KeyModifiers.Shift) : new KeyGesture(Key.Y, KeyModifiers.Control), window.FindControl<MenuItem>("RedoMenuItem")!.InputGesture);

@@ -724,4 +724,38 @@ public sealed partial class MainWindowView : Window, IDialogService
     {
         Close();
     }
+
+    /// <summary>
+    ///     Cuts the selected text of the text box that has the focus.
+    /// </summary>
+    /// <param name="sender">The menu item.</param>
+    /// <param name="e">The event data.</param>
+    private void OnCutClick(object? sender, RoutedEventArgs e) => FocusedTextBox()?.Cut();
+
+    /// <summary>
+    ///     Copies the selected text of the text box that has the focus.
+    /// </summary>
+    /// <param name="sender">The menu item.</param>
+    /// <param name="e">The event data.</param>
+    private void OnCopyClick(object? sender, RoutedEventArgs e) => FocusedTextBox()?.Copy();
+
+    /// <summary>
+    ///     Pastes the clipboard text into the text box that has the focus.
+    /// </summary>
+    /// <param name="sender">The menu item.</param>
+    /// <param name="e">The event data.</param>
+    private void OnPasteClick(object? sender, RoutedEventArgs e) => FocusedTextBox()?.Paste();
+
+    /// <summary>
+    ///     Selects all the text of the text box that has the focus.
+    /// </summary>
+    /// <param name="sender">The menu item.</param>
+    /// <param name="e">The event data.</param>
+    private void OnSelectAllClick(object? sender, RoutedEventArgs e) => FocusedTextBox()?.SelectAll();
+
+    /// <summary>
+    ///     Gets the text box that has the focus, or null when the focus is elsewhere.
+    /// </summary>
+    /// <returns>The text box, or null.</returns>
+    private TextBox? FocusedTextBox() => FocusManager?.GetFocusedElement() as TextBox;
 }

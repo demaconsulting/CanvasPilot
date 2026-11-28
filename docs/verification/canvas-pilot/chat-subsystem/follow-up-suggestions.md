@@ -25,8 +25,8 @@ temporary folder holds the projects and is removed after each test.
 
 - All tests of the unit pass with zero failures.
 - A project with no drawing is offered the starter prompts, in order; a project with a drawing is offered the three
-  refinements, and the export after them only while a picture is shown; nothing is offered while the copilot works,
-  whatever else is true.
+  refinements, none of them an action of the application or needing a style kit; nothing is offered while the copilot
+  works, whatever else is true.
 - A new panel in an empty project offers the starter prompts and does not show them above the message before there is a
   conversation.
 - While a turn runs nothing is offered, and what is offered after it follows what the turn did: the starter prompts when
@@ -35,16 +35,15 @@ temporary folder holds the projects and is removed after each test.
 - A project that already holds a drawing, also in a folder inside it, is offered the refinements when it is opened; a
   picture that is only in the `attachments` folder is not a drawing; each project is judged by its own folder, and a
   drawing that the copilot wrote does not follow the user into another project.
-- A picture that is shown gives the project a drawing and adds the export, and the prompts go back to the starters when
+- A picture that is shown gives the project a drawing, and the prompts go back to the starters when
   the picture goes away.
 
 #### Test Scenarios
 
-**FollowUpSuggestions_Plan_FollowsDrawingPictureAndBusy**: With no drawing and not busy the planner gives the starter
-prompts, which include the flowchart and the title card; with a drawing, no picture shown, and not busy it gives the
-refinements; with a drawing and a picture shown it gives the refinements and then the export; and while busy it gives
-nothing, with a drawing and a picture and also with none. This scenario is tested by
-`FollowUpSuggestions_Plan_FollowsDrawingPictureAndBusy`.
+**FollowUpSuggestions_Plan_FollowsDrawingAndBusy**: With no drawing and not busy the planner gives the starter prompts,
+which include the flowchart and the title card; with a drawing and not busy it gives the refinements, which have no
+export and no style kit; and while busy it gives nothing, with a drawing and also with none. This scenario is tested by
+`FollowUpSuggestions_Plan_FollowsDrawingAndBusy`.
 
 **ChatPanelViewModel_EmptyProject_OffersStarterPrompts**: A panel made in an open, empty project offers the starter
 prompts and has suggestions, but does not show them above the message, because there is no conversation yet. This
@@ -53,7 +52,7 @@ scenario is tested by `ChatPanelViewModel_EmptyProject_OffersStarterPrompts`.
 **ChatPanelViewModel_TurnWritesDrawing_SuggestionsHideWhileBusyThenBecomeRefinements**: After a message that the copilot
 only answers, the starter prompts show above the message; while the turn runs none are offered; the same panel then
 sends a message during which the copilot reports that it wrote `box.svg`, offers nothing while that turn runs, and when
-it has ended offers the refinements without the export, announcing `Suggestions` and `ShowSuggestions`. This scenario is
+it has ended offers the refinements, announcing `Suggestions` and `ShowSuggestions`. This scenario is
 tested by `ChatPanelViewModel_TurnWritesDrawing_SuggestionsHideWhileBusyThenBecomeRefinements`.
 
 **ChatPanelViewModel_TurnWritesNotes_StillOffersStarterPrompts**: A turn during which the copilot reports that it wrote
@@ -67,9 +66,9 @@ empty project that is opened next is offered the starter prompts again, so the d
 the user. This scenario is tested by
 `ChatPanelViewModel_OpenProject_WithDrawingOffersRefinementsAndEachProjectIsJudgedAlone`.
 
-**ChatPanelViewModel_PictureShown_OffersRefinementsWithExport**: With a picture shown in an empty project the panel
-offers the refinements and the export, and when the picture goes away it offers the starter prompts again. This scenario
-is tested by `ChatPanelViewModel_PictureShown_OffersRefinementsWithExport`.
+**ChatPanelViewModel_PictureShown_OffersRefinements**: With a picture shown in an empty project the panel
+offers the refinements, and when the picture goes away it offers the starter prompts again. This scenario
+is tested by `ChatPanelViewModel_PictureShown_OffersRefinements`.
 
 **ProjectDrawingProbe_HasDrawing_FindsDrawingsAndLeavesOutWhatIsNotTheirs**: Folders that each hold one file are
 searched with the filter of the application: a drawing at the top of a project and a drawing two folders inside another

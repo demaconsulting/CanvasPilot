@@ -110,11 +110,11 @@ and the panel through the seams that `Composer` owns.
 **FollowUpSuggestions**: The planner of the prompts that the panel offers.
 
 - *Type*: In-process .NET static class (`FollowUpSuggestions`) with the lists `StarterPrompts` and `RefinementPrompts`
-  and the constant `ExportPrompt`, and an internal static helper (`ProjectDrawingProbe`).
+  and an internal static helper (`ProjectDrawingProbe`).
 - *Role*: Provider to the chat panel; consumer of `IImageSourceFilter` of the `Project` subsystem (through the probe).
-- *Contract*: `Plan(hasDrawing, hasPictureShown, busy)` gives the prompts in the order to show them: none while busy,
-  the starter prompts for a project without a drawing, otherwise the refinements and, only while a picture is shown, the
-  export. `ProjectDrawingProbe.HasDrawing(folder, filter)` tells whether a project folder holds a drawing.
+- *Contract*: `Plan(hasDrawing, busy)` gives the prompts in the order to show them: none while busy, the starter prompts
+  for a project without a drawing, otherwise the refinements. `ProjectDrawingProbe.HasDrawing(folder, filter)` tells
+  whether a project folder holds a drawing.
 - *Constraints*: No state and no thread of its own; `Plan` is a pure function and gives a new list each time; the
   probe lists names only, to a depth of four folders, and stops at the first drawing.
 

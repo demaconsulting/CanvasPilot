@@ -542,6 +542,59 @@ public sealed partial class MainWindowShell : ObservableObject, IDisposable
     }
 
     /// <summary>
+    ///     Chooses the theme variant of the application and saves the choice, logging a failure instead of throwing.
+    /// </summary>
+    /// <param name="theme">The theme to use.</param>
+    [RelayCommand]
+    private void SetTheme(ThemeChoice theme)
+    {
+        try
+        {
+            _settingsService.Update(settings => settings with { Appearance = settings.Appearance with { Theme = theme } });
+        }
+        catch (IOException ex)
+        {
+            _logger?.Log(LogLevel.Warning, $"The theme could not be saved: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    ///     Makes the preview fit the area of the stage.
+    /// </summary>
+    [RelayCommand]
+    private void FitToWindow() => (Workspace.Preview as PreviewPaneViewModel)?.ZoomToFit();
+
+    /// <summary>
+    ///     Shows the preview at its actual size.
+    /// </summary>
+    [RelayCommand]
+    private void ActualSize() => (Workspace.Preview as PreviewPaneViewModel)?.ZoomActualSize();
+
+    /// <summary>
+    ///     Zooms the preview in.
+    /// </summary>
+    [RelayCommand]
+    private void ZoomInPreview() => (Workspace.Preview as PreviewPaneViewModel)?.ZoomIn();
+
+    /// <summary>
+    ///     Zooms the preview out.
+    /// </summary>
+    [RelayCommand]
+    private void ZoomOutPreview() => (Workspace.Preview as PreviewPaneViewModel)?.ZoomOut();
+
+    /// <summary>
+    ///     Shows the conversation column when it is hidden, and hides it when it is shown.
+    /// </summary>
+    [RelayCommand]
+    private void ToggleConversation()
+    {
+        if (Workspace.IsChatVisible || Workspace.CanRestoreChat)
+        {
+            Workspace.IsChatCollapsed = !Workspace.IsChatCollapsed;
+        }
+    }
+
+    /// <summary>
     ///     Gets a value indicating whether the Undo command can run.
     /// </summary>
     /// <returns><see langword="true" /> when the edit target has a step to undo.</returns>

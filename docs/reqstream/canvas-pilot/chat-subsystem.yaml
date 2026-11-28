@@ -152,8 +152,7 @@ sections:
             title: >-
               The Chat subsystem shall, while there is no conversation, ask the user what to draw and offer example
               prompts that write themselves into the message when chosen, and shall offer prompts once a conversation
-              exists that fit what the project has (ways to start while it has no drawing, ways to refine once it has one,
-              the export only while a picture is shown) and none while the copilot works.
+              exists that fit what the project has (ways to start while it has no drawing, ways to refine once it has one) and none while the copilot works.
             justification: |
               A new user who sees a blank panel does not know what to say, so the panel gives ways to start and then
               ways to go on. A prompt only fills in the message, so the user stays in control of what is sent. A prompt

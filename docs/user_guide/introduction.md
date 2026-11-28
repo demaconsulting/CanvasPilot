@@ -101,12 +101,12 @@ size, and its format.](main-window.png)
 Everything that the new look adds is a faster way to a command that the menu already has, so you can work with the
 mouse, the keyboard, or both. The parts, from the top left, are:
 
-- **Title bar**: The CanvasPilot mark, the menu (**File**, **Edit**, **Image**, **Tools**, and **Help**, each with its
-  keys and access keys), the name of the open project in bold followed by CanvasPilot, and two pills at the right
-  (see below). The window buttons of the system stay at the far right end: minimize, maximize or restore, and close.
-  CanvasPilot has no full-screen mode, so there is no full-screen button and F11 does nothing; a window in full screen
-  has no title bar and no buttons, and the way back from it is hard to find. The pills always end before the window
-  buttons, in the normal and in the maximized window, so they are never covered by them.
+- **Title bar**: The CanvasPilot mark, the menu (**File**, **Edit**, **View**, **Image**, **Tools**, and **Help**, each
+  with its keys and access keys), the name of the open project in bold followed by CanvasPilot, and two pills at the
+  right (see below). The window buttons of the system stay at the far right end: minimize, maximize or restore, and
+  close. CanvasPilot has no full-screen mode, so there is no full-screen button and F11 does nothing; a window in full
+  screen has no title bar and no buttons, and the way back from it is hard to find. The pills always end before the
+  window buttons, in the normal and in the maximized window, so they are never covered by them.
 - **Explorer**: The files and folders of the project (see *The Project Explorer*).
 - **Stage**: The picture, with the marking tools above it and the zoom pill below it (see *The Stage*).
 - **Conversation**: The chat with the copilot and the message box (see *Chatting*).
@@ -436,8 +436,7 @@ project has:
   `styles` folders and the hidden folders, and none that the copilot has written), they are the same three ways to
   start. "Add a legend" would mean nothing there.
 - Once the project has a **drawing**, because a picture is shown, the copilot wrote one, or the folder already holds
-  one, they are ways to change it: *Make the title larger*, *Add a legend*, and *Use my style kit*, and *Export as PNG*
-  too while a picture is shown.
+  one, they are ways to change it: *Make the title larger*, *Add a legend*, and *Try a different color scheme*.
 - While the copilot **works**, none are offered.
 
 The suggestions are judged again when you open another project, when a picture is shown or goes away, and when a turn
@@ -465,6 +464,10 @@ character, each deleted character, a block of dictated words, the whole of one d
 holds, adding a mark, and deleting an attachment or a mark. Redo repeats the same steps. Sending a message clears the
 steps, so a sent message cannot be undone. The message is not saved: if you close the project or CanvasPilot before
 sending it, it is gone.
+
+**Edit > Cut**, **Copy**, **Paste**, and **Select All** act on the text box that has the focus. The **View** menu zooms
+the preview (**Fit to Window**, **Actual Size**, **Zoom In**, **Zoom Out**), shows or hides the conversation, and
+chooses the theme (**System**, **Light**, or **Dark**), which is saved in the settings.
 
 ## Dictating a Message
 
@@ -649,7 +652,7 @@ Ollama runs language models on your own computer or on a server that you run. No
    (for example `ollama pull gemma3`).
 3. In the AI Provider page choose **Ollama** and keep the **Ollama endpoint** (default `http://localhost:11434`) or
    enter the address of your server. The page then lists the models that the server has; choose yours (see *Choosing a
-   Model*). If the list cannot be had, type the exact **Model name** (as `ollama list` shows it). A model is required
+   Model*). If the list cannot be had, type the exact **Model** name (as `ollama list` shows it). A model is required
    for Ollama.
 4. Keep the **Context window** at 32,768 tokens or more. The default for new settings is 32,768. Drawings with pictures
    and tools use a lot of context, and CanvasPilot warns when the window is below 16,384 tokens, or when the model
@@ -766,7 +769,7 @@ running; send the message again. If you cancel the dialog, the next message uses
   the files.
 - **The default model.** The first entry, "Provider default model", leaves the choice to the provider (GitHub Copilot
   uses the default model of its runtime). Ollama needs a model.
-- **Typing a model.** The **Model name** box below the list always works. Type the id of a model that is not in the list
+- **Typing a model.** The **Model** box is both a list and a text box. Type the id of a model that is not in the list
   (for example one that you pulled a moment ago), or any model while no list is shown. A name that is not listed is
   tried as you typed it, and the first message shows whether it works. Choosing an entry of the list fills the box, and
   typing a name that is in the list chooses it (a name without a tag, such as `gemma3`, matches `gemma3:latest`).
@@ -1239,7 +1242,7 @@ Shown for both providers:
 - **Model**: The list of the models that the provider offers, with a note for what each lacks, and below it the
   capabilities of the chosen model and any warning (see *Choosing a Model*). **Provider default model** leaves the
   choice to the provider. **Refresh models** asks the provider again and shows why when there is no list.
-- **Model name**: The id of the model, filled by your choice in the list and also typed. For Ollama a model is required
+- **Model**: The id of the model, chosen in the list or typed into the same box. For Ollama a model is required
   and the name is the one that `ollama list` shows. For GitHub Copilot, leave it empty to use the provider's default
   model. A name that is not in the list is tried as you typed it.
 - **Reasoning level**: The levels that the chosen model offers, or "Provider default". It is enabled only while the
@@ -1569,7 +1572,7 @@ shows the models of your account; a model that is not in it is not available to 
 see your marks, your pictures, or its own drawings. Choose a model with pictures if you need that.
 
 **The model list says that Ollama did not answer, or that Copilot is not signed in.** The list cannot be had, so the
-page shows the reason next to **Refresh models** and keeps the **Model name** box for typing. Fix the cause (start
+page shows the reason next to **Refresh models** and keeps the **Model** box for typing. Fix the cause (start
 Ollama, run `copilot` and type `/login` or sign in with `gh auth login`, correct the endpoint or the path), then choose
 **Refresh models**.
 

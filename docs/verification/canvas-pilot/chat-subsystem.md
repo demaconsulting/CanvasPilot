@@ -119,7 +119,7 @@ a requirement):
   the turn has ended the last reply shows what the turn cost, with only the figures that the provider reported. These
   are verified by the unit tests of the turn runner and the panel and by the headless UI tests of the panel.
 - The prompts that the panel offers follow what the project has (ways to start without a drawing, ways to refine with
-  one, the export only while a picture is shown, none while the copilot works), and the hints that name the talk key
+  one, none while the copilot works), and the hints that name the talk key
   follow the setting. These are verified by the unit tests of `FollowUpSuggestions`, of the panel, and of the hints.
 - The banner shows the sentence of the readiness of the provider (the sign-in sentence of GitHub Copilot included), a
   warning does not block sending, and the banner is empty when the provider is ready.
@@ -225,12 +225,12 @@ for its project (the harness shows a picture, so the refinements and the export)
 an example becomes the message, and that the prompts appear above the message once the message is sent. It stands as the
 evidence of the guidance of a new conversation and is described in the verification of the `ChatPanel` unit.
 
-**FollowUpSuggestions_Plan_FollowsDrawingPictureAndBusy** and the five panel scenarios of `FollowUpSuggestionsTests.cs`
+**FollowUpSuggestions_Plan_FollowsDrawingAndBusy** and the five panel scenarios of `FollowUpSuggestionsTests.cs`
 (`ChatPanelViewModel_EmptyProject_OffersStarterPrompts`,
 `ChatPanelViewModel_TurnWritesDrawing_SuggestionsHideWhileBusyThenBecomeRefinements`,
 `ChatPanelViewModel_TurnWritesNotes_StillOffersStarterPrompts`,
 `ChatPanelViewModel_OpenProject_WithDrawingOffersRefinementsAndEachProjectIsJudgedAlone`, and
-`ChatPanelViewModel_PictureShown_OffersRefinementsWithExport`): These show that the prompts follow what the project has
+`ChatPanelViewModel_PictureShown_OffersRefinements`): These show that the prompts follow what the project has
 and the state of the copilot, as described in the verification of the `FollowUpSuggestions` unit.
 
 **ChatPanelViewModel_TurnRuns_BusyRowShowsPhaseElapsedTimeAndHint** and
