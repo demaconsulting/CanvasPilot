@@ -4,25 +4,24 @@
 
 ### Overview
 
-The `Speech` subsystem lets the user choose the audio devices and speech models that the application uses for
-speaking and listening, download the models, and dictate: turn what the user says while holding a talk control into
-text. Its boundary starts with the audio system, the model store, and the recognition engine of the
-DemaConsulting.Speech library and ends with the "Speech" page of the settings dialog, the speech section of the
-settings file, and the text that dictation returns. It contains eight units: `AudioDeviceService`, which lists the audio
-devices and creates the capture device of the chosen microphone; `SpeechModelService`, which lists and downloads the
-speech models and loads the engine of an installed speech-to-text model; `DictationService`, which listens while the
-talk control is held and returns the text; `PushToTalkBinding`, which is the key or chord that is held to talk, with the
-rules that keep it safe, how it is written and read, and the setting that holds the key in effect; and four units that
-make up the page, `DeviceSelection` (the device
-pickers), `ModelCatalogPanel` (the model lists and downloads), `ModelParameterEditor` (the tunable settings of a
-model), and `SpeechSettingsPage`, which composes the other three, lets the user choose the talk key, and plugs into the
-settings dialog. The talk button
-of the chat panel and the talk key of the main window (F9 until the user chooses another on the Speech page) call the
-dictation service and show the words. This
-subsystem provides what they call. The native speech runtime, which the speech engine needs, arrives with the library's
-packages and is shipped beside the application and in the installer; `DictationService` checks that it is there before
-it loads an engine, because an engine started without it can crash the process. The speech library is used in exactly
-three units, the two services and `DictationService`, so the page and its tests work with substitute services.
+The `Speech` subsystem lets the user choose the audio devices and speech models that the application uses for speaking
+and listening, download the models, and dictate: turn what the user says while holding a talk control into text. Its
+boundary starts with the audio system, the model store, and the recognition engine of the DemaConsulting.Speech library
+and ends with the "Speech" page of the settings dialog, the speech section of the settings file, and the text that
+dictation returns. It contains nine units: `AudioDeviceService`, which lists the audio devices and creates the capture
+device of the chosen microphone; `SpeechModelService`, which lists and downloads the speech models and loads the engine
+of an installed speech-to-text model; `DictationService`, which listens while the talk control is held and returns the
+text; `PushToTalkBinding`, which is the key or chord that is held to talk, with the rules that keep it safe, how it is
+written and read, and the setting that holds the key in effect; `ReplySpeaker`, which reads the replies of the copilot
+aloud with the chosen speech model, speaker, and playback device, and four units that make up the page,
+`DeviceSelection` (the device pickers), `ModelCatalogPanel` (the model lists and downloads), `ModelParameterEditor` (the
+tunable settings of a model), and `SpeechSettingsPage`, which composes the other three, lets the user choose the talk
+key, and plugs into the settings dialog. The talk button of the chat panel and the talk key of the main window (F9 until
+the user chooses another on the Speech page) call the dictation service and show the words. This subsystem provides what
+they call. The native speech runtime, which the speech engine needs, arrives with the library's packages and is shipped
+beside the application and in the installer; `DictationService` checks that it is there before it loads an engine,
+because an engine started without it can crash the process. The speech library is used in exactly three units, the two
+services and `DictationService`, so the page and its tests work with substitute services.
 
 ### Interfaces
 
@@ -176,6 +175,8 @@ The dependencies of the units come from the SysML2 model (`sysml2tools query dep
 - `AudioDeviceService` and `SpeechModelService` depend on the Speech library (OTS).
 - `DictationService` depends on `AudioDeviceService`, `SpeechModelService`, `SettingsService` (`Settings`), and the
   Speech library.
+- `ReplySpeaker` depends on `SettingsService`, `SpeechModelService`, `AudioDeviceService`, `DictationService` (the check
+  of the native speech files), and the Speech library.
 - `DeviceSelection` depends on `AudioDeviceService`.
 - `ModelCatalogPanel` depends on `SpeechModelService` and the Speech library.
 - `ModelParameterEditor` depends on the Speech library.

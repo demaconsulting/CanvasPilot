@@ -24,18 +24,18 @@ banner of the readiness of the copilot, and the joining of marks, `ChatTurnRunne
 conversation with the copilot (the rows, the live status, Stop, and the usage caption), `ChatHistoryStore`, which keeps
 the words of the conversation of each project on this computer, `PayloadInspector`, the window that shows a payload,
 `FollowUpSuggestions`, the planner of the prompts that the panel offers, and `ReplyMarkdown`, the reader and control
-that draw a completed reply with its Markdown formatting. It depends on `Composer` (the view model of the
-message, the editing view, and the chips), `Annotation` (the registry and the layer of marks), `Payload` (the payload,
-its describer, and the composer of mark pictures), `Speech` (dictation, only to prepare it, and the setting of the talk
-key, only to name it in the hints), `Agent` (only `IAgentService`, the readiness report, and the events of a
-turn; never a provider, a tool, or a library), `Project` (the open project and the path of its file, which name its
-history, and the filter that tells which files are drawings), and `Logging`, and on nothing else of the application; in
-particular it does not depend on `AppShell`, `Settings`, or `Knowledge`, and the `Agent` subsystem does not depend on
-it. `AppShell` depends on `Chat`: the
-composition root builds the panel and the store, and the main window shows the inspector, places the panel in the chat
-column of the workspace, hides and shows that column when the panel asks, and opens the settings when the panel asks.
-The Edit menu and the talk key of the main window
-reach the composer and the panel through the seams that `Composer` owns.
+that draw a completed reply with its Markdown formatting, `SpokenReplies`, the speaker button that reads new replies
+aloud, and `SpokenReplyText`, which turns the Markdown of a reply into the words to speak. It depends on `Composer` (the
+view model of the message, the editing view, and the chips), `Annotation` (the registry and the layer of marks),
+`Payload` (the payload, its describer, and the composer of mark pictures), `Speech` (dictation, only to prepare it, and
+the setting of the talk key, only to name it in the hints), `Agent` (only `IAgentService`, the readiness report, and the
+events of a turn; never a provider, a tool, or a library), `Project` (the open project and the path of its file, which
+name its history, and the filter that tells which files are drawings), and `Logging`, and on nothing else of the
+application; in particular it does not depend on `AppShell`, `Settings`, or `Knowledge`, and the `Agent` subsystem does
+not depend on it. `AppShell` depends on `Chat`: the composition root builds the panel and the store, and the main window
+shows the inspector, places the panel in the chat column of the workspace, hides and shows that column when the panel
+asks, and opens the settings when the panel asks. The Edit menu and the talk key of the main window reach the composer
+and the panel through the seams that `Composer` owns.
 
 ### Interfaces
 
@@ -128,6 +128,11 @@ reach the composer and the panel through the seams that `Composer` owns.
   decoded pictures.
 - *Constraints*: The view model is owned by the user interface thread; the window disposes it when it closes. Nothing in
   the inspector can change the payload.
+
+**SpokenReplies**: The view model of the speaker button, which gives the finished sentences of each reply to the reply
+speaker of the Speech subsystem while the button is on, and of the notice of what to set up (see its design file).
+
+**SpokenReplyText**: The converter of the Markdown of a streaming reply into sentences to speak (see its design file).
 
 **ReplyMarkdown**: The reader and control that draw a completed reply with its Markdown formatting.
 
@@ -306,10 +311,10 @@ views. The hub suppliers `RollingFileLogger` and `PathHelpers`, which many units
 
 `ChatPanel` depends on `ComposerViewModel` and `ComposerEditor` (`Composer`), `MarkRegistry` and `AnnotationOverlay`
 (`Annotation`), `MarkImageComposer` and `MessagePayload` (`Payload`), `DictationService` and the setting of the talk key
-(`Speech`), `AgentContract`
-(`Agent`, for the readiness report), `ReplyMarkdown` (for the Markdown of a reply), `PayloadInspector`,
-`ChatTurnRunner`, `ChatHistoryStore`, and `FollowUpSuggestions`. `ReplyMarkdown` depends on no other unit; its
-control uses Avalonia.
+(`Speech`), `AgentContract` (`Agent`, for the readiness report), `ReplyMarkdown` (for the Markdown of a reply),
+`PayloadInspector`, `ChatTurnRunner`, `ChatHistoryStore`, and `FollowUpSuggestions`. `SpokenReplies` depends on
+`SpokenReplyText` and the reply speaker of `Speech`; `SpokenReplyText` depends on `ReplyMarkdown`. `ReplyMarkdown`
+depends on no other unit; its control uses Avalonia.
 
 ![Chat panel dependencies](ChatSubsystemPanelView.svg)
 
