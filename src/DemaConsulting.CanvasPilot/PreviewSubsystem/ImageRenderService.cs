@@ -415,7 +415,7 @@ public sealed class ImageRenderService : IImageRenderService
     {
         return exception switch
         {
-            ViewerException viewer => new RenderError(viewer.Code, viewer.Message, viewer.Hint),
+            ViewerException viewer => new RenderError(viewer.Code, viewer.Message, viewer.Hint ?? "Fix the problem described in the message and save the file."),
             ArgumentOutOfRangeException =>
                 new RenderError(RenderErrorCodes.InvalidSettings, exception.Message, "Use a size from 1 to 8192 pixels, a color like #RRGGBB, and a resolution up to 2400 dots per inch."),
             FileNotFoundException or DirectoryNotFoundException =>

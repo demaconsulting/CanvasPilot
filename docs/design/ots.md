@@ -8,12 +8,11 @@ specifics of each individual OTS item. The OTS items are:
 
 - **Runtime libraries** that are part of the delivered application: Avalonia (user interface framework), AvaloniaEdit
   (text editing control of the message composer), CommunityToolkit.Mvvm (view model source generators), CanvasNet (draws
-  image source files), and Speech (audio devices, speech models, and speech recognition); and the libraries of the AI
-  copilot: AgentKit (confined tools and agent factories), Microsoft.Copilot.SDK (client of the Copilot CLI, which
-  AgentKit drives on the Copilot CLI that the user installed; no Copilot runtime is bundled), the Microsoft Agent
-  Framework (agents, sessions, and streamed
-  turns), Microsoft.Extensions.AI (tools, messages, pictures, and chat clients), and OllamaSharp (client of the Ollama
-  server).
+  image source files), HelpCards (the help cards of the drawing assistant), and Speech (audio devices, speech models,
+  and speech recognition); and the libraries of the AI copilot: AgentKit (confined tools and agent factories),
+  Microsoft.Copilot.SDK (client of the Copilot CLI, which AgentKit drives on the Copilot CLI that the user installed; no
+  Copilot runtime is bundled), the Microsoft Agent Framework (agents, sessions, and streamed turns),
+  Microsoft.Extensions.AI (tools, messages, pictures, and chat clients), and OllamaSharp (client of the Ollama server).
 - **Packaging tool**: WiX Toolset, which builds the Windows installer package.
 - **Test framework**: xUnit, which runs the unit, user interface, and OTS tests.
 - **Compliance, documentation, and analysis tools** that run in the build pipeline: BuildMark, FileAssert, Pandoc,
@@ -51,11 +50,10 @@ single, stateless process calls from the CI pipeline and from the local `build.p
 The unit-testing framework (xUnit) is consumed directly as a package reference by the test projects. Cross-cutting
 conventions are applied consistently: a non-zero exit code from any OTS tool fails the build, and generated outputs are
 written to `generated/` folders or the `artifacts/` folder and are never committed. Runtime libraries, such as Avalonia,
-AvaloniaEdit, CommunityToolkit.Mvvm, CanvasNet, Speech, and the AI libraries, are NuGet package references of the
-application; they are
-called in process from the unit or units that use them, and the seams described in the subsystem designs keep the rest
-of the application and its tests independent of them. The WiX Toolset is consumed as an MSBuild SDK by an installer
-project that is built only by the Windows build job.
+AvaloniaEdit, CommunityToolkit.Mvvm, CanvasNet, HelpCards, Speech, and the AI libraries, are NuGet package references of
+the application; they are called in process from the unit or units that use them, and the seams described in the
+subsystem designs keep the rest of the application and its tests independent of them. The WiX Toolset is consumed as an
+MSBuild SDK by an installer project that is built only by the Windows build job.
 
 ## Qualification Strategy
 
@@ -63,7 +61,7 @@ OTS items are qualified by the strongest evidence each one can supply, together 
 that have a self-validation suite are run by the pipeline, and the results are recorded as test evidence linked to the
 item's OTS requirements. For documents produced by OTS tools, FileAssert assertions confirm that the expected outputs
 exist and have the expected content. Runtime libraries without a self-validation mode (Avalonia, AvaloniaEdit,
-CommunityToolkit.Mvvm, CanvasNet, Speech, AgentKit, Microsoft.Copilot.SDK, the Microsoft Agent Framework,
+CommunityToolkit.Mvvm, CanvasNet, HelpCards, Speech, AgentKit, Microsoft.Copilot.SDK, the Microsoft Agent Framework,
 Microsoft.Extensions.AI, and OllamaSharp) are qualified by tests in `test/OtsSoftwareTests` that call the library
 the way the application does, without a language model, a Copilot CLI, or an Ollama server, and the WiX Toolset is
 qualified by a FileAssert assertion on the package it builds. The Copilot runtime that the Copilot SDK would otherwise
@@ -95,6 +93,7 @@ The following OTS items have integration design documentation:
 - CanvasNet (*canvasnet.md*) — runtime library that draws image source files
 - CommunityToolkit.Mvvm (*communitytoolkit-mvvm.md*) — runtime view model source generators
 - Copilot SDK (*copilot-sdk.md*) — runtime client of the GitHub Copilot CLI, driven by AgentKit on the installed CLI
+- HelpCards (*helpcards.md*) — runtime library of the help cards of the drawing assistant
 - Extensions AI (*extensions-ai.md*) — runtime tools, messages, pictures, and chat clients of the AI copilot
 - FileAssert (*fileassert.md*) — document assertion tool
 - OllamaSharp (*ollamasharp.md*) — runtime client of the Ollama server

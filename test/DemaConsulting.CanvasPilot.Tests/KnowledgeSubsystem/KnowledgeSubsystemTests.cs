@@ -24,8 +24,9 @@ using DemaConsulting.CanvasPilot.KnowledgeSubsystem;
 namespace DemaConsulting.CanvasPilot.Tests;
 
 /// <summary>
-///     Subsystem tests for the Knowledge subsystem: the catalog of the application, with the cards of CanvasNet and of
-///     CanvasPilot, as the units that are built on it see it.
+///     Subsystem tests for the knowledge subsystem: the catalog of the drawing cards of CanvasNet and the cards of
+///     CanvasPilot, the search over it, and the tool that gives it to an assistant, composed as the application composes
+///     them.
 /// </summary>
 public sealed class KnowledgeSubsystemTests
 {
@@ -43,10 +44,9 @@ public sealed class KnowledgeSubsystemTests
         // Act
         var roots = catalog.Roots.Select(c => c.Id).ToList();
 
-        // Assert: a card for every drawing format, the cards of CanvasPilot last, the cards for embedding pages, rasters,
-        // files, views, and params, and no card that is only about the host program
+        // Assert: a card for every drawing format, the cards for embedding pages, rasters, files, views, and params, the
+        // cards of CanvasPilot, and no card that is only about the host program
         Assert.All(new[] { "svg", "mermaid", "plantuml", "scad", "vega-lite", "composition", "canvaspilot" }, id => Assert.Contains(id, roots));
-        Assert.Equal("canvaspilot", roots[^1]);
         Assert.Contains("canvaspilot/marks", ids);
         Assert.All(
             new[] { "files", "pdf", "pptx", "vsdx", "raster", "scad/views", "vega-lite/params" },
@@ -57,8 +57,7 @@ public sealed class KnowledgeSubsystemTests
     }
 
     /// <summary>
-    ///     Validates that the catalog and its cards can be read from several threads at the same time, and that the
-    ///     catalog of the application is one shared value.
+    ///     Validates that the catalog of the application is one shared value, read from several threads at the same time.
     /// </summary>
     [Fact]
     public async Task KnowledgeSubsystem_Default_IsOneSharedCatalogReadableFromManyThreads()
@@ -83,14 +82,14 @@ public sealed class KnowledgeSubsystemTests
     [Fact]
     public void KnowledgeSubsystem_Search_QuestionsAboutDrawing_FindTheCardsThatAnswerThem()
     {
-        // Arrange: the search over the catalog of the application
-        var search = new KnowledgeSearch(KnowledgeCatalog.Default);
+        // Arrange: the catalog of the application
+        var catalog = KnowledgeCatalog.Default;
 
         // Act
-        var gantt = search.Search("gantt chart");
-        var marks = search.Search("how do I read the marks of a message");
-        var layout = search.Search("project folder layout");
-        var nothing = search.Search("xylophone");
+        var gantt = catalog.Search("gantt chart");
+        var marks = catalog.Search("how do I read the marks of a message");
+        var layout = catalog.Search("project folder layout");
+        var nothing = catalog.Search("xylophone");
 
         // Assert: the card of the format, the cards of CanvasPilot, and an empty answer
         Assert.Equal("mermaid/gantt", gantt[0].Id);
@@ -100,97 +99,30 @@ public sealed class KnowledgeSubsystemTests
     }
 
     /// <summary>
-    ///     Validates that the text for a prompt is built from the catalog of the application: an index that is within its
-    ///     budget and lists the cards of CanvasNet and of CanvasPilot, the text of the card that a search found, and the
-    ///     text of an example of it.
-    /// </summary>
-    [Fact]
-    public void KnowledgeSubsystem_PromptBuilder_IndexSearchAndCard_AreReadyForAPrompt()
-    {
-        // Arrange: the catalog, the search, and the builder of the application
-        var catalog = KnowledgeCatalog.Default;
-        var search = new KnowledgeSearch(catalog);
-        var builder = new KnowledgePromptBuilder(catalog);
-
-        // Act
-        var index = builder.BuildIndex();
-        var found = search.Search("framed figure callout", 3);
-        var listing = KnowledgePromptBuilder.BuildSearchResults(found);
-        var card = catalog.Find(found[0].Id);
-        var text = builder.BuildCard(card!, includeExamples: true);
-        var example = KnowledgePromptBuilder.BuildExample(card!.Id, card.Examples[0]);
-
-        // Assert: the index is within budget and lists both sources of cards, the listing names the best card first, the
-        // card text holds its example, and the example text is a fenced block of the same file
-        Assert.True(index.Length <= KnowledgePromptBuilder.IndexBudgetCharacters);
-        Assert.Contains("\n- svg/framed-figure: ", index, StringComparison.Ordinal);
-        Assert.Contains("\n- canvaspilot/marks: ", index, StringComparison.Ordinal);
-        Assert.StartsWith("Cards found, best first:\n- svg/framed-figure: ", listing, StringComparison.Ordinal);
-        Assert.Equal("svg/framed-figure", card.Id);
-        Assert.Contains(example, text, StringComparison.Ordinal);
-        Assert.Contains("```xml\n<svg", example, StringComparison.Ordinal);
-    }
-
-    /// <summary>
     ///     Validates that the tool of the application answers from the catalog of the application, called as an assistant
-    ///     calls it with a JSON text: the index, a card of CanvasPilot, an example, and a search; and that it answers a
-    ///     topic that does not exist with the closest cards and text that is not JSON with an error message.
+    ///     calls it with a JSON text: the index, a card of CanvasPilot, an example, and a search; and that it answers text
+    ///     that is not JSON with a message.
     /// </summary>
     [Fact]
     public void KnowledgeSubsystem_Tools_HelpTool_AnswersFromTheApplicationCatalog()
     {
-        // Arrange: the tool of the application, and the example that the card of framed figures starts with
+        // Arrange: the tool of the application
         var catalog = KnowledgeCatalog.Default;
         var tool = Assert.Single(KnowledgeTools.CreateAll(catalog));
-        var framed = catalog.Find("svg/framed-figure")!;
 
         // Act
         var index = tool.Invoke("{}");
-        var layout = tool.Invoke("""{"topic":"canvaspilot project-layout"}""");
-        var example = tool.Invoke(JsonSerializer.Serialize(new { example = $"{framed.Id}#{framed.Examples[0].Name}" }));
+        var layout = tool.Invoke("""{"topic":"canvaspilot/project-layout"}""");
+        var example = tool.Invoke(JsonSerializer.Serialize(new { example = "mark-payload" }));
         var search = tool.Invoke("""{"query":"gantt chart"}""");
-        var unknown = tool.Invoke("""{"topic":"gantt"}""");
         var broken = tool.Invoke("this is not JSON");
 
-        // Assert: each answer is the text of the cards it is about, and mistakes are answered, not thrown
+        // Assert: each answer is the text of the cards it is about, and a mistake is answered, not thrown
         Assert.Equal("canvasnet_help", tool.Name);
-        Assert.StartsWith(new KnowledgePromptBuilder(catalog).BuildIndex(), index, StringComparison.Ordinal);
-        Assert.StartsWith("# ", layout, StringComparison.Ordinal);
-        Assert.Contains("id: canvaspilot/project-layout\n", layout, StringComparison.Ordinal);
-        Assert.StartsWith("Example ", example, StringComparison.Ordinal);
-        Assert.Contains("```xml\n<svg", example, StringComparison.Ordinal);
-        Assert.StartsWith("Cards found, best first:\n- mermaid/gantt: ", search, StringComparison.Ordinal);
-        Assert.StartsWith("No card matches 'gantt'. Closest cards:\n- mermaid/gantt: ", unknown, StringComparison.Ordinal);
-        Assert.StartsWith("Error: the arguments are not valid JSON.", broken, StringComparison.Ordinal);
-    }
-
-    /// <summary>
-    ///     Validates that the skills of the application are made from the catalog of the application: one for each card,
-    ///     with different names, the cards of CanvasPilot among them, and none for a card that is left out.
-    /// </summary>
-    [Fact]
-    public void KnowledgeSubsystem_Skills_ApplicationCatalog_HasOneSkillPerCardWithoutHostOnlyCards()
-    {
-        // Arrange: the catalog of the application
-        var catalog = KnowledgeCatalog.Default;
-
-        // Act
-        var skills = KnowledgeSkills.Create(catalog).ToList();
-        var names = skills.Select(s => s.Name).ToList();
-        var marks = skills.Single(s => s.Name == "canvasnet-canvaspilot-marks");
-        var marksCard = catalog.Find("canvaspilot/marks")!;
-
-        // Assert: as many skills as cards with different names, a skill for a drawing card and none for a card that is left
-        // out, and the card as the content
-        Assert.Equal(catalog.Cards.Count, skills.Count);
-        Assert.Equal(names.Count, names.Distinct(StringComparer.Ordinal).Count());
-        Assert.All(names, n => Assert.StartsWith("canvasnet-", n, StringComparison.Ordinal));
-        Assert.Contains("canvasnet-svg-framed-figure", names);
-        Assert.Contains("canvasnet-files", names);
-        Assert.Contains("canvasnet-pdf", names);
-        Assert.DoesNotContain("canvasnet-svg-options", names);
-        Assert.DoesNotContain("canvasnet-errors", names);
-        Assert.Equal($"{marksCard.Title} - {marksCard.Summary}", marks.Description);
-        Assert.Contains(KnowledgePromptBuilder.BuildExample(marksCard.Id, marksCard.Examples[0]), marks.Content, StringComparison.Ordinal);
+        Assert.Contains("canvaspilot", index, StringComparison.Ordinal);
+        Assert.Contains(catalog.Find("canvaspilot/project-layout")!.Title, layout, StringComparison.Ordinal);
+        Assert.Contains("\"note\"", example, StringComparison.Ordinal);
+        Assert.Contains("mermaid/gantt", search, StringComparison.Ordinal);
+        Assert.Contains("not valid JSON", broken, StringComparison.Ordinal);
     }
 }

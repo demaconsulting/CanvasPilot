@@ -233,7 +233,7 @@ public sealed class AgentToolRegistryTests : IDisposable
 
         // Assert: the names are in order, the schemas are those of the descriptions, and the call reached the description
         Assert.Equal(["canvasnet_help", "style_get", "style_check"], tools.Select(tool => tool.Name).ToArray());
-        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(KnowledgeTools.HelpParametersSchema), JsonNode.Parse(tools[0].JsonSchema.GetRawText())));
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(KnowledgeTools.CreateHelpTool(KnowledgeCatalog.Default).ParametersSchema), JsonNode.Parse(tools[0].JsonSchema.GetRawText())));
         Assert.True(JsonNode.DeepEquals(JsonNode.Parse(StyleTools.GetParametersSchema), JsonNode.Parse(tools[1].JsonSchema.GetRawText())));
         Assert.True(JsonNode.DeepEquals(JsonNode.Parse(StyleTools.CheckParametersSchema), JsonNode.Parse(tools[2].JsonSchema.GetRawText())));
         Assert.Equal("a.svg", ToolTestDoubles.Parse(Assert.Single(calls))["file"].GetString());
@@ -446,7 +446,7 @@ public sealed class AgentToolRegistryTests : IDisposable
         IReadOnlyDictionary<string, OptionalPackEntry>? optionalPacks = null,
         HostCapabilities hostCapabilities = HostCapabilities.None)
     {
-        var catalog = new FakeKnowledgeCatalog(FakeKnowledgeCatalog.Card("svg", "SVG Basics"));
+        var catalog = KnowledgeCatalog.Default;
         KnowledgeTool[] style =
         [
             ToolTestDoubles.Recording(StyleTools.GetToolName, calls, "the style", StyleTools.GetParametersSchema),

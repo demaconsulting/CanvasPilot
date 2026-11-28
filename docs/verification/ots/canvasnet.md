@@ -19,10 +19,10 @@ CanvasNet has no self-validation mode. It is verified by integration tests in `t
 that call the library directly, on temporary folders, with the same calls and options the application uses
 (`CanvasNetViewer.Render` with `FileAccessPolicy.UnderRoots` and `PositionSelection.All`, `CanvasNetViewer.Extensions`,
 `CanvasNetViewer.Render` of a stream, `Surface.Crop`, `PngCodec.Save`, `ViewerRenderOptions` with `Width`, `Height`, and
-`Background`, the front matter of a Mermaid file, `GenericFontFamilies`, and `HelpCatalog` with `Extend`).
-The tests are the evidence that the library behaves as the application relies on, and they are run again before a
-version upgrade is accepted. The unit tests of the units that use the library repeat part of this evidence through
-the application's own calls.
+`Background`, the front matter of a Mermaid file, `GenericFontFamilies`, and `CanvasNetHelp.Catalog` and
+`CanvasNetHelp.Source`). The tests are the evidence that the library behaves as the application relies on, and they are
+run again before a version upgrade is accepted. The unit tests of the units that use the library repeat part of this
+evidence through the application's own calls.
 
 ### Test Scenarios
 
@@ -153,10 +153,10 @@ they were, and does not change when the original changes.
 
 **Requirement coverage**: `CanvasPilot-OTS-CanvasNet-CropSurface`.
 
-#### CanvasNet_HelpCatalog_Default_ProvidesCardsWithBodiesRelatedCardsAndExamples
+#### CanvasNet_Help_Catalog_ProvidesCardsWithBodiesRelatedCardsAndExamples
 
-**Scenario**: The default help catalog is read, and the card of framed figures is found by its path and by its other
-name in another case.
+**Scenario**: The help catalog of the library is read, and the card of framed figures is found by its path and by its
+other name in another case.
 
 **Expected**: Both ways give the same card, which has a title, a summary, the tag `svg`, a body, related cards, and an
 example named `framed` whose text is an SVG document; the card is below the root card `svg`, and the tree holds the card
@@ -164,12 +164,13 @@ of the flowchart.
 
 **Requirement coverage**: `CanvasPilot-OTS-CanvasNet-ProvideHelpCards`.
 
-#### CanvasNet_HelpCatalog_Extend_EmbeddedCard_AddsANewRootAndLeavesTheLibraryUnchanged
+#### CanvasNet_Help_Source_ImportedByAnotherSource_AddsANewRootAndLeavesTheLibraryUnchanged
 
-**Scenario**: A small card that is embedded in the test assembly is added to the default catalog.
+**Scenario**: A small source with one card that links to a card of the library imports the source of CanvasNet, and a
+catalog is built from the library and the new source.
 
-**Expected**: The card is found by its other name, is the last root, has one related card, and its body has the links to
-a card and to an example written by the function that was given; the catalog that was extended does not hold the card.
+**Expected**: The card is the last root and relates to the library card; the catalog of the library cards does not hold
+the card.
 
 **Requirement coverage**: `CanvasPilot-OTS-CanvasNet-ExtendHelpCards`.
 

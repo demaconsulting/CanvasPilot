@@ -1,0 +1,49 @@
+---
+# HelpCards OTS Software Requirements
+#
+# Requirements for the DemaConsulting.HelpCards library, which holds the help cards of the drawing assistant as a
+# catalog, checks them, and answers the tool of the assistant, as used by CanvasPilot at run time. The library is a
+# runtime dependency, so each requirement is a child of the requirement of the unit that uses the feature
+# (KnowledgeCatalog and KnowledgeTools) and is not a root requirement.
+
+sections:
+  - title: OTS Software Requirements
+    sections:
+      - title: HelpCards Requirements
+        requirements:
+          - id: CanvasPilot-OTS-HelpCards-ProvideCatalog
+            title: >-
+              HelpCards shall build an immutable catalog of cards from sources, find a card by its path, give its
+              children and related cards, write the index of the cards, and leave cards out by identifier, moving the
+              cards below a card that is left out up, dropping it from the related cards, and refusing an identifier
+              that is not a card.
+            justification: |
+              The application offers the cards of the drawing library and its own to the assistant, without the cards that
+              are only about the program that hosts the library. It relies on the catalog to stay consistent when cards
+              are left out, and on a mistyped or renamed identifier being an error.
+            tags: [ots]
+            tests:
+              - HelpCards_Catalog_LeavesCardsOutByIdentifierAndKeepsTheRestConsistent
+              - HelpCards_RenderIndex_LimitsTheDepth
+
+          - id: CanvasPilot-OTS-HelpCards-ValidateCards
+            title: >-
+              HelpCards shall check the cards of a source against its card grammar and report a problem for a card that
+              is malformed, such as a link to a card that does not exist.
+            justification: |
+              The cards of the application steer the assistant. A card that is malformed must fail a test of the
+              application and not the user, so the application runs the validator over its cards.
+            tags: [ots]
+            tests:
+              - HelpCards_Validator_AcceptsGoodCardsAndReportsABrokenLink
+
+          - id: CanvasPilot-OTS-HelpCards-AnswerAgentTool
+            title: >-
+              HelpCards shall give a tool for an assistant that answers the index, a card, an example, and a search from a
+              catalog as text, and answers arguments that cannot be used with a message and never throws.
+            justification: |
+              The assistant is told only the index of the cards and gets the rest by calling the tool. An assistant
+              corrects itself from a message and cannot from an exception, so every call needs an answer.
+            tags: [ots]
+            tests:
+              - HelpCards_AgentTool_AnswersIndexCardExampleAndSearchAndNeverThrows

@@ -38,8 +38,19 @@ package OtsDependencies {
             requirementFiles = ("docs/reqstream/ots/communitytoolkit-mvvm.yaml");
         }
     }
+    part def HelpCards {
+        doc /* DemaConsulting.HelpCards NuGet dependency that holds the help cards of the drawing assistant as an immutable catalog, builds it from sources of Markdown cards, checks the cards against its grammar, leaves cards out by identifier, writes the index, and answers the tool of the assistant. */
+
+        metadata info : SoftwareInfo {
+            testFiles = ("test/OtsSoftwareTests/HelpCardsTests.cs");
+            designFiles = ("docs/design/ots/helpcards.md");
+            verificationFiles = ("docs/verification/ots/helpcards.md");
+            requirementFiles = ("docs/reqstream/ots/helpcards.yaml");
+        }
+    }
+
     part def CanvasNet {
-        doc /* DemaConsulting.CanvasNet.Viewer NuGet dependency (with the DemaConsulting.CanvasNet core library it brings) that draws SVG, diagram, chart, model, document, and raster files to pixels, encodes PNG, and provides its help as cards that can be filtered by tag and extended. */
+        doc /* DemaConsulting.CanvasNet.Viewer NuGet dependency (with the DemaConsulting.CanvasNet core library it brings) that draws SVG, diagram, chart, model, document, and raster files to pixels, encodes PNG, and provides its help as cards that another program can import and add to. */
 
         metadata info : SoftwareInfo {
             testFiles = ("test/OtsSoftwareTests/CanvasNetTests.cs");

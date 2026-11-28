@@ -225,13 +225,11 @@ on it (see *AI Provider Seam*).
 `KnowledgeCatalog` holds the knowledge of how to draw and how to work in a project as a tree of cards: the help of
 CanvasNet, without the few cards that are only about the host program, extended with cards of CanvasPilot that are
 embedded in the application and tell where files go in a project, how to make the picture the user uses, and how to read
-the marks and attachments of a message. The catalog is built once, from embedded resources only, and never changes.
-`KnowledgeSearch` finds the cards that fit some words, `KnowledgePromptBuilder` writes the index and the cards as text
-for the prompt of an assistant within a size budget, `KnowledgeTools` describes the one tool by which an assistant
-fetches them, and `KnowledgeSkills` describes each card as a skill; none of these units refers to a provider of a
-language model, so the same knowledge goes to any provider: the AI copilot is given the index in its instructions and
-fetches a card with the tool `canvasnet_help`. The `Knowledge` subsystem has no user interface; it depends on
-CanvasNet, and not on `Chat` or `AppShell`.
+the marks and attachments of a message. The catalog is a HelpCards catalog, built once, from embedded resources only,
+and never changes. `KnowledgeTools` describes the one tool by which an assistant fetches the cards; neither unit refers
+to a provider of a language model, so the same knowledge goes to any provider: the AI copilot is given the index in its
+instructions and fetches a card with the tool `canvasnet_help`. The `Knowledge` subsystem has no user interface; it
+depends on CanvasNet, and not on `Chat` or `AppShell`.
 
 `StyleKitDocument` is the format of a style kit and the one place that reads and writes it: a folder with a `style.json`
 file (a palette of named colors, fonts, a line width, a corner radius, a spacing, a Mermaid theme, a Vega-Lite
@@ -1026,7 +1024,7 @@ and has the service forget the conversation and delete the session of the provid
 - The catalog shall be extended with the cards of the application before the cards that are only about the host program
   are left out (by identifier, not by the tag `hosting`, which is also on cards that a drawing needs), shall be built
   once from embedded resources only, and shall never change; the index of its cards shall stay
-  within the character budget of `KnowledgePromptBuilder`.
+  within the character budget that the tests check.
 - The installer project shall stay outside the solution so that building and restoring the solution never needs the
   WiX Toolset or Windows; it shall be built only by the Windows build job from the published win-x64 output.
 - The `Style` subsystem shall hold no reference to any AI provider SDK, client, or agent framework and shall add no

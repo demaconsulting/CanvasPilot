@@ -45,8 +45,8 @@ longest list of the longest names; the words and schemas of all seven tools of t
 description, and the JSON Schema of each, as the registry builds them) are at most 7,000 characters. The role prompt
 itself is at most 3,000 characters, which the constructor checks. When the unit was made, the full tier was 18,025 to
 18,180 characters, the compact tier 6,380 to 6,538, the role prompt 1,738, and the tools 4,527. The remaining room is
-meant for a card that is added later, for which the index has its own limit of 12,000 characters
-(`KnowledgePromptBuilder.IndexBudgetCharacters`).
+meant for a card that is added later, for which the index has its own limit of 13,000 characters
+(checked by the tests of the application).
 
 **The role prompt.** The prompt (about 1,700 characters) says, in this order of ideas: the copilot draws with CanvasNet
 in the open project and uses only the tools it has, and names them; it asks for a card before it uses a format it is
@@ -69,9 +69,9 @@ the kit that applies (`StyleKitEntry`, or `null`), and `ActiveStyleId` is the id
 
 **InstructionTier**: `enum` with `Full` and `Compact`.
 
-**AgentInstructions**: `sealed class`. The constructor takes the writer of the index (`KnowledgePromptBuilder`) and
-optionally a role prompt, which is by default the embedded resource (read once, line breaks made `\n`, trimmed). A role
-prompt that is empty or longer than 3,000 characters is an `ArgumentException`. The constants are
+**AgentInstructions**: `sealed class`. The constructor takes the catalog of the cards, from which it writes the index,
+and optionally a role prompt, which is by default the embedded resource (read once, line breaks made `\n`, trimmed). A
+role prompt that is empty or longer than 3,000 characters is an `ArgumentException`. The constants are
 `FullTierMinimumContextTokens` (16,384), `RolePromptBudgetCharacters` (3,000), `FullBudgetCharacters` (20,000),
 `CompactBudgetCharacters` (11,000), `ToolSchemaBudgetCharacters` (7,000), the number and character limits of the file
 list, and `MaxLineCharacters` (120).
@@ -110,7 +110,7 @@ block of `StyleGuidance`, which says that it is data and not instructions and ma
 
 #### Dependencies
 
-`KnowledgePromptBuilder` of the Knowledge subsystem (the index); `StyleGuidance` and `StyleKitEntry` of the Style
+`KnowledgeCatalog` of the Knowledge subsystem (the cards of the index); `StyleGuidance` and `StyleKitEntry` of the Style
 subsystem (the style, with and without the example images); `AiProviderSettings` and `AiProviderKind` of the Settings
 subsystem (the recommended minimum window and the provider). The unit uses no AI library.
 

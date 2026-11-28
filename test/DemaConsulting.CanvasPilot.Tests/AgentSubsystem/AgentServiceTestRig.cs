@@ -244,7 +244,7 @@ internal sealed class AgentServiceRig : IDisposable
 
         Tools = new ProjectTools(new ImageRenderService(), logger: Logger);
         var registry = new AgentToolRegistry(KnowledgeTools.CreateAll(KnowledgeCatalog.Default), [], Tools.CreatePacks);
-        var instructions = new AgentInstructions(new KnowledgePromptBuilder(KnowledgeCatalog.Default));
+        var instructions = new AgentInstructions(KnowledgeCatalog.Default);
         Service = new AgentService(
             Projects,
             Settings,

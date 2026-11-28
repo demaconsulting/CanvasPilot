@@ -3,15 +3,11 @@ package CanvasPilot_KnowledgeCatalog {
     private import OtsDependencies::*;
 
     part def KnowledgeCatalog {
-        doc /* Builds the tree of knowledge cards of the application from the help cards of CanvasNet, extended with the cards of CanvasPilot that are embedded in the application and filtered to leave out the cards about what the host program controls, copies them into values of its own with the links of each body written as card identifiers, and finds cards by path or other name and examples by name. */
+        doc /* Builds the catalog of knowledge cards of the application from the help cards of CanvasNet and the cards of CanvasPilot that are embedded in the application, and leaves out the cards about what the host program controls. */
 
         metadata info : SoftwareInfo {
             sourceFiles = (
-                "src/DemaConsulting.CanvasPilot/KnowledgeSubsystem/IKnowledgeCatalog.cs",
-                "src/DemaConsulting.CanvasPilot/KnowledgeSubsystem/KnowledgeCard.cs",
-                "src/DemaConsulting.CanvasPilot/KnowledgeSubsystem/KnowledgeCatalog.cs",
-                "src/DemaConsulting.CanvasPilot/KnowledgeSubsystem/KnowledgeExample.cs",
-                "src/DemaConsulting.CanvasPilot/KnowledgeSubsystem/KnowledgeExampleReference.cs"
+                "src/DemaConsulting.CanvasPilot/KnowledgeSubsystem/KnowledgeCatalog.cs"
             );
             testFiles = ("test/DemaConsulting.CanvasPilot.Tests/KnowledgeSubsystem/KnowledgeCatalogTests.cs");
             designFiles = ("docs/design/canvas-pilot/knowledge-subsystem/knowledge-catalog.md");
@@ -19,7 +15,10 @@ package CanvasPilot_KnowledgeCatalog {
             requirementFiles = ("docs/reqstream/canvas-pilot/knowledge-subsystem/knowledge-catalog.yaml");
         }
 
-        // Reads the help cards of the library, extends them with the cards of the application, and filters them by tag.
+        // Reads the help cards of the library and imports its source into the source of the cards of the application.
         dependency KnowledgeCatalog to CanvasNet;
+
+        // Holds the cards as a catalog, checks them, and leaves cards out by identifier.
+        dependency KnowledgeCatalog to HelpCards;
     }
 }

@@ -54,8 +54,7 @@ Local items:
     **PayloadInspector**, and **ReplyMarkdown** units.
   - **Composer** subsystem: **ComposerDocument**, **ComposerHistory**, **AttachmentIntake**, **AttachmentStore**,
     **ComposerViewModel**, and **ComposerEditor** units.
-  - **Knowledge** subsystem: **KnowledgeCatalog**, **KnowledgeSearch**, **KnowledgePromptBuilder**,
-    **KnowledgeTools**, and **KnowledgeSkills** units.
+  - **Knowledge** subsystem: **KnowledgeCatalog** and **KnowledgeTools** units.
   - **Logging** subsystem: **RollingFileLogger** unit.
   - **Payload** subsystem: **MessagePayload**, **MarkImageComposer**, **PayloadBuilder**, and **PayloadDescriber**
     units.
@@ -79,6 +78,7 @@ OTS items:
 - **AvaloniaEdit**: integration and usage design (runtime text editing control of the message composer).
 - **CommunityToolkit.Mvvm**: integration and usage design (runtime view model source generators).
 - **CanvasNet**: integration and usage design (runtime library that draws image source files).
+- **HelpCards**: integration and usage design (runtime library of the help cards of the drawing assistant).
 - **Speech**: integration and usage design (runtime library for audio devices, speech models, and speech recognition,
   and the native speech runtime that comes with it).
 - **AgentKit**, **Microsoft.Copilot.SDK**, **Microsoft Agent Framework**, **Microsoft.Extensions.AI**, and
@@ -170,8 +170,8 @@ and Style subsystems beside them, and the third-party items and the local data t
       intake and copying of attachments, the view model that orchestrates them with dictation and sending, and the
       editing view that shows the message with its chips inline
     - **KnowledgeSubsystem/** - the drawing knowledge: the tree of cards from the help of CanvasNet and the cards of
-      CanvasPilot (embedded Markdown under `Cards/`), the search of the cards, their text for the prompt of an
-      assistant, and the tool and the skills that describe them
+      CanvasPilot (embedded Markdown under `Help/`) held by the HelpCards library, and the tool that describes them
+      for an assistant
     - **LoggingSubsystem/** - local rolling log file subsystem
     - **PayloadSubsystem/** - the message that is sent as one immutable payload: text with references, attachments,
       annotated pictures, mark crops, mark geometry, and source elements, and its description

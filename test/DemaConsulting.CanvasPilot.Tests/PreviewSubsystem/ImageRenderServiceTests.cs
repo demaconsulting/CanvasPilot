@@ -84,7 +84,7 @@ public sealed class ImageRenderServiceTests : IDisposable
         Assert.Equal(40, image.Width);
         Assert.Equal(20, image.Height);
         Assert.Equal(40 * 20 * 4, image.RgbaPixels.Length);
-        Assert.Equal([255, 0, 0, 128], image.RgbaPixels.Span[..4].ToArray().Select(b => (int)b));
+        Assert.Equal([255, 127, 127, 255], image.RgbaPixels.Span[..4].ToArray().Select(b => (int)b));
         Assert.Empty(image.Diagnostics);
     }
 
@@ -186,11 +186,11 @@ public sealed class ImageRenderServiceTests : IDisposable
         // Act: render it
         var result = await service.RenderAsync(file, Project, TestContext.Current.CancellationToken);
 
-        // Assert: an error with the cannot-draw code, a message naming the problem, and a hint
+        // Assert: an error with the corrupt-input code of the viewer, a message naming the problem, and a hint
         Assert.False(result.Succeeded);
         Assert.False(result.IsCancelled);
         var error = Assert.IsType<RenderError>(result.Error);
-        Assert.Equal(RenderErrorCodes.CannotDraw, error.Code);
+        Assert.Equal("corrupt-input", error.Code);
         Assert.Contains("well-formed", error.Message, StringComparison.Ordinal);
         Assert.False(string.IsNullOrWhiteSpace(error.Hint));
     }
@@ -337,7 +337,7 @@ public sealed class ImageRenderServiceTests : IDisposable
         // Assert: the log names the file and the code
         var log = await File.ReadAllTextAsync(logger.ActiveFilePath, TestContext.Current.CancellationToken);
         Assert.Contains("broken.svg", log, StringComparison.Ordinal);
-        Assert.Contains(RenderErrorCodes.CannotDraw, log, StringComparison.Ordinal);
+        Assert.Contains("corrupt-input", log, StringComparison.Ordinal);
     }
 
     /// <summary>

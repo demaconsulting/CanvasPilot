@@ -274,7 +274,7 @@ public sealed class AgentSubsystemTests
             var kit = StyleKitSerializer.ReadFolder(kitFolder).Kit!;
             var entry = new StyleKitEntry(kit, StyleKitLocation.BuiltIn, kitFolder, null, true, false, null, []);
             var facts = new AgentProjectFacts("Brochure", project, ["cover.svg", "flow/process.mmd"], entry, kit.Id);
-            var instructions = new AgentInstructions(new KnowledgePromptBuilder(KnowledgeCatalog.Default));
+            var instructions = new AgentInstructions(KnowledgeCatalog.Default);
             var projectTools = new ProjectTools(new ImageRenderService());
             var registry = new AgentToolRegistry(
                 KnowledgeTools.CreateAll(KnowledgeCatalog.Default),

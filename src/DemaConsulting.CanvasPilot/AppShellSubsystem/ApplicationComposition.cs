@@ -482,7 +482,7 @@ public sealed class ApplicationComposition : IDisposable
                 KnowledgeTools.CreateAll(KnowledgeCatalog.Default),
                 styleTools,
                 projectTools.CreatePacks);
-            var instructions = new AgentInstructions(new KnowledgePromptBuilder(KnowledgeCatalog.Default));
+            var instructions = new AgentInstructions(KnowledgeCatalog.Default);
             var factory = agentFactory ?? new AgentProviderFactory(locator, starter, null, logger, ownsStarter: ownedStarter is not null, ollamaCatalogs: catalogs);
             if (agentFactory is not null && ownedStarter is not null)
             {

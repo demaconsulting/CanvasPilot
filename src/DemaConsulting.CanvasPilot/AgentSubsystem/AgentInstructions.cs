@@ -22,6 +22,8 @@ using System.Text;
 using DemaConsulting.CanvasPilot.KnowledgeSubsystem;
 using DemaConsulting.CanvasPilot.SettingsSubsystem;
 using DemaConsulting.CanvasPilot.StyleSubsystem;
+using DemaConsulting.HelpCards.Catalog;
+using DemaConsulting.HelpCards.Presentation;
 
 namespace DemaConsulting.CanvasPilot.AgentSubsystem;
 
@@ -133,22 +135,22 @@ public sealed class AgentInstructions
     private readonly string _rolePrompt;
 
     /// <summary>
-    ///     Writes the index of the drawing knowledge.
+    ///     The cards of the drawing knowledge, of which the index is written.
     /// </summary>
-    private readonly KnowledgePromptBuilder _prompts;
+    private readonly HelpCatalog _catalog;
 
     /// <summary>
     ///     Initializes a new instance of the <see cref="AgentInstructions" /> class.
     /// </summary>
-    /// <param name="prompts">Writes the index of the drawing knowledge.</param>
+    /// <param name="catalog">The cards of the drawing knowledge.</param>
     /// <param name="rolePrompt">
     ///     The role prompt, or <see langword="null" /> for the one that comes with the application.
     /// </param>
-    /// <exception cref="ArgumentNullException">Thrown when <paramref name="prompts" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="catalog" /> is <see langword="null" />.</exception>
     /// <exception cref="ArgumentException">Thrown when the role prompt is empty or longer than <see cref="RolePromptBudgetCharacters" />.</exception>
-    public AgentInstructions(KnowledgePromptBuilder prompts, string? rolePrompt = null)
+    public AgentInstructions(HelpCatalog catalog, string? rolePrompt = null)
     {
-        ArgumentNullException.ThrowIfNull(prompts);
+        ArgumentNullException.ThrowIfNull(catalog);
 
         var role = (rolePrompt ?? EmbeddedRolePrompt.Value).Replace("\r\n", "\n", StringComparison.Ordinal).Trim();
         if (role.Length == 0 || role.Length > RolePromptBudgetCharacters)
@@ -158,7 +160,7 @@ public sealed class AgentInstructions
                 nameof(rolePrompt));
         }
 
-        _prompts = prompts;
+        _catalog = catalog;
         _rolePrompt = role;
     }
 
@@ -205,7 +207,7 @@ public sealed class AgentInstructions
         // The drawing knowledge, which is the same for every project, comes before what is special to this one; the
         // compact tier lists the cards at the top only (depth zero), which is enough to ask for a card by its id
         text.Append("\n\n## Drawing knowledge\n");
-        text.Append(_prompts.BuildIndex(full ? int.MaxValue : 0));
+        text.Append(_catalog.RenderIndex(new HelpRenderOptions { Format = HelpFormat.Markdown }, full ? int.MaxValue : 0));
 
         text.Append("\n\n## This project\n");
         AppendFacts(text, facts, full ? FullListedFiles : CompactListedFiles, full ? FullListedFileCharacters : CompactListedFileCharacters);
