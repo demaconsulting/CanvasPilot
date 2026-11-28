@@ -19,8 +19,10 @@
 // SOFTWARE.
 
 using System.Collections.Specialized;
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using DemaConsulting.CanvasPilot.ComposerSubsystem;
@@ -55,8 +57,10 @@ namespace DemaConsulting.CanvasPilot.ChatSubsystem;
 ///         provider of chip pictures, so that mark chips show the area around the mark.
 ///     </para>
 ///     <para>
-///         The panel prepares dictation when it is shown, so the first press does not wait for the engine to load. It
-///         holds no state besides the flag and the view model it follows. User interface thread only.
+///         The panel prepares dictation, and the spoken replies when they are on, when it is shown, so the first press and
+///         the first reply do not wait for an engine to load. The speaker button beside the talk button is an ordinary
+///         toggle bound to the view model, so the keyboard and screen readers use it like any other. It holds no state
+///         besides the flag and the view model it follows. User interface thread only.
 ///     </para>
 /// </remarks>
 public sealed partial class ChatPanelView : UserControl
@@ -71,6 +75,11 @@ public sealed partial class ChatPanelView : UserControl
     ///     The view model whose transcript is followed, or <see langword="null" /> before there is one.
     /// </summary>
     private ChatPanelViewModel? _viewModel;
+
+    /// <summary>
+    ///     The spoken replies whose toggle the speaker button follows, or <see langword="null" /> when there are none.
+    /// </summary>
+    private SpokenRepliesViewModel? _spokenReplies;
 
     /// <summary>
     ///     Whether the transcript keeps its latest row in view; false while the reader has scrolled up to read.
@@ -138,6 +147,18 @@ public sealed partial class ChatPanelView : UserControl
         // Another conversation is shown from its latest row
         _followLatest = true;
         _viewModel = DataContext as ChatPanelViewModel;
+
+        // The speaker button follows the toggle of the spoken replies of the new view model
+        if (_spokenReplies is not null)
+        {
+            _spokenReplies.PropertyChanged -= OnSpokenRepliesChanged;
+        }
+
+        _spokenReplies = _viewModel?.SpokenReplies;
+        if (_spokenReplies is not null)
+        {
+            _spokenReplies.PropertyChanged += OnSpokenRepliesChanged;
+        }
         if (_viewModel is not null)
         {
             _viewModel.Transcript.CollectionChanged += OnTranscriptChanged;
@@ -165,6 +186,12 @@ public sealed partial class ChatPanelView : UserControl
         {
             _ = _viewModel.PrepareDictationAsync();
             _ = _viewModel.RefreshReadinessAsync();
+
+            // When the replies are read aloud, the speech engine is loaded now too, so the first sentence is not late
+            if (_viewModel.SpokenReplies is { } spoken)
+            {
+                _ = spoken.PrepareAsync();
+            }
         }
     }
 
@@ -174,6 +201,23 @@ public sealed partial class ChatPanelView : UserControl
         // A panel that goes away while the button is held must not leave the microphone open
         EndHold();
         base.OnDetachedFromVisualTree(e);
+    }
+
+    /// <summary>
+    ///     Puts the speaker button back into the state of the toggle when the view model announces it. The button flips its
+    ///     own state when it is used, and the view model may refuse the change (replies cannot be read aloud yet) or turn
+    ///     it into Stop (speech plays); the binding does not undo a change that the view model refused, so this does.
+    /// </summary>
+    /// <param name="sender">The spoken replies.</param>
+    /// <param name="e">The name of the property that changed.</param>
+    private void OnSpokenRepliesChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SpokenRepliesViewModel.IsOn)
+            && sender is SpokenRepliesViewModel spoken
+            && SpeakRepliesButton.IsChecked != spoken.IsOn)
+        {
+            SpeakRepliesButton.SetCurrentValue(ToggleButton.IsCheckedProperty, spoken.IsOn);
+        }
     }
 
     /// <summary>

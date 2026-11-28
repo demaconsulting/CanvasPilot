@@ -5,13 +5,13 @@
 # - Define requirements for the CanvasPilot Speech subsystem
 # - The Speech subsystem spans AudioDeviceService (IAudioDeviceService.cs, AudioDeviceService.cs),
 #   SpeechModelService (ISpeechModelService.cs, SpeechModelService.cs), DictationService (IDictationService.cs,
-#   DictationService.cs), DeviceSelection
+#   DictationService.cs), ReplySpeaker (IReplySpeaker.cs, ReplySpeaker.cs), DeviceSelection
 #   (DeviceSelectionViewModel.cs, DeviceSelectionView.axaml), ModelCatalogPanel (ModelCatalogPanelViewModel.cs,
 #   ModelListItemViewModel.cs, ModelCatalogPanelView.axaml), ModelParameterEditor
 #   (ModelParameterEditorViewModel.cs, ParameterViewModels.cs, ModelParameterEditorView.axaml), and
 #   SpeechSettingsPage (SpeechSettingsPageViewModel.cs, SpeechSettingsPageView.axaml)
-# - Subsystem requirements describe the speech configuration and dictation behavior that satisfies the system-level
-#   speech requirements
+# - Subsystem requirements describe the speech configuration, dictation, and spoken-reply behavior that satisfies the
+#   system-level speech requirements
 
 sections:
   - title: CanvasPilot Requirements
@@ -178,3 +178,48 @@ sections:
               - CanvasPilot-ModelParameterEditor-AnnounceChosenEntries
             tests:
               - SpeechSubsystem_AnnounceChosenEntries_SpeechPageLists_ReadAsTheirShownWords
+
+          - id: CanvasPilot-Speech-SpeakReplies
+            title: >-
+              The Speech subsystem shall speak the texts it is given aloud, in order, with the text-to-speech model, its
+              settings (including the speaker), and the playback device chosen in the settings, without making the caller
+              wait for the audio; shall load the speech engine only once for the same model and settings and keep it;
+              shall stop the speech at once when asked; shall never write the spoken text to the log; shall release the
+              session, the device, and the engine when the application closes; and shall remember whether the user chose
+              to have replies read aloud.
+            justification: |
+              The chat panel gives the speaker sentences while the copilot streams its reply and must never freeze the
+              window while audio plays. Loading the engine takes a noticeable time, so it is kept for the next reply.
+              The Stop of the speaker button must be immediate, the replies can contain the user's private words, which
+              do not belong in a log that is attached to bug reports, and a native audio stream left open would keep the
+              speakers busy after the application has gone.
+            children:
+              - CanvasPilot-ReplySpeaker-SpeakInOrderWithoutBlocking
+              - CanvasPilot-ReplySpeaker-ReuseLoadedEngine
+              - CanvasPilot-ReplySpeaker-StopAtOnce
+              - CanvasPilot-ReplySpeaker-ReportSpeaking
+              - CanvasPilot-ReplySpeaker-RecoverFromPlaybackFailures
+              - CanvasPilot-ReplySpeaker-RememberChoice
+              - CanvasPilot-ReplySpeaker-ReleaseWhatItUses
+              - CanvasPilot-SpeechModelService-LoadSynthesizer
+              - CanvasPilot-AudioDeviceService-CreatePlaybackDevice
+            tests:
+              - SpeechSubsystem_SpeakReplies_ManagedModel_PlaysTextThroughTheChosenDevice
+
+          - id: CanvasPilot-Speech-ExplainSpokenRepliesUnavailable
+            title: >-
+              The Speech subsystem shall say, with a message of its own for each case and the next step for the user,
+              when replies cannot be read aloud because no text-to-speech model is chosen, the chosen model is not
+              downloaded, the native speech files are missing from the application, no speakers can be used, or the
+              speech engine cannot be started, and shall not load the speech engine when the model or the native speech
+              files are missing.
+            justification: |
+              Each of these states has a different remedy, so the user must be told which one applies. As for dictation,
+              loading the engine without the native speech files can crash the process, so the files are checked first.
+            children:
+              - CanvasPilot-ReplySpeaker-ReportUnavailableReason
+              - CanvasPilot-ReplySpeaker-CheckSpeechRuntimeFirst
+              - CanvasPilot-AudioDeviceService-ExplainMissingSpeakers
+              - CanvasPilot-SpeechModelService-ExplainSynthesizerFailures
+            tests:
+              - SpeechSubsystem_SpeakReplies_UnavailableStates_AreExplainedWithoutLoadingAnEngine

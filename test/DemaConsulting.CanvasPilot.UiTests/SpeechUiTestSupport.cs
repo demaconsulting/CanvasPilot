@@ -57,6 +57,12 @@ internal sealed class FakeAudioDeviceService : IAudioDeviceService
     {
         return CaptureDeviceResult.Unavailable("The fake audio system has no microphone.");
     }
+
+    /// <inheritdoc />
+    public PlaybackDeviceResult CreatePlaybackDevice(string? deviceName)
+    {
+        return PlaybackDeviceResult.Unavailable("The fake audio system has no speakers.");
+    }
 }
 
 /// <summary>
@@ -150,6 +156,15 @@ internal sealed class FakeSpeechModelService : ISpeechModelService
         CancellationToken cancellationToken)
     {
         return Task.FromResult(RecognizerLoadResult.Failure(RecognizerLoadStatus.ModelNotInstalled, "The fake service loads no engines."));
+    }
+
+    /// <inheritdoc />
+    public Task<SynthesizerLoadResult> LoadSynthesizerAsync(
+        string modelId,
+        IReadOnlyDictionary<string, string>? storedParameters,
+        CancellationToken cancellationToken)
+    {
+        return Task.FromResult(SynthesizerLoadResult.Failure(SynthesizerLoadStatus.ModelNotInstalled, "The fake service loads no engines."));
     }
 
     /// <summary>

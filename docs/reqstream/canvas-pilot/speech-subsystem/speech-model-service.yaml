@@ -90,3 +90,30 @@ sections:
                   - SpeechModelService_LoadRecognizerAsync_EngineUnavailableOrLoaderThrows_ReturnsEngineUnavailable
                   - SpeechModelService_LoadRecognizerAsync_LibraryDiagnostics_AreWrittenToTheLog
                   - SpeechModelService_LoadRecognizerAsync_CancelledOrCatalogBroken_CancelsOrReturnsProblem
+
+              - id: CanvasPilot-SpeechModelService-LoadSynthesizer
+                title: >-
+                  The SpeechModelService shall load the speech engine of an installed text-to-speech model with the
+                  values of the model's tunable settings that the user stored, including the chosen speaker, converted to
+                  the type of each setting, and shall hand the engine to its caller to keep, without loading anything for
+                  a model that is not installed.
+                justification: |
+                  Spoken replies use the voice and the speaker that the user chose on the Speech page, which the library
+                  fixes when the engine is loaded. Loading is the expensive step, so the caller keeps the engine.
+                children:
+                  - CanvasPilot-OTS-Speech-DegradeSynthesisWithoutModel
+                tests:
+                  - SpeechModelService_LoadSynthesizerAsync_InstalledModel_ReturnsEngineWithTypedParameters
+
+              - id: CanvasPilot-SpeechModelService-ExplainSynthesizerFailures
+                title: >-
+                  The SpeechModelService shall return a text-to-speech model that is unknown, of the wrong kind, or not
+                  downloaded, and a speech engine that cannot be started or reports itself unavailable, as a result that
+                  names the reason, shall release an engine that is unavailable, shall write the failure to the log, shall
+                  end with a cancellation only when the caller cancels, and shall not throw otherwise.
+                justification: |
+                  Spoken replies must tell the user which of these happened instead of staying silent, and must not keep
+                  an engine that cannot speak.
+                tests:
+                  - SpeechModelService_LoadSynthesizerAsync_UnknownWrongKindOrNotDownloaded_ReturnsModelNotInstalled
+                  - SpeechModelService_LoadSynthesizerAsync_EngineUnavailableLoaderThrowsOrCancelled_IsExplainedOrCancelled

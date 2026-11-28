@@ -331,4 +331,80 @@ public sealed class AudioDeviceServiceTests : IDisposable
         Assert.NotNull(refreshed.PlaybackDevices);
         Assert.True(enumerated.IsAvailable || (enumerated.CaptureDevices.Count == 0 && enumerated.Problem!.Length > 0));
     }
+
+    /// <summary>
+    ///     Test that a usable playback device is created for the chosen speakers, and that an empty name is passed on as
+    ///     the system default.
+    /// </summary>
+    [Fact]
+    public void AudioDeviceService_CreatePlaybackDevice_AvailableDevice_ReturnsIt()
+    {
+        // Arrange: a backend that creates a working device and remembers the names it was asked for
+        var requested = new List<string?>();
+        var service = new AudioDeviceService(
+            () => [],
+            () => [],
+            () => { },
+            playbackCreator: name =>
+            {
+                requested.Add(name);
+                return new RecordingPlaybackDevice(name ?? string.Empty);
+            });
+
+        // Act: ask for named speakers and for the default
+        var named = service.CreatePlaybackDevice("Speakers A");
+        var systemDefault = service.CreatePlaybackDevice(string.Empty);
+
+        // Assert: both are usable devices for what was asked
+        Assert.True(named.IsAvailable);
+        Assert.Null(named.Problem);
+        Assert.Equal("Speakers A", Assert.IsType<RecordingPlaybackDevice>(named.Device).Name);
+        Assert.True(systemDefault.IsAvailable);
+        Assert.Equal(["Speakers A", string.Empty], requested);
+    }
+
+    /// <summary>
+    ///     Test that a playback device that says it cannot be used is turned into an explanation and released.
+    /// </summary>
+    [Fact]
+    public void AudioDeviceService_CreatePlaybackDevice_UnavailableDevice_ExplainsMissingSpeakers()
+    {
+        // Arrange: a backend that hands back the library's unavailable device
+        var service = new AudioDeviceService(() => [], () => [], () => { }, playbackCreator: _ => UnavailableAudioPlaybackDevice.Instance);
+
+        // Act: ask for speakers
+        var result = service.CreatePlaybackDevice("Speakers A");
+
+        // Assert: no device, and the problem says the speakers cannot be used
+        Assert.False(result.IsAvailable);
+        Assert.Null(result.Device);
+        Assert.Contains("speakers or headphones", result.Problem, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Test that a backend that fails while creating the playback device is explained and logged, not thrown.
+    /// </summary>
+    [Fact]
+    public void AudioDeviceService_CreatePlaybackDevice_BackendThrows_ReturnsTheProblem()
+    {
+        // Arrange: a backend whose native library fails, and a log
+        var logger = new RollingFileLogger(Path.Combine(_tempRoot, "logs"));
+        var service = new AudioDeviceService(
+            () => [],
+            () => [],
+            () => { },
+            logger,
+            playbackCreator: _ => throw new DllNotFoundException("portaudio is missing"));
+        var noCreator = new AudioDeviceService(() => [], () => [], () => { });
+
+        // Act: ask both for speakers
+        var result = service.CreatePlaybackDevice(null);
+        var unsupported = noCreator.CreatePlaybackDevice(null);
+
+        // Assert: both are explained results, and the failure is in the log
+        Assert.False(result.IsAvailable);
+        Assert.Contains("portaudio is missing", result.Problem, StringComparison.Ordinal);
+        Assert.False(unsupported.IsAvailable);
+        Assert.Contains("portaudio is missing", File.ReadAllText(logger.ActiveFilePath), StringComparison.Ordinal);
+    }
 }

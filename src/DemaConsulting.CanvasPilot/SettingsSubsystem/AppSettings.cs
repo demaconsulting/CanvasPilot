@@ -177,6 +177,12 @@ public sealed record SpeechSettings
     public string PushToTalkKey { get; init; } = string.Empty;
 
     /// <summary>
+    ///     Gets a value indicating whether the copilot's replies are read aloud, as chosen with the speaker button of the
+    ///     chat panel. Off by default, and off when a settings file written before the choice existed is read.
+    /// </summary>
+    public bool SpeakReplies { get; init; }
+
+    /// <summary>
     ///     Gets the per-model parameter values: model identifier, then parameter identifier, then the value as an
     ///     invariant-culture string.
     /// </summary>

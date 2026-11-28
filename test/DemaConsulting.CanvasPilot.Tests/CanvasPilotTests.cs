@@ -2428,6 +2428,119 @@ public sealed class CanvasPilotTests : IDisposable
     }
 
     /// <summary>
+    ///     Test that a user who turns on the speaker button and asks the copilot for a drawing hears the reply through the
+    ///     chosen speakers with the chosen voice and speaker, as words only (no code, no file name, no Markdown symbol),
+    ///     and that the choice is still on when the settings are read again. The voice is managed code over the real speech
+    ///     library pipeline and the speakers are a recording device, so no audio is played.
+    /// </summary>
+    [Fact]
+    public async Task CanvasPilot_SpeakReplies_ToggleOnAndReply_SpeaksOnlyTheWordsAndRemembersTheChoice()
+    {
+        // Arrange: a voice installed in a temporary store, speakers that record what they are given, a copilot whose reply
+        // has formatting, a file name, and code, and settings that choose the voice, its second speaker, and the speakers
+        var token = TestContext.Current.CancellationToken;
+        var modelStore = Directory.CreateDirectory(PathHelpers.SafePathCombine(_tempRoot, "models")).FullName;
+        DictationTestFiles.InstallModel(modelStore, "tts-fake");
+        var voice = new FakeSynthesisModel("tts-fake");
+        var models = new SpeechModelService(() => new SpeechModelCatalog(new SpeechModelStoreOptions { RootPathOverride = modelStore }).AddModels(voice));
+        _disposables.Add(models);
+        var devices = new System.Collections.Concurrent.ConcurrentQueue<RecordingPlaybackDevice>();
+        var audio = new AudioDeviceService(
+            () => [],
+            () => [SpeechTestData.Playback("Desk speakers")],
+            () => { },
+            playbackCreator: name =>
+            {
+                var device = new RecordingPlaybackDevice(name ?? string.Empty);
+                devices.Enqueue(device);
+                return device;
+            });
+        var reply = new ScriptedChatClient(
+        [
+            new Microsoft.Extensions.AI.ChatResponseUpdate(
+                Microsoft.Extensions.AI.ChatRole.Assistant,
+                "I drew a **blue** box in `box.svg`. Here is the code:\n\n```svg\n<svg><rect/></svg>\n```\n\nIt is done."),
+        ]);
+        ReplySpeaker? speaker = null;
+        var app = await ComposeCopilotAsync(
+            reply,
+            audioDevices: audio,
+            speechModels: models,
+            replySpeaker: settings => speaker = new ReplySpeaker(settings, models, audio, logger: null, findMissingRuntimeFiles: () => []));
+        app.Composition.Settings.Update(settings => settings with
+        {
+            Speech = settings.Speech with
+            {
+                TtsModelId = "tts-fake",
+                PlaybackDevice = "Desk speakers",
+                ModelParameters = new Dictionary<string, IReadOnlyDictionary<string, string>>
+                {
+                    ["tts-fake"] = new Dictionary<string, string> { [FakeSynthesisModel.SpeakerParameter] = "1" },
+                },
+            },
+        });
+
+        // Act: turn the speaker button on, send a message, and wait for the reply and its speech to end
+        app.Composition.Chat.SpokenReplies!.IsOn = true;
+        app.Composition.Composer.InsertTyped("Draw a blue box");
+        await app.Composition.Chat.SendCommand.ExecuteAsync(null);
+        await app.Composition.Chat.WaitForTurnAsync().WaitAsync(TimeSpan.FromSeconds(20), token);
+        await ReplySpeakerHarness.WaitUntilAsync(
+            () => voice.Backend.Generated.Any(item => item.Text.Contains("It is done", StringComparison.Ordinal)) && !speaker!.IsSpeaking,
+            "the reply to be spoken");
+        var restarted = new SettingsService(PathHelpers.SafePathCombine(_tempRoot, "CanvasPilot")).Load();
+
+        // Assert: the words were spoken with the second speaker, without code, file names, or symbols, through the chosen
+        // speakers, and the choice is stored
+        var spoken = string.Join(' ', voice.Backend.Generated.Select(item => item.Text));
+        Assert.Contains("I drew a blue box in", spoken, StringComparison.Ordinal);
+        Assert.Contains("Here is the code", spoken, StringComparison.Ordinal);
+        Assert.Contains("It is done", spoken, StringComparison.Ordinal);
+        Assert.DoesNotContain("svg", spoken, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("rect", spoken, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("*", spoken, StringComparison.Ordinal);
+        Assert.DoesNotContain("`", spoken, StringComparison.Ordinal);
+        Assert.All(voice.Backend.Generated, item => Assert.Equal(1, item.SpeakerId));
+        Assert.All(devices, device => Assert.Equal("Desk speakers", device.Name));
+        Assert.Contains(devices, device => device.SamplesWritten > 0);
+        Assert.True(app.Composition.Chat.SpokenReplies.IsOn);
+        Assert.True(restarted.Speech.SpeakReplies);
+    }
+
+    /// <summary>
+    ///     Test that a user who turns on the speaker button without a text-to-speech model is told what to set up, that the
+    ///     button stays off, and that Open Speech settings opens the settings dialog at the Speech page.
+    /// </summary>
+    [Fact]
+    public async Task CanvasPilot_SpeakReplies_NoModel_ExplainsAndOpensTheSpeechPage()
+    {
+        // Arrange: the application with the copilot and no voice, with the style kits read so the dialog opens over them
+        var token = TestContext.Current.CancellationToken;
+        var app = await ComposeCopilotAsync();
+        await app.Composition.StyleStartupRefresh;
+        ISettingsPage? shown = null;
+        app.Dialogs.OnSettings = dialog => shown = dialog.SelectedPage;
+        var spoken = app.Composition.Chat.SpokenReplies!;
+
+        // Act: turn the speaker button on, then choose Open Speech settings on the notice
+        spoken.IsOn = true;
+        var message = spoken.SetupMessage;
+        var stayedOff = !spoken.IsOn;
+        spoken.OpenSpeechSettingsCommand.Execute(null);
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(10);
+        while (app.Dialogs.SettingsCount == 0 && DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(10, token);
+        }
+
+        // Assert: the notice named the next step, the button stayed off, and the dialog opened at the Speech page
+        Assert.Contains("No text-to-speech model is chosen", message, StringComparison.Ordinal);
+        Assert.Contains("Speech page", message, StringComparison.Ordinal);
+        Assert.True(stayedOff);
+        Assert.IsType<SpeechSettingsPageViewModel>(shown);
+        Assert.False(app.Composition.Settings.Current.Speech.SpeakReplies);
+    }
+    /// <summary>
     ///     Composes the application on temporary folders and has a user create a project through the New Project dialog.
     /// </summary>
     /// <param name="dragFolder">The folder for pictures dragged out, or <see langword="null" /> for one in the temporary root.</param>
@@ -2556,13 +2669,22 @@ public sealed class CanvasPilotTests : IDisposable
     ///     no test starts a Copilot runtime.
     /// </param>
     /// <param name="folderLauncher">The launcher that shows a folder, or <see langword="null" /> for none.</param>
+    /// <param name="audioDevices">The audio device service, or <see langword="null" /> for one without devices.</param>
+    /// <param name="speechModels">The speech model service, or <see langword="null" /> for one without models.</param>
+    /// <param name="replySpeaker">
+    ///     Makes the reply speaker over the settings service of the composition, or <see langword="null" /> for the speaker
+    ///     that the composition makes; a speaker made here is disposed with the test.
+    /// </param>
     /// <returns>The composition and what it is built over.</returns>
     private async Task<CopilotApp> ComposeCopilotAsync(
         Microsoft.Extensions.AI.IChatClient? model = null,
         bool scripted = true,
         string? openProject = null,
         CopilotStartResult? starterResult = null,
-        IFolderLauncher? folderLauncher = null)
+        IFolderLauncher? folderLauncher = null,
+        IAudioDeviceService? audioDevices = null,
+        ISpeechModelService? speechModels = null,
+        Func<ISettingsService, ReplySpeaker>? replySpeaker = null)
     {
         var token = TestContext.Current.CancellationToken;
         var documents = Directory.CreateDirectory(PathHelpers.SafePathCombine(_tempRoot, "Documents")).FullName;
@@ -2578,13 +2700,20 @@ public sealed class CanvasPilotTests : IDisposable
         var factory = scripted ? new ScriptedAgentFactory(model ?? DrawingModel()) : null;
         var starter = new FakeCopilotRuntimeStarter(
             starterResult ?? new CopilotStartResult(CopilotStartStatus.Failed, "The Copilot runtime must not be started in this test."));
+        var settings = new SettingsService(PathHelpers.SafePathCombine(_tempRoot, "CanvasPilot"), logger);
+        var speaker = replySpeaker?.Invoke(settings);
+        if (speaker is not null)
+        {
+            _disposables.Add(speaker);
+        }
+
         var composition = ApplicationComposition.Create(
             logger,
-            new SettingsService(PathHelpers.SafePathCombine(_tempRoot, "CanvasPilot"), logger),
+            settings,
             new FakeRefreshScheduler(),
             defaultProjectsFolder: documents,
-            audioDevices: SpeechTestData.AudioDevices([], []),
-            speechModels: SpeechTestData.Models(),
+            audioDevices: audioDevices ?? SpeechTestData.AudioDevices([], []),
+            speechModels: speechModels ?? SpeechTestData.Models(),
             dragFolder: PathHelpers.SafePathCombine(_tempRoot, "drag"),
             styleUserFolder: PathHelpers.SafePathCombine(_tempRoot, "styles"),
             localDataRoot: localData,
@@ -2595,7 +2724,8 @@ public sealed class CanvasPilotTests : IDisposable
             cliFileSystem: DevMachine.CreateFileSystem(),
             copilotStarter: starter,
             folderLauncher: folderLauncher,
-            ollamaCatalogs: new FakeOllamaCatalogs(ollamaCatalog));
+            ollamaCatalogs: new FakeOllamaCatalogs(ollamaCatalog),
+            replySpeaker: speaker);
         _disposables.Add(composition);
         composition.Shell.AttachDialogService(dialogs);
         if (scripted)

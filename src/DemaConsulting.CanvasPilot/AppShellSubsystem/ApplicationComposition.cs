@@ -354,6 +354,12 @@ public sealed class ApplicationComposition : IDisposable
     ///     composition is returned, so the first window opens in the right theme), or <see langword="null" /> for a
     ///     composition that has no application, such as a test without a window, which leaves the theme as it is.
     /// </param>
+    /// <param name="replySpeaker">
+    ///     Reads the copilot's replies aloud for the speaker button of the chat panel, or <see langword="null" /> for the
+    ///     speaker over the speech settings, the speech models, and the audio devices, which the composition then
+    ///     disposes. It touches neither the model store, the audio system, nor the speech engine until a reply is first
+    ///     read aloud or the button is turned on.
+    /// </param>
     /// <returns>The composition.</returns>
     public static ApplicationComposition Create(
         RollingFileLogger logger,
@@ -379,7 +385,8 @@ public sealed class ApplicationComposition : IDisposable
         ICopilotRuntimeStarter? copilotStarter = null,
         IOllamaModelCatalogs? ollamaCatalogs = null,
         IFolderLauncher? folderLauncher = null,
-        Application? application = null)
+        Application? application = null,
+        IReplySpeaker? replySpeaker = null)
     {
         ArgumentNullException.ThrowIfNull(logger);
         ArgumentNullException.ThrowIfNull(settings);
@@ -418,9 +425,10 @@ public sealed class ApplicationComposition : IDisposable
 
         var exporter = imageExporter ?? new ImageExporter(preview, renderer, logger, styleSelection);
 
-        // The speech services are shared by the Speech settings page and by dictation. They touch the model store
-        // and the audio system only when they are first used, so creating them costs nothing at startup; the ones
-        // created here are the composition's to dispose, the dictation service before the model service it uses.
+        // The speech services are shared by the Speech settings page, by dictation, and by the spoken replies. They touch
+        // the model store and the audio system only when they are first used, so creating them costs nothing at startup;
+        // the ones created here are the composition's to dispose, dictation and the reply speaker before the model service
+        // they use.
         var owned = new List<IDisposable> { thumbnails };
 
         // The renders that run in the background write to the log when they fail; when the composition is disposed it waits
@@ -443,6 +451,13 @@ public sealed class ApplicationComposition : IDisposable
             var dictationService = new DictationService(settings, speechModels, audioDevices, logger);
             dictation = dictationService;
             owned.Insert(0, dictationService);
+        }
+
+        if (replySpeaker is null)
+        {
+            var speaker = new ReplySpeaker(settings, speechModels, audioDevices, logger);
+            replySpeaker = speaker;
+            owned.Insert(0, speaker);
         }
 
         // The style units listen to the project and the settings; they are disposed before the services they listen to
@@ -574,7 +589,8 @@ public sealed class ApplicationComposition : IDisposable
             history: chatHistory,
             projects: projects,
             talkKey: shell.TalkKey,
-            pictureFilter: new CanvasNetImageSourceFilter());
+            pictureFilter: new CanvasNetImageSourceFilter(),
+            replySpeaker: replySpeaker);
 
         // The chat panel is the right-hand column of the workspace, which shows it while a project is open, and it is
         // what the talk key of the window listens for
@@ -661,7 +677,8 @@ public sealed class ApplicationComposition : IDisposable
     /// <summary>
     ///     What the AI copilot does to the rest of the application, joined in one place because none of the units knows
     ///     the others: a file that the copilot writes is shown in the project explorer and selected, which shows its
-    ///     picture; the chat panel's request for the settings opens the settings dialog of the shell; and a change of the
+    ///     picture; the chat panel's request for the settings opens the settings dialog of the shell, and its request for
+    ///     the Speech page (from the notice of the spoken replies) opens the dialog at that page; and a change of the
     ///     AI provider settings makes the chat panel check the provider again. Everything runs on the thread of the user
     ///     interface that created the composition, or on the calling thread when there was none (in tests).
     /// </summary>
@@ -721,6 +738,7 @@ public sealed class ApplicationComposition : IDisposable
 
             _agent.FileWritten += OnFileWritten;
             _chat.OpenSettingsRequested += OnOpenSettingsRequested;
+            _chat.OpenSpeechSettingsRequested += OnOpenSpeechSettingsRequested;
             _settings.Changed += OnSettingsChanged;
         }
 
@@ -730,6 +748,7 @@ public sealed class ApplicationComposition : IDisposable
             _disposed = true;
             _agent.FileWritten -= OnFileWritten;
             _chat.OpenSettingsRequested -= OnOpenSettingsRequested;
+            _chat.OpenSpeechSettingsRequested -= OnOpenSpeechSettingsRequested;
             _settings.Changed -= OnSettingsChanged;
         }
 
@@ -758,6 +777,17 @@ public sealed class ApplicationComposition : IDisposable
         private void OnOpenSettingsRequested(object? sender, EventArgs e)
         {
             Post(() => _ = _shell.OpenSettingsCommand.ExecuteAsync(null));
+        }
+
+        /// <summary>
+        ///     Opens the settings dialog of the shell at the Speech page when the chat panel asks for it, so that the user
+        ///     can set up what the spoken replies need.
+        /// </summary>
+        /// <param name="sender">The chat panel.</param>
+        /// <param name="e">Nothing.</param>
+        private void OnOpenSpeechSettingsRequested(object? sender, EventArgs e)
+        {
+            Post(() => _ = _shell.OpenSettingsPageAsync(page => page is SpeechSettingsPageViewModel));
         }
 
         /// <summary>

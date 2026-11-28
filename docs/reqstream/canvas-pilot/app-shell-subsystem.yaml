@@ -485,3 +485,18 @@ sections:
               - CanvasPilot-MainWindowShell-ReopenAtLastShownPicture
             tests:
               - AppShellSubsystem_ReopenProject_LastShownPicture_IsSelectedAndDrawn
+
+          - id: CanvasPilot-AppShell-ConnectSpokenReplies
+            title: >-
+              The AppShell subsystem shall give the chat panel a reply speaker over the speech settings, the speech models,
+              and the audio devices of the application, shall open the settings dialog at the Speech page when the chat
+              panel asks for it, and shall release the reply speaker when the application closes.
+            justification: |
+              The chat panel and the Speech subsystem do not know the settings dialog or each other's lifetimes; the
+              composition root that creates them joins them, and the main window owns the settings dialog. The speaker
+              holds a native audio stream and engine, which must be released with the application.
+            children:
+              - CanvasPilot-MainWindowShell-OpenSettingsAtPage
+            tests:
+              - AppShellSubsystem_ComposeApplication_ChatHasSpokenRepliesOverTheSpeechSettings
+              - AppShellSubsystem_ComposeApplication_ChatAsksForSpeechSettings_OpensTheSpeechPage

@@ -1,0 +1,84 @@
+---
+# Software Unit Requirements for the SpokenReplies Unit
+#
+# The SpokenReplies unit of the Chat subsystem is the view model of the speaker button of the chat panel and of the
+# notice of what to set up for spoken replies. It keeps whether the copilot's replies are read aloud (the choice itself
+# is stored by the reply speaker of the Speech subsystem), turns the replies that the panel gives it into sentences with
+# the SpokenReplyText unit, gives the sentences to the reply speaker while they are to be spoken, makes the button a Stop
+# button while speech plays, and stops the speech when it is told to.
+
+sections:
+  - title: CanvasPilot Requirements
+    sections:
+      - title: Chat Subsystem Requirements
+        sections:
+          - title: SpokenReplies Requirements
+            requirements:
+              - id: CanvasPilot-SpokenReplies-ToggleSpokenReplies
+                title: >-
+                  The SpokenReplies unit shall start with the toggle as the user last left it, shall turn it on only when
+                  the reply speaker says that replies can be read aloud, and shall have the reply speaker remember each
+                  change, preparing the speech engine when the toggle is turned on.
+                justification: |
+                  The choice is a preference that must survive a restart. Turning the toggle on when nothing can be heard
+                  would make the button lie about its state, and preparing the engine at once keeps the first sentence of
+                  the next reply from waiting for it to load.
+                tests:
+                  - SpokenRepliesViewModel_IsOn_SetWhenReady_TurnsOnAndRemembers
+                  - SpokenRepliesViewModel_IsOn_SetWhenUnavailable_StaysOffAndExplains
+
+              - id: CanvasPilot-SpokenReplies-ExplainWhatToSetUp
+                title: >-
+                  The SpokenReplies unit shall show the explanation of the reply speaker when the toggle cannot be turned on
+                  or when speaking fails, and shall offer a command that closes the explanation and asks for the Speech page
+                  of the settings and a command that only closes it.
+                justification: |
+                  Each missing piece (model, runtime, or speakers) has its own remedy, which the reply speaker words; the
+                  user must see it where the toggle is and get to the page that fixes it in one step, or dismiss it.
+                tests:
+                  - SpokenRepliesViewModel_IsOn_SetWhenUnavailable_StaysOffAndExplains
+                  - SpokenRepliesViewModel_OpenSpeechSettings_RaisesTheRequestAndClearsTheMessage
+                  - SpokenRepliesViewModel_SpeakingFailed_ShowsWhatToSetUp
+
+              - id: CanvasPilot-SpokenReplies-SpeakSentencesAsTheyArrive
+                title: >-
+                  The SpokenReplies unit shall give the reply speaker each finished sentence of a reply once, as words and
+                  in order, as soon as the reply has it, and the rest of a reply that completed, while the toggle is on;
+                  shall give nothing of the unfinished sentence of a reply that was stopped or failed; and shall give
+                  nothing while the toggle is off or while the user holds the talk control.
+                justification: |
+                  Speaking a sentence as soon as it is finished lets the user hear the answer while the copilot is still
+                  working. A sentence that was cut off is not worth hearing, and speech that the microphone would pick up
+                  while the user dictates would end up in the message.
+                tests:
+                  - SpokenRepliesViewModel_UpdateReply_On_GivesFinishedSentencesToTheSpeaker
+                  - SpokenRepliesViewModel_UpdateReply_Off_SpeaksNothing
+                  - SpokenRepliesViewModel_UpdateReply_WhileListening_SpeaksNothing
+                  - SpokenRepliesViewModel_EndReply_Completed_SpeaksTheRest
+                  - SpokenRepliesViewModel_EndReply_StoppedOrFailed_DropsTheUnfinishedSentence
+
+              - id: CanvasPilot-SpokenReplies-StopAtOnce
+                title: >-
+                  The SpokenReplies unit shall stop the reply speaker when it is told to stop speaking, when the button is
+                  used as Stop, and when a new turn begins, shall not speak the rest of a turn whose speech was stopped, and
+                  shall speak the replies of the next turn.
+                justification: |
+                  The user who silences the copilot does not want the next sentence of the same answer a moment later, but
+                  does want to hear the answer to the next message.
+                tests:
+                  - SpokenRepliesViewModel_StopSpeaking_StopsTheSpeakerAndSilencesTheRestOfTheTurn
+                  - SpokenRepliesViewModel_BeginTurn_StopsSpeechAndTheNextTurnIsSpoken
+                  - SpokenRepliesViewModel_IsOn_SetOffWhileSpeaking_StopsAndStaysOn
+
+              - id: CanvasPilot-SpokenReplies-FollowSpeakingState
+                title: >-
+                  The SpokenReplies unit shall follow the speaking state of the reply speaker, which may change on any
+                  thread, on the thread of the user interface, and shall name the button and choose its tooltip and icon by
+                  the state: the toggle (on or off) while quiet, and Stop while speech plays.
+                justification: |
+                  The speaker plays audio on a worker thread, but the button belongs to the user interface. Its name,
+                  tooltip, and icon are how the user, and a screen reader, know whether the button will toggle the choice
+                  or stop the voice.
+                tests:
+                  - SpokenRepliesViewModel_SpeakingChanged_FromAWorkerThread_UpdatesOnTheContext
+                  - SpokenRepliesViewModel_ButtonNameAndToolTip_FollowTheState

@@ -1,0 +1,128 @@
+---
+# Software Unit Requirements for the ReplySpeaker Unit
+#
+# The ReplySpeaker unit reads the copilot's replies aloud through the Speech library's synthesis engine, with the
+# text-to-speech model, its settings (including the speaker), and the playback device chosen in the settings. It queues
+# the texts it is given and speaks them on a worker thread, loads the engine once, checks that the native speech files
+# exist before it loads one, stops at once when asked, keeps the user's choice of whether replies are read aloud, and
+# reports every state in which speech cannot work as a result or an event with an explanation, never as an exception.
+
+sections:
+  - title: CanvasPilot Requirements
+    sections:
+      - title: Speech Subsystem Requirements
+        sections:
+          - title: ReplySpeaker Requirements
+            requirements:
+              - id: CanvasPilot-ReplySpeaker-SpeakInOrderWithoutBlocking
+                title: >-
+                  The ReplySpeaker shall queue each text it is given and return at once, shall speak the texts in the
+                  order they were given, joining the texts that were queued while one was playing into one text, through
+                  the model, settings, and playback device chosen in the settings, and shall never write a spoken text to
+                  the log.
+                justification: |
+                  The chat panel gives sentences while the copilot streams, on the thread of the user interface, which must
+                  never wait for audio. The speech library plays one text at a time and starts and stops the device for
+                  each, so joining what is waiting keeps the voice flowing. Replies can contain private words, which do
+                  not belong in a log that users attach to reports.
+                children:
+                  - CanvasPilot-OTS-Speech-SpeakThroughPlaybackDevice
+                tests:
+                  - ReplySpeaker_Speak_TwoTexts_AreSpokenInOrder
+                  - ReplySpeaker_Speak_TextsQueuedWhileSpeaking_AreSpokenTogetherNext
+                  - ReplySpeaker_Speak_ReturnsBeforeSpeechEnds
+                  - ReplySpeaker_Speak_UsesTheChosenSpeakerParametersAndPlaybackDevice
+                  - ReplySpeaker_Speak_NeverWritesTheTextToTheLog
+
+              - id: CanvasPilot-ReplySpeaker-ReuseLoadedEngine
+                title: >-
+                  The ReplySpeaker shall load the speech engine once and keep it, with its session and device, for the
+                  next texts, shall load it again only when the model or its settings changed, and shall bind a new
+                  session only when the chosen playback device changed, releasing what it replaces.
+                justification: |
+                  Loading the engine takes a noticeable time, so loading it for every reply would delay every first
+                  sentence. A change on the Speech page must take effect with the next reply without a restart.
+                tests:
+                  - ReplySpeaker_Speak_SecondReply_ReusesTheLoadedEngine
+                  - ReplySpeaker_Speak_ChangedModelSpeakerOrDevice_LoadsOrBindsAgain
+
+              - id: CanvasPilot-ReplySpeaker-StopAtOnce
+                title: >-
+                  The ReplySpeaker shall, when asked to stop, drop the queued texts, cut off the text that is playing, and
+                  report at once that it is no longer speaking, without waiting for the audio, and shall speak texts that
+                  are given afterwards as usual.
+                justification: |
+                  The Stop button, the talk key, and sending a message must silence the voice immediately, and are used on
+                  the thread of the user interface, which must not wait.
+                children:
+                  - CanvasPilot-OTS-Speech-StopSpeakingPromptly
+                tests:
+                  - ReplySpeaker_Stop_WhileSpeaking_StopsTheSessionDropsTheQueueAndReportsNotSpeaking
+
+              - id: CanvasPilot-ReplySpeaker-ReportSpeaking
+                title: >-
+                  The ReplySpeaker shall say whether it is speaking, from the first text it is given until the last queued
+                  text has been played or the speech was stopped, and shall announce every change.
+                justification: |
+                  The speaker button is a Stop button exactly while speech plays and must return to the toggle as soon as
+                  the voice is quiet.
+                tests:
+                  - ReplySpeaker_IsSpeaking_FromFirstTextToTheEnd_RaisesSpeakingChanged
+
+              - id: CanvasPilot-ReplySpeaker-RecoverFromPlaybackFailures
+                title: >-
+                  The ReplySpeaker shall report a failure to speak, with an explanation, instead of throwing; shall replace
+                  a session that failed so that the next text is spoken; and shall replace once, without reporting, a
+                  playback device that cannot start because the audio hardware changed since it was created.
+                justification: |
+                  Headphones are plugged in and out and drivers fail in the middle of a conversation; one failure must not
+                  silence every later reply, and a device that went stale only needs to be made again.
+                tests:
+                  - ReplySpeaker_Speak_PlaybackFails_ReportsTheFailureAndTheNextSpeakWorks
+                  - ReplySpeaker_Speak_StaleDevice_RetriesWithANewDevice
+                  - ReplySpeaker_Speak_EngineCannotLoad_ReportsWhy
+
+              - id: CanvasPilot-ReplySpeaker-RememberChoice
+                title: >-
+                  The ReplySpeaker shall store in the settings whether the user chose to have replies read aloud, read the
+                  stored choice, and keep a choice that could not be stored for the rest of the session.
+                justification: |
+                  The choice is a preference that must survive a restart; a settings file that cannot be written must not
+                  undo what the user just chose.
+                tests:
+                  - ReplySpeaker_IsEnabled_Set_IsStoredInTheSettings
+                  - ReplySpeaker_IsEnabled_ReadsTheStoredChoice
+
+              - id: CanvasPilot-ReplySpeaker-ReleaseWhatItUses
+                title: >-
+                  The ReplySpeaker shall, when it is disposed, stop the speech and release the session, the playback device,
+                  and the speech engine, and shall speak nothing afterwards.
+                justification: |
+                  A native audio stream or engine left open when the application closes keeps the speakers or memory busy,
+                  and a voice must never outlive the window.
+                tests:
+                  - ReplySpeaker_Dispose_WhileSpeaking_StopsAndReleasesSessionDeviceAndEngine
+
+              - id: CanvasPilot-ReplySpeaker-ReportUnavailableReason
+                title: >-
+                  The ReplySpeaker shall say, without loading the speech engine, whether replies can be read aloud, with a
+                  reason and a message that names the next step when no text-to-speech model is chosen, the chosen model is
+                  not a downloaded text-to-speech model, or no speakers can be used.
+                justification: |
+                  The toggle checks before it turns on, so that it can say at once what is missing; loading the engine just
+                  to find out would make the check slow.
+                tests:
+                  - ReplySpeaker_CheckAvailability_NoModelChosen_ExplainsAndLoadsNothing
+                  - ReplySpeaker_CheckAvailability_ModelNotDownloaded_Explains
+                  - ReplySpeaker_CheckAvailability_NoPlaybackDevice_Explains
+                  - ReplySpeaker_CheckAvailability_EverythingSetUp_IsReady
+
+              - id: CanvasPilot-ReplySpeaker-CheckSpeechRuntimeFirst
+                title: >-
+                  The ReplySpeaker shall check that the native speech files are present before it loads a speech engine,
+                  and shall report the missing files by name instead of loading one.
+                justification: |
+                  Loading the engine without the native files can crash the process inside the native library, which
+                  cannot be caught; the files are the same that dictation checks.
+                tests:
+                  - ReplySpeaker_CheckAvailability_RuntimeFilesMissing_ExplainsWithoutLoading

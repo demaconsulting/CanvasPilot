@@ -620,6 +620,35 @@ sections:
           - CanvasPilot_DictateMessage_HeldAndReleased_InsertsOneBlock
           - CanvasPilot_DictateMessage_NoModel_ExplainsAndKeepsDraft
 
+      - id: CanvasPilot-System-SpeakReplies
+        title: >-
+          The application shall offer a speaker toggle button beside the talk button of the chat panel that, while it is
+          on, reads each new reply of the copilot aloud with the text-to-speech model, its speaker setting, and the
+          speakers chosen in the settings, reading only the words of the reply (no code, file paths, tool activity, usage
+          line, or Markdown symbols) sentence by sentence as the reply arrives; while speech plays the button shall be a
+          Stop button that silences it at once, and speech shall also stop when the user starts to talk, sends a message,
+          stops the copilot, or closes the project; the choice shall be remembered between sessions, a toggle that cannot
+          work shall say what to set up and offer the Speech page of the settings, and the button shall be usable with the
+          keyboard and tell screen readers its name and whether it is on or is Stop.
+        tags: [system]
+        justification: |
+          Hands-free, conversational use pairs dictation with replies that are heard rather than read: the user can keep
+          their eyes on the picture while the copilot explains what it changed. Code, paths, and symbols read aloud are
+          noise, and a voice that keeps talking over the user, or into the microphone, gets in the way, so speech must
+          stop whenever the user takes the turn. Speech needs a downloaded model and working speakers, either of which
+          can be missing, so the toggle must say what to do instead of silently doing nothing. The text-to-speech choices
+          of the Speech page exist for this feature.
+        children:
+          - CanvasPilot-Chat-SpeakReplies
+          - CanvasPilot-Chat-InterruptSpokenReplies
+          - CanvasPilot-Speech-SpeakReplies
+          - CanvasPilot-Speech-ExplainSpokenRepliesUnavailable
+          - CanvasPilot-Settings-RememberSpokenReplies
+          - CanvasPilot-AppShell-ConnectSpokenReplies
+        tests:
+          - CanvasPilot_SpeakReplies_ToggleOnAndReply_SpeaksOnlyTheWordsAndRemembersTheChoice
+          - CanvasPilot_SpeakReplies_NoModel_ExplainsAndOpensTheSpeechPage
+
       - id: CanvasPilot-System-SelfContainedSpeechRuntime
         title: >-
           The installed Windows application shall contain everything that is needed to run the speech model the user

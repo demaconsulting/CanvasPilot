@@ -728,6 +728,55 @@ public sealed class AppShellSubsystemTests : IDisposable
     }
 
     /// <summary>
+    ///     Test that the chat panel of the composed application has the speaker button over a reply speaker that reads the
+    ///     speech settings of the application: turning it on without a downloaded text-to-speech model says so by the name
+    ///     chosen in the settings, and a choice that is stored is the state of the button.
+    /// </summary>
+    [Fact]
+    public async Task AppShellSubsystem_ComposeApplication_ChatHasSpokenRepliesOverTheSpeechSettings()
+    {
+        // Arrange: a composition with the copilot whose settings choose a voice that is not downloaded
+        var rig = ComposeWithCopilot();
+        await rig.Composition.StyleStartupRefresh;
+        rig.Composition.Settings.Update(settings => settings with { Speech = settings.Speech with { TtsModelId = "tts-one" } });
+        var spoken = rig.Composition.Chat.SpokenReplies;
+
+        // Act: turn the speaker button on
+        spoken!.IsOn = true;
+
+        // Assert: the button is shown, stays off, and says what to set up for the voice of the settings
+        Assert.True(rig.Composition.Chat.HasSpokenReplies);
+        Assert.False(spoken.IsOn);
+        Assert.Contains("'tts-one' is not downloaded", spoken.SetupMessage, StringComparison.Ordinal);
+        Assert.False(rig.Composition.Settings.Current.Speech.SpeakReplies);
+    }
+
+    /// <summary>
+    ///     Test that the chat panel's request for the Speech settings, from the notice of the spoken replies, opens the
+    ///     settings dialog of the shell at the Speech page.
+    /// </summary>
+    [Fact]
+    public async Task AppShellSubsystem_ComposeApplication_ChatAsksForSpeechSettings_OpensTheSpeechPage()
+    {
+        // Arrange: a composition with the copilot and no voice chosen, whose speaker button was turned on and explained
+        var token = TestContext.Current.CancellationToken;
+        var rig = ComposeWithCopilot();
+        await rig.Composition.StyleStartupRefresh;
+        ISettingsPage? shown = null;
+        _dialogs.OnSettings = dialog => shown = dialog.SelectedPage;
+        var spoken = rig.Composition.Chat.SpokenReplies!;
+        spoken.IsOn = true;
+
+        // Act: choose Open Speech settings on the notice
+        spoken.OpenSpeechSettingsCommand.Execute(null);
+        await WaitUntilAsync(() => _dialogs.SettingsCount == 1, token);
+
+        // Assert: the settings dialog opened at the Speech page, and the notice is closed
+        Assert.IsType<SpeechSettingsPageViewModel>(shown);
+        Assert.False(spoken.HasSetupMessage);
+    }
+
+    /// <summary>
     ///     Test that composing the application refuses missing parts.
     /// </summary>
     [Fact]

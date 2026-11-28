@@ -58,6 +58,8 @@ input-files:
   - docs/design/canvas-pilot/chat-subsystem/follow-up-suggestions.md
   - docs/design/canvas-pilot/chat-subsystem/payload-inspector.md
   - docs/design/canvas-pilot/chat-subsystem/reply-markdown.md
+  - docs/design/canvas-pilot/chat-subsystem/spoken-replies.md
+  - docs/design/canvas-pilot/chat-subsystem/spoken-reply-text.md
   - docs/design/canvas-pilot/composer-subsystem.md
   - docs/design/canvas-pilot/composer-subsystem/composer-document.md
   - docs/design/canvas-pilot/composer-subsystem/composer-history.md
@@ -99,6 +101,7 @@ input-files:
   - docs/design/canvas-pilot/speech-subsystem/device-selection.md
   - docs/design/canvas-pilot/speech-subsystem/model-catalog-panel.md
   - docs/design/canvas-pilot/speech-subsystem/model-parameter-editor.md
+  - docs/design/canvas-pilot/speech-subsystem/reply-speaker.md
   - docs/design/canvas-pilot/speech-subsystem/speech-settings-page.md
   - docs/design/canvas-pilot/speech-subsystem/push-to-talk-binding.md
   - docs/design/canvas-pilot/style-subsystem.md

@@ -750,7 +750,29 @@ public sealed partial class MainWindowShell : ObservableObject, IDisposable
     /// </summary>
     /// <returns>A task that completes when the dialog has closed.</returns>
     [RelayCommand]
-    private async Task OpenSettingsAsync()
+    private Task OpenSettingsAsync() => ShowSettingsDialogAsync(null);
+
+    /// <summary>
+    ///     Opens the settings dialog at the first page that matches, for example the Speech page when the user asks for it
+    ///     from the notice of the spoken replies. When no page matches, the dialog opens at its first page. Nothing happens
+    ///     while the window has not given the shell its dialog service.
+    /// </summary>
+    /// <param name="isPage">Tells which page to show.</param>
+    /// <returns>A task that completes when the dialog has closed.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="isPage" /> is <see langword="null" />.</exception>
+    public Task OpenSettingsPageAsync(Func<ISettingsPage, bool> isPage)
+    {
+        ArgumentNullException.ThrowIfNull(isPage);
+        return ShowSettingsDialogAsync(isPage);
+    }
+
+    /// <summary>
+    ///     Shows the settings dialog, at the first page that matches when a test of the page is given, and tells the pages
+    ///     when it has closed.
+    /// </summary>
+    /// <param name="isPage">Tells which page to show, or <see langword="null" /> for the first page.</param>
+    /// <returns>A task that completes when the dialog has closed.</returns>
+    private async Task ShowSettingsDialogAsync(Func<ISettingsPage, bool>? isPage)
     {
         if (_dialogs is null)
         {
@@ -758,6 +780,11 @@ public sealed partial class MainWindowShell : ObservableObject, IDisposable
         }
 
         var dialog = new SettingsDialogViewModel(_settingsService, _settingsPages);
+        if (isPage is not null)
+        {
+            dialog.SelectedPage = dialog.Pages.FirstOrDefault(isPage) ?? dialog.SelectedPage;
+        }
+
         try
         {
             await _dialogs.ShowSettingsAsync(dialog);

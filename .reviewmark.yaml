@@ -615,13 +615,44 @@ reviews:
       - "src/**/ChatSubsystem/TranscriptRowViewModel.cs"
       - "test/**/ChatSubsystem/ChatPanelCopilotTests.cs"
       - "test/**/ChatSubsystem/ChatPanelHistoryTests.cs"
+      - "test/**/ChatSubsystem/ChatPanelSpokenRepliesTests.cs"
       - "test/**/ChatSubsystem/ChatPanelTests.cs"
       - "test/**/ChatSubsystem/ChatSubsystemFakes.cs"
       - "test/**/ChatSubsystem/TranscriptRowTests.cs"
       - "test/**/ChatPanelCopilotViewTests.cs"
       - "test/**/ChatPanelHistoryViewTests.cs"
+      - "test/**/ChatPanelSpokenRepliesViewTests.cs"
       - "test/**/ChatPanelViewTests.cs"
       - "test/**/ChatUiTestSupport.cs"
+
+  - id: CanvasPilot-Chat-SpokenReplies
+    title: Review of CanvasPilot SpokenReplies unit implementation
+    context:
+      - docs/design/canvas-pilot.md
+      - docs/reqstream/canvas-pilot.yaml
+      - docs/design/canvas-pilot/chat-subsystem.md
+      - docs/reqstream/canvas-pilot/chat-subsystem.yaml
+    paths:
+      - "docs/reqstream/canvas-pilot/chat-subsystem/spoken-replies.yaml"
+      - "docs/design/canvas-pilot/chat-subsystem/spoken-replies.md"
+      - "docs/verification/canvas-pilot/chat-subsystem/spoken-replies.md"
+      - "src/**/ChatSubsystem/SpokenRepliesViewModel.cs"
+      - "test/**/ChatSubsystem/SpokenRepliesTestSupport.cs"
+      - "test/**/ChatSubsystem/SpokenRepliesViewModelTests.cs"
+
+  - id: CanvasPilot-Chat-SpokenReplyText
+    title: Review of CanvasPilot SpokenReplyText unit implementation
+    context:
+      - docs/design/canvas-pilot.md
+      - docs/reqstream/canvas-pilot.yaml
+      - docs/design/canvas-pilot/chat-subsystem.md
+      - docs/reqstream/canvas-pilot/chat-subsystem.yaml
+    paths:
+      - "docs/reqstream/canvas-pilot/chat-subsystem/spoken-reply-text.yaml"
+      - "docs/design/canvas-pilot/chat-subsystem/spoken-reply-text.md"
+      - "docs/verification/canvas-pilot/chat-subsystem/spoken-reply-text.md"
+      - "src/**/ChatSubsystem/SpokenReplyText.cs"
+      - "test/**/ChatSubsystem/SpokenReplyTextTests.cs"
 
   - id: CanvasPilot-Chat-ChatHistoryStore
     title: Review of CanvasPilot ChatHistoryStore unit implementation
@@ -1280,6 +1311,22 @@ reviews:
       - "src/**/SpeechSubsystem/IAudioDeviceService.cs"
       - "src/**/SpeechSubsystem/AudioDeviceService.cs"
       - "test/**/SpeechSubsystem/AudioDeviceServiceTests.cs"
+
+  - id: CanvasPilot-Speech-ReplySpeaker
+    title: Review of CanvasPilot ReplySpeaker unit implementation
+    context:
+      - docs/design/canvas-pilot.md
+      - docs/reqstream/canvas-pilot.yaml
+      - docs/design/canvas-pilot/speech-subsystem.md
+      - docs/reqstream/canvas-pilot/speech-subsystem.yaml
+    paths:
+      - "docs/reqstream/canvas-pilot/speech-subsystem/reply-speaker.yaml"
+      - "docs/design/canvas-pilot/speech-subsystem/reply-speaker.md"
+      - "docs/verification/canvas-pilot/speech-subsystem/reply-speaker.md"
+      - "src/**/SpeechSubsystem/IReplySpeaker.cs"
+      - "src/**/SpeechSubsystem/ReplySpeaker.cs"
+      - "test/**/SpeechSubsystem/ReplySpeakerTestSupport.cs"
+      - "test/**/SpeechSubsystem/ReplySpeakerTests.cs"
 
   - id: CanvasPilot-Speech-SpeechModelService
     title: Review of CanvasPilot SpeechModelService unit implementation

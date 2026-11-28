@@ -24,11 +24,13 @@ using DemaConsulting.Speech.Diagnostics;
 using DemaConsulting.Speech.ModelManagementSubsystem;
 using DemaConsulting.Speech.RecognitionSubsystem;
 using DemaConsulting.Speech.Sherpa;
+using DemaConsulting.Speech.SynthesisSubsystem;
 
 namespace DemaConsulting.CanvasPilot.SpeechSubsystem;
 
 /// <summary>
-///     Lists, downloads, and loads speech models through the DemaConsulting.Speech library's
+///     Lists, downloads, and loads speech models (speech-to-text for dictation and text-to-speech for spoken replies)
+///     through the DemaConsulting.Speech library's
 ///     <see cref="SpeechModelCatalog" />, filled with the models of the Sherpa package. The catalog uses the
 ///     library's default model store, which is shared with other DEMA Consulting applications. The catalog is
 ///     created on first use and released by <see cref="Dispose" />.
@@ -45,6 +47,12 @@ public sealed class SpeechModelService : ISpeechModelService, IDisposable
     ///     application.
     /// </summary>
     private readonly Func<IRecognitionModel, SpeechModelCatalog, ISpeechDiagnostics, IReadOnlyDictionary<string, object>?, CancellationToken, Task<ISpeechRecognizerEngine>> _recognizerLoader;
+
+    /// <summary>
+    ///     Loads the engine of an installed text-to-speech model; the library's synthesizer factory in the running
+    ///     application.
+    /// </summary>
+    private readonly Func<ISynthesisModel, SpeechModelCatalog, ISpeechDiagnostics, IReadOnlyDictionary<string, object>?, CancellationToken, Task<ISpeechSynthesizerEngine>> _synthesizerLoader;
 
     /// <summary>
     ///     The application log, or <see langword="null" /> for none.
@@ -80,16 +88,22 @@ public sealed class SpeechModelService : ISpeechModelService, IDisposable
     ///     Loads the engine of a speech-to-text model, or <see langword="null" /> for the library's recognizer
     ///     factory. Tests substitute it so that no native speech runtime is loaded.
     /// </param>
+    /// <param name="synthesizerLoader">
+    ///     Loads the engine of a text-to-speech model, or <see langword="null" /> for the library's synthesizer
+    ///     factory. Tests substitute it to make the load fail or to count the loads.
+    /// </param>
     internal SpeechModelService(
         Func<SpeechModelCatalog> catalogFactory,
         RollingFileLogger? logger = null,
-        Func<IRecognitionModel, SpeechModelCatalog, ISpeechDiagnostics, IReadOnlyDictionary<string, object>?, CancellationToken, Task<ISpeechRecognizerEngine>>? recognizerLoader = null)
+        Func<IRecognitionModel, SpeechModelCatalog, ISpeechDiagnostics, IReadOnlyDictionary<string, object>?, CancellationToken, Task<ISpeechRecognizerEngine>>? recognizerLoader = null,
+        Func<ISynthesisModel, SpeechModelCatalog, ISpeechDiagnostics, IReadOnlyDictionary<string, object>?, CancellationToken, Task<ISpeechSynthesizerEngine>>? synthesizerLoader = null)
     {
         ArgumentNullException.ThrowIfNull(catalogFactory);
 
         _catalogFactory = catalogFactory;
         _logger = logger;
         _recognizerLoader = recognizerLoader ?? SpeechRecognizerFactory.LoadAsync;
+        _synthesizerLoader = synthesizerLoader ?? SpeechSynthesizerFactory.LoadAsync;
     }
 
     /// <inheritdoc />
@@ -148,41 +162,15 @@ public sealed class SpeechModelService : ISpeechModelService, IDisposable
 
         // Step 1: find the model and make sure it is a speech-to-text model that is installed, because the library
         // answers a missing model with an unavailable engine that says nothing about why.
-        SpeechModelCatalog catalog;
-        SpeechModelDescriptor? descriptor;
-        try
+        var lookup = FindInstalledModel<IRecognitionModel>(modelId, "speech-to-text");
+        if (lookup.Problem is not null)
         {
-            catalog = GetCatalog();
-            descriptor = catalog.Enumerate().FirstOrDefault(model => string.Equals(model.Id, modelId, StringComparison.Ordinal));
-        }
-        catch (Exception ex)
-        {
-            LogProblem("Listing the speech models to load a recognizer failed.", ex);
-            return RecognizerLoadResult.Failure(
-                RecognizerLoadStatus.ModelNotInstalled,
-                $"The speech models could not be listed. {ex.Message}".TrimEnd());
+            return RecognizerLoadResult.Failure(RecognizerLoadStatus.ModelNotInstalled, lookup.Problem);
         }
 
-        if (descriptor is null)
-        {
-            return RecognizerLoadResult.Failure(
-                RecognizerLoadStatus.ModelNotInstalled,
-                $"The speech model '{modelId}' is not known.");
-        }
-
-        if (descriptor.Model is not IRecognitionModel model)
-        {
-            return RecognizerLoadResult.Failure(
-                RecognizerLoadStatus.ModelNotInstalled,
-                $"The speech model '{descriptor.DisplayName}' is not a speech-to-text model.");
-        }
-
-        if (descriptor.State != SpeechModelState.Downloaded)
-        {
-            return RecognizerLoadResult.Failure(
-                RecognizerLoadStatus.ModelNotInstalled,
-                $"The speech model '{descriptor.DisplayName}' is not downloaded.");
-        }
+        var catalog = lookup.Catalog!;
+        var descriptor = lookup.Descriptor!;
+        var model = lookup.Model!;
 
         // Step 2: load the engine. The library reports an absent native runtime as an unavailable engine, but a
         // damaged model or an invalid parameter can still throw, and none of that may reach the user as a crash.
@@ -221,6 +209,106 @@ public sealed class SpeechModelService : ISpeechModelService, IDisposable
         }
 
         return RecognizerLoadResult.Success(engine);
+    }
+
+    /// <inheritdoc />
+    public async Task<SynthesizerLoadResult> LoadSynthesizerAsync(
+        string modelId,
+        IReadOnlyDictionary<string, string>? storedParameters,
+        CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(modelId);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Step 1: find the model and make sure it is a text-to-speech model that is installed, because the library
+        // answers a missing model with an unavailable engine that says nothing about why.
+        var lookup = FindInstalledModel<ISynthesisModel>(modelId, "text-to-speech");
+        if (lookup.Problem is not null)
+        {
+            return SynthesizerLoadResult.Failure(SynthesizerLoadStatus.ModelNotInstalled, lookup.Problem);
+        }
+
+        var catalog = lookup.Catalog!;
+        var descriptor = lookup.Descriptor!;
+        var model = lookup.Model!;
+
+        // Step 2: load the engine with the stored settings of the model, such as the speaker, which the library fixes
+        // at load. A damaged model or an invalid parameter can throw, and none of that may reach the user as a crash.
+        ISpeechSynthesizerEngine engine;
+        try
+        {
+            engine = await _synthesizerLoader(
+                model,
+                catalog,
+                new LogSpeechDiagnostics(_logger),
+                ToParameterValues(model, storedParameters),
+                cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // Only the caller's own cancellation is a cancellation; anything else is a failure to load.
+            throw;
+        }
+        catch (Exception ex)
+        {
+            LogProblem($"Loading the speech model '{modelId}' failed.", ex);
+            return SynthesizerLoadResult.Failure(
+                SynthesizerLoadStatus.EngineUnavailable,
+                $"The speech engine of '{descriptor.DisplayName}' could not be loaded. {ex.Message}".TrimEnd());
+        }
+
+        // Step 3: an engine that says it is unavailable cannot speak anything, so it is not handed on.
+        if (!engine.IsAvailable)
+        {
+            await DisposeEngineAsync(engine).ConfigureAwait(false);
+            LogProblem($"The speech engine of '{modelId}' is unavailable.", null);
+            return SynthesizerLoadResult.Failure(
+                SynthesizerLoadStatus.EngineUnavailable,
+                $"The speech engine of '{descriptor.DisplayName}' could not be started. "
+                + "The speech runtime may be missing or damaged.");
+        }
+
+        return SynthesizerLoadResult.Success(engine);
+    }
+
+    /// <summary>
+    ///     Finds a model of the catalog by its identifier and checks that it has the role the caller needs and is
+    ///     installed. Loading an engine of both roles starts with this check, because the library answers a missing
+    ///     model with an unavailable engine that says nothing about why.
+    /// </summary>
+    /// <typeparam name="TModel">The kind of model the caller loads.</typeparam>
+    /// <param name="modelId">The identifier of the model.</param>
+    /// <param name="kind">The kind of model in words, such as <c>speech-to-text</c>, for the explanation.</param>
+    /// <returns>The catalog, the descriptor, and the model, or the explanation of why the model cannot be loaded.</returns>
+    private ModelLookup<TModel> FindInstalledModel<TModel>(string modelId, string kind)
+        where TModel : class, ISpeechModel
+    {
+        SpeechModelCatalog catalog;
+        SpeechModelDescriptor? descriptor;
+        try
+        {
+            catalog = GetCatalog();
+            descriptor = catalog.Enumerate().FirstOrDefault(model => string.Equals(model.Id, modelId, StringComparison.Ordinal));
+        }
+        catch (Exception ex)
+        {
+            LogProblem("Listing the speech models to load a speech engine failed.", ex);
+            return ModelLookup<TModel>.Fail($"The speech models could not be listed. {ex.Message}".TrimEnd());
+        }
+
+        if (descriptor is null)
+        {
+            return ModelLookup<TModel>.Fail($"The speech model '{modelId}' is not known.");
+        }
+
+        if (descriptor.Model is not TModel model)
+        {
+            return ModelLookup<TModel>.Fail($"The speech model '{descriptor.DisplayName}' is not a {kind} model.");
+        }
+
+        return descriptor.State != SpeechModelState.Downloaded
+            ? ModelLookup<TModel>.Fail($"The speech model '{descriptor.DisplayName}' is not downloaded.")
+            : new ModelLookup<TModel>(catalog, descriptor, model, null);
     }
 
     /// <summary>
@@ -359,7 +447,7 @@ public sealed class SpeechModelService : ISpeechModelService, IDisposable
     /// </summary>
     /// <param name="engine">The engine.</param>
     /// <returns>A task that completes when the engine is released.</returns>
-    private async Task DisposeEngineAsync(ISpeechRecognizerEngine engine)
+    private async Task DisposeEngineAsync(IAsyncDisposable engine)
     {
         try
         {
@@ -369,6 +457,33 @@ public sealed class SpeechModelService : ISpeechModelService, IDisposable
         {
             // The engine is being thrown away because it cannot work; a second failure adds nothing for the user.
             LogProblem("Releasing an unavailable speech engine failed.", ex);
+        }
+    }
+
+    /// <summary>
+    ///     The outcome of finding an installed model to load: the catalog, the descriptor, and the model, or why the model
+    ///     cannot be loaded.
+    /// </summary>
+    /// <typeparam name="TModel">The kind of model.</typeparam>
+    /// <param name="Catalog">The catalog the model is in, or <see langword="null" /> when there is a problem.</param>
+    /// <param name="Descriptor">The descriptor of the model, or <see langword="null" /> when there is a problem.</param>
+    /// <param name="Model">The model, or <see langword="null" /> when there is a problem.</param>
+    /// <param name="Problem">The explanation when the model cannot be loaded, or <see langword="null" />.</param>
+    private readonly record struct ModelLookup<TModel>(
+        SpeechModelCatalog? Catalog,
+        SpeechModelDescriptor? Descriptor,
+        TModel? Model,
+        string? Problem)
+        where TModel : class
+    {
+        /// <summary>
+        ///     Creates the outcome for a model that cannot be loaded.
+        /// </summary>
+        /// <param name="problem">The explanation.</param>
+        /// <returns>The outcome.</returns>
+        public static ModelLookup<TModel> Fail(string problem)
+        {
+            return new ModelLookup<TModel>(null, null, null, problem);
         }
     }
 
