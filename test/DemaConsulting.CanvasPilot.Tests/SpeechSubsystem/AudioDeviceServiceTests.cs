@@ -406,4 +406,5 @@ public sealed class AudioDeviceServiceTests : IDisposable
         Assert.Contains("portaudio is missing", result.Problem, StringComparison.Ordinal);
         Assert.False(unsupported.IsAvailable);
         Assert.Contains("portaudio is missing", File.ReadAllText(logger.ActiveFilePath), StringComparison.Ordinal);
-    }}
+    }
+}

@@ -142,8 +142,8 @@ public sealed class SpokenReplyTextTests
 
         // Act: give a reply in small pieces
         var first = converter.Append("I made the ti");
-        var second = converter.Append("tle larger. Then I col");
-        var third = converter.Append("ored the box blue. And");
+        var second = converter.Append("tle larger. Then I colo");
+        var third = converter.Append("red the box blue. And");
         var last = converter.Finish();
 
         // Assert: nothing until the first sentence ended, then each sentence once, and the tail at the end
