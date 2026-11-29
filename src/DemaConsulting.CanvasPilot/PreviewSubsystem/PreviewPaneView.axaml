@@ -94,6 +94,19 @@
                 AutomationProperties.AutomationId="PreviewSurface"
                 Background="Transparent">
             <Border BoxShadow="{DynamicResource CpShadowPicture}" IsHitTestVisible="False" />
+            <!-- The checker shows through the transparent parts of the picture -->
+            <Border Name="PreviewChecker" IsHitTestVisible="False">
+              <Border.Background>
+                <DrawingBrush TileMode="Tile" DestinationRect="0,0,16,16" Stretch="None">
+                  <DrawingBrush.Drawing>
+                    <DrawingGroup>
+                      <GeometryDrawing Brush="#FFFFFF" Geometry="M0,0 H16 V16 H0 Z" />
+                      <GeometryDrawing Brush="#CCCCCC" Geometry="M0,0 H8 V8 H0 Z M8,8 H16 V16 H8 Z" />
+                    </DrawingGroup>
+                  </DrawingBrush.Drawing>
+                </DrawingBrush>
+              </Border.Background>
+            </Border>
             <Image Name="PreviewImage"
                    AutomationProperties.AutomationId="PreviewImage"
                    Stretch="None" />

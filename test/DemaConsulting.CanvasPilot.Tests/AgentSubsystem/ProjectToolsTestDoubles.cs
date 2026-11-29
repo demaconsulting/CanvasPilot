@@ -428,6 +428,11 @@ public sealed class ScriptedRenderService : IImageRenderService
     /// </summary>
     internal List<(int Width, int Height)> Encoded { get; } = [];
 
+    /// <summary>
+    ///     Gets the settings of each render, in order.
+    /// </summary>
+    internal List<RenderSettings?> Settings { get; } = [];
+
     /// <inheritdoc />
     public Task<RenderResult> RenderAsync(string filePath, string projectFolder, CancellationToken cancellationToken)
     {
@@ -438,6 +443,7 @@ public sealed class ScriptedRenderService : IImageRenderService
     public Task<RenderResult> RenderAsync(string filePath, string projectFolder, RenderSettings? settings, CancellationToken cancellationToken)
     {
         Requests.Add((filePath, projectFolder));
+        Settings.Add(settings);
         return Task.FromResult(Answer(filePath));
     }
 

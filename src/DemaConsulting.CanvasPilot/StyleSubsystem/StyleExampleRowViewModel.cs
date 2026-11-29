@@ -59,7 +59,13 @@ public sealed partial class StyleExampleRowViewModel : ObservableObject
         _caption = caption;
         SourcePath = sourcePath;
         IsNew = isNew;
+        Thumbnail = new StyleThumbnailViewModel(fileName, caption);
     }
+
+    /// <summary>
+    ///     Gets the small picture of the file, which the editor draws for an asset; an example shows none.
+    /// </summary>
+    public StyleThumbnailViewModel Thumbnail { get; }
 
     /// <summary>
     ///     Gets the full path of the file as it is now, or an empty string for a kit that has no folder.

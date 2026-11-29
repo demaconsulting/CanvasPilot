@@ -74,6 +74,27 @@ public sealed class RenderImageToolTests : ProjectToolsTestBase
     }
 
     /// <summary>
+    ///     Test that transparent parts are drawn over mid gray unless the model names a color, that a named color is used,
+    ///     and that a value that is not a color is refused without drawing.
+    /// </summary>
+    [Fact]
+    public async Task RenderImageTool_Render_Background_DefaultsToGrayAndTakesAColor()
+    {
+        // Arrange: a file that draws
+        Put(Path.Combine(Project, "logo.svg"), "<svg/>");
+        Renderer.Answer = file => RenderResult.Success(TestImages.Create(file, 80, 60, []));
+
+        // Act: draw with no color, with a color, and with something that is not a color
+        await Call("render_image", ("path", "logo.svg"));
+        await Call("render_image", ("path", "logo.svg"), ("background", "#FFFFFF"));
+        var refused = ToolAnswers.Text(await Call("render_image", ("path", "logo.svg"), ("background", "red")));
+
+        // Assert: gray, then white, and the third was never drawn
+        Assert.Equal(["#808080", "#FFFFFF"], Renderer.Settings.Select(s => s!.BackgroundHex));
+        Assert.Contains("#RRGGBB", refused, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     ///     Test that a picture that is larger than 1280 pixels on its longer side is scaled down to it with its proportions
     ///     kept (a wide one and a tall one), that a picture that is smaller is not enlarged, and that the text says it was
     ///     scaled.

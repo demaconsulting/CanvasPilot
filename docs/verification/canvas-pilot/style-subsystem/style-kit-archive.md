@@ -32,6 +32,11 @@ kinds (a text file and bytes that are not text) is exported and imported into an
 same canonical text, the captions of its examples, and the same example files byte for byte in a folder named as the id.
 This scenario is tested by `StyleKitArchive_ExportThenImport_KitWithExamples_RoundTripsByteForByte`.
 
+**StyleKitArchive_ExportThenImport_KitWithAssets_RoundTripsTheAssetsInTheirFolders**: A kit with an asset and an asset
+in a folder is exported and imported into an empty place. The archive holds `assets/icon.svg`, `assets/logos/full.svg`
+and the style file, and the imported kit has both files with the same text in the same folders. This scenario is tested
+by `StyleKitArchive_ExportThenImport_KitWithAssets_RoundTripsTheAssetsInTheirFolders`.
+
 **StyleKitArchive_Import_ArchiveWithOneWrapperFolder_IsAccepted**: An archive whose files are all in one folder, such as
 one made by zipping a folder, is imported as the kit it holds. This scenario is tested by
 `StyleKitArchive_Import_ArchiveWithOneWrapperFolder_IsAccepted`.
@@ -65,7 +70,7 @@ folder is removed and the target is empty. This scenario is tested by
 files of 16 MiB or less that together are more than 64 MiB, are refused from their headers before any file is written.
 This scenario is tested by `StyleKitArchive_Import_HonestSizesOverTheLimits_AreRefusedBeforeAnythingIsWritten`.
 
-**StyleKitArchive_Import_TooManyEntriesOrExamples_AreRefused**: An archive of more than 100 entries, and one with more
+**StyleKitArchive_Import_TooManyEntriesOrExamples_AreRefused**: An archive of more than 500 entries, and one with more
 than 24 example files, are refused. This scenario is tested by
 `StyleKitArchive_Import_TooManyEntriesOrExamples_AreRefused`.
 

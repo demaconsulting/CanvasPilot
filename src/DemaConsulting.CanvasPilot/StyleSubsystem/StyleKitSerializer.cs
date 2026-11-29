@@ -62,6 +62,17 @@ public static partial class StyleKitSerializer
     public const string ExamplesFolderName = "examples";
 
     /// <summary>
+    ///     The name of the folder in a kit folder that holds the assets, which are logos, icons, and other files that an
+    ///     assistant may copy into a project. The files of the folder, at any depth, are the assets; the kit file lists none.
+    /// </summary>
+    public const string AssetsFolderName = "assets";
+
+    /// <summary>
+    ///     The most assets of a kit that are listed or copied.
+    /// </summary>
+    public const int MaxAssets = 200;
+
+    /// <summary>
     ///     The largest <c>style.json</c> that is read, in bytes.
     /// </summary>
     public const int MaxFileBytes = 256 * 1024;
@@ -739,6 +750,47 @@ public static partial class StyleKitSerializer
                 CheckLength(issues, path, caption.Trim(), 0, MaxCaptionLength);
             }
         }
+    }
+
+    /// <summary>
+    ///     Lists the assets of a kit: the files of its <c>assets</c> folder at any depth, sorted by path, not hidden, not
+    ///     links (and not inside a linked folder), and not larger than the example limit, up to the most that are kept.
+    /// </summary>
+    /// <param name="kitFolder">The folder of the kit, or an empty string when it has none.</param>
+    /// <returns>The path below the assets folder with forward slashes, the full path, and the size of each asset.</returns>
+    internal static List<(string RelativePath, string FullPath, long Length)> FindAssets(string kitFolder)
+    {
+        var found = new List<(string, string, long)>();
+        var folder = kitFolder.Length == 0 ? string.Empty : Path.Combine(kitFolder, AssetsFolderName);
+        if (folder.Length == 0 || !Directory.Exists(folder))
+        {
+            return found;
+        }
+
+        try
+        {
+            var options = new EnumerationOptions
+            {
+                RecurseSubdirectories = true,
+                AttributesToSkip = FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint
+            };
+
+            // The enumeration is bounded so that a folder with a very large number of files costs a fixed amount
+            foreach (var file in new DirectoryInfo(folder).EnumerateFiles("*", options).Take(MaxAssets * 20))
+            {
+                var relative = Path.GetRelativePath(folder, file.FullName).Replace('\\', '/');
+                if (file.Length <= MaxExampleBytes && !relative.Split('/').Any(part => part.StartsWith('.')))
+                {
+                    found.Add((relative, file.FullName, file.Length));
+                }
+            }
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // An unreadable folder has no assets that can be used
+        }
+
+        return found.OrderBy(asset => asset.Item1, StringComparer.Ordinal).Take(MaxAssets).ToList();
     }
 
     /// <summary>

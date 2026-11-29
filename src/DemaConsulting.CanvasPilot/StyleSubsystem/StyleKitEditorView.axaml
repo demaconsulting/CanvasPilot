@@ -279,6 +279,65 @@
         </ScrollViewer>
       </TabItem>
 
+      <TabItem Header="Assets">
+        <ScrollViewer>
+          <StackPanel Margin="0,12,12,8" Spacing="6">
+            <TextBlock Classes="hint"
+                       Text="Assets are files such as company logos and icons that an assistant can copy into a project. The files are copied into the kit when it is saved, and a file that is removed here is deleted from the kit then." />
+            <ItemsControl AutomationProperties.AutomationId="StyleEditorAssets" ItemsSource="{Binding Assets}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:StyleExampleRowViewModel">
+                  <Border Classes="card" Width="176" Margin="0,0,8,8" Padding="8">
+                    <StackPanel Spacing="4">
+                      <Border CornerRadius="4" Padding="4" IsVisible="{Binding Thumbnail.HasImage}">
+                        <Border.Background>
+                          <DrawingBrush TileMode="Tile" DestinationRect="0,0,16,16" Stretch="None">
+                            <DrawingBrush.Drawing>
+                              <DrawingGroup>
+                                <GeometryDrawing Brush="#FFFFFF" Geometry="M0,0 H16 V16 H0 Z" />
+                                <GeometryDrawing Brush="#CCCCCC" Geometry="M0,0 H8 V8 H0 Z M8,8 H16 V16 H8 Z" />
+                              </DrawingGroup>
+                            </DrawingBrush.Drawing>
+                          </DrawingBrush>
+                        </Border.Background>
+                        <Image AutomationProperties.AutomationId="StyleEditorAssetImage"
+                               Height="88"
+                               Stretch="Uniform"
+                               Source="{Binding Thumbnail.Image, Converter={x:Static vm:StyleKitManagerView.ImageToBitmap}}" />
+                      </Border>
+                      <TextBlock AutomationProperties.AutomationId="StyleEditorAssetPlaceholder"
+                                 Classes="hint"
+                                 IsVisible="{Binding Thumbnail.HasPlaceholder}"
+                                 Text="{Binding Thumbnail.PlaceholderText}" />
+                      <TextBlock AutomationProperties.AutomationId="StyleEditorAssetName"
+                                 FontSize="{DynamicResource CpFontSmall}"
+                                 Foreground="{DynamicResource CpTextPrimary}"
+                                 TextTrimming="CharacterEllipsis"
+                                 Text="{Binding DisplayText}" />
+                      <Button AutomationProperties.AutomationId="StyleEditorRemoveRowButton" Theme="{DynamicResource SecondaryButton}" Content="Remove" Click="OnRemoveRowClick" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button AutomationProperties.AutomationId="StyleEditorAddAssetsButton"
+                    Theme="{DynamicResource SecondaryButton}"
+                    HorizontalAlignment="Left"
+                    Content="Add files..."
+                    Command="{Binding AddAssetsCommand}" />
+            <TextBlock Classes="error"
+                       AutomationProperties.AutomationId="StyleEditorAssetMessage"
+                       IsVisible="{Binding HasAssetMessage}"
+                       Text="{Binding AssetMessage}" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
     </TabControl>
 
     <!-- What is wrong, what to look at, and the buttons that save or leave. Save is off while there is an error. -->

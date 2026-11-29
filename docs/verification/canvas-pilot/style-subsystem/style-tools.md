@@ -42,6 +42,11 @@ machine that does not let them make a junction or a link.
   of the wrong type are answered with a message; a catalog that throws does not make `style_get` throw.
 - A real SVG on the palette passes and shows its palette colors; one with another color fails with the share and the
   color; a file that is not a picture is answered with the reason that it could not be drawn.
+- `style_asset` lists the assets of a kit at any depth, copies one into the project to its file name or to a
+  destination, refuses an existing file, a destination outside the project, an unknown asset, and a closed project, and
+  says so when a kit has no assets; duplicating a kit copies its assets.
+- `style_asset` with `add` puts a file of the project into a kit of the user and refuses an existing asset, a file
+  outside the project, and a kit of the program; `remove` deletes an asset only after the user confirms.
 
 #### Test Scenarios
 

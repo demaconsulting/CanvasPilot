@@ -348,8 +348,8 @@ public sealed class AgentInstructionsTests
             var tools = registry.CreateTools(new AgentToolContext(folder), new HashSet<string>());
             var total = tools.Sum(tool => tool.Name.Length + tool.Description.Length + tool.JsonSchema.GetRawText().Length);
 
-            // Assert: all seven tools are counted, and the total is within the budget
-            Assert.Equal(7, tools.Count);
+            // Assert: all eight tools are counted, and the total is within the budget
+            Assert.Equal(8, tools.Count);
             Assert.True(
                 total <= AgentInstructions.ToolSchemaBudgetCharacters,
                 $"The tool text is {total} characters; the budget is {AgentInstructions.ToolSchemaBudgetCharacters}.");

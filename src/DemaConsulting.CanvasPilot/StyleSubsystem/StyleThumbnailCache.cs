@@ -128,10 +128,11 @@ public sealed class StyleThumbnailCache : IDisposable
     /// <param name="filePath">The full path of the example file.</param>
     /// <param name="kitFolder">The folder of the kit, which is the only folder that the file may read other files from.</param>
     /// <param name="cancellationToken">Stops the wait of this caller; the drawing goes on for the next caller.</param>
+    /// <param name="transparent"><see langword="true" /> to keep the transparent parts of the picture transparent.</param>
     /// <returns>The picture, or the reason there is none. Never throws for a file that cannot be drawn.</returns>
     /// <exception cref="ArgumentException">Thrown when an argument is empty or blank.</exception>
     /// <exception cref="OperationCanceledException">Thrown when the token is cancelled while waiting.</exception>
-    public async Task<StyleThumbnail> GetAsync(string filePath, string kitFolder, CancellationToken cancellationToken = default)
+    public async Task<StyleThumbnail> GetAsync(string filePath, string kitFolder, CancellationToken cancellationToken = default, bool transparent = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
         ArgumentException.ThrowIfNullOrWhiteSpace(kitFolder);
@@ -142,7 +143,7 @@ public sealed class StyleThumbnailCache : IDisposable
             return new StyleThumbnail(null, "The file is not there.");
         }
 
-        var key = new Key(info.FullName, info.Length, info.LastWriteTimeUtc.Ticks);
+        var key = new Key(info.FullName, info.Length, info.LastWriteTimeUtc.Ticks, transparent);
         Task<StyleThumbnail> task;
         lock (_gate)
         {
@@ -153,7 +154,7 @@ public sealed class StyleThumbnailCache : IDisposable
             }
             else
             {
-                task = RenderAsync(info.FullName, kitFolder);
+                task = RenderAsync(info.FullName, kitFolder, transparent);
                 _entries[key] = new Entry(task, ++_clock);
                 Evict();
             }
@@ -200,15 +201,16 @@ public sealed class StyleThumbnailCache : IDisposable
     /// </summary>
     /// <param name="path">The full path of the file.</param>
     /// <param name="kitFolder">The folder of the kit.</param>
+    /// <param name="transparent">Whether the transparent parts stay transparent.</param>
     /// <returns>The picture or the reason there is none.</returns>
-    private async Task<StyleThumbnail> RenderAsync(string path, string kitFolder)
+    private async Task<StyleThumbnail> RenderAsync(string path, string kitFolder, bool transparent)
     {
         Interlocked.Increment(ref _renderCount);
         try
         {
             // Start on a worker so that a render service that does work before its first await never holds the caller
             var result = await Task.Run(
-                () => _renderer.RenderAsync(path, kitFolder, new RenderSettings(Width: ThumbnailWidth), _disposed.Token),
+                () => _renderer.RenderAsync(path, kitFolder, new RenderSettings(Width: ThumbnailWidth, Transparent: transparent), _disposed.Token),
                 CancellationToken.None).ConfigureAwait(false);
             if (result.Image is { } image)
             {
@@ -244,7 +246,8 @@ public sealed class StyleThumbnailCache : IDisposable
     /// <param name="Path">The full path.</param>
     /// <param name="Length">The size in bytes.</param>
     /// <param name="Ticks">The time of the last write.</param>
-    private readonly record struct Key(string Path, long Length, long Ticks);
+    /// <param name="Transparent">Whether the transparent parts stay transparent.</param>
+    private readonly record struct Key(string Path, long Length, long Ticks, bool Transparent);
 
     /// <summary>
     ///     A kept picture and when it was last asked for.

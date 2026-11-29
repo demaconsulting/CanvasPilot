@@ -161,7 +161,7 @@ public sealed class PreviewPaneViewTests : IDisposable
         var image = SettingsUiHelpers.Find<Image>(window, "PreviewImage");
         var bitmap = Assert.IsType<WriteableBitmap>(image.Source);
         Assert.Equal(new PixelSize(40, 20), bitmap.PixelSize);
-        Assert.Equal([127, 127, 255, 255], FirstPixel(bitmap));
+        Assert.Equal([0, 0, 128, 128], FirstPixel(bitmap));
         Assert.True(SettingsUiHelpers.Find<ScrollViewer>(window, "PreviewScroller").IsVisible);
         Assert.Equal("red.svg: 40 x 20 px, svg", pane.StatusText);
         Assert.False(SettingsUiHelpers.Find<TextBlock>(window, "PreviewPlaceholder").IsVisible);

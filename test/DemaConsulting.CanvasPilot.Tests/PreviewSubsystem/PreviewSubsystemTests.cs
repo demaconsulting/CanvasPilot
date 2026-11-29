@@ -99,7 +99,7 @@ public sealed class PreviewSubsystemTests : IDisposable
         Assert.Equal(40, pane.Image!.Width);
         Assert.Equal(20, pane.Image.Height);
         Assert.Equal("wide.svg: 40 x 20 px, svg", pane.StatusText);
-        Assert.Equal([255, 127, 127, 255], pane.Image.RgbaPixels.Span[..4].ToArray().Select(b => (int)b));
+        Assert.Equal([255, 0, 0, 128], pane.Image.RgbaPixels.Span[..4].ToArray().Select(b => (int)b));
     }
 
     /// <summary>

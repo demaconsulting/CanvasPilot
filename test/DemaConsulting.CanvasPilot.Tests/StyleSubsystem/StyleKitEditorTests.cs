@@ -454,6 +454,60 @@ public sealed class StyleKitEditorTests : IDisposable
     }
 
     /// <summary>
+    ///     Test that the assets are changed only by a save, like the examples: a file that is added is copied into the
+    ///     <c>assets</c> folder and drawn as a preview, a file that is removed is deleted, and the files that stay are kept.
+    /// </summary>
+    [Fact]
+    public async Task StyleKitEditor_Assets_AddAndRemove_ChangeTheFilesOnlyWhenSaved()
+    {
+        // Arrange: a kit with two assets, one of them in a folder, and a file elsewhere that the user chooses
+        var entry = await CreateEntryAsync(FullKit());
+        var assets = Path.Combine(entry.FolderPath, "assets");
+        Directory.CreateDirectory(Path.Combine(assets, "logos"));
+        await File.WriteAllTextAsync(Path.Combine(assets, "keep.svg"), "keep", Ct);
+        await File.WriteAllTextAsync(Path.Combine(assets, "logos", "old.svg"), "old", Ct);
+        var chosen = Path.Combine(_places.Root, "new.svg");
+        await File.WriteAllTextAsync(chosen, "new", Ct);
+        var drawn = new List<string>();
+        using var allDrawn = new CountdownEvent(3);
+        var editor = new StyleKitEditorViewModel(_catalog, entry);
+        editor.ShowAssetPreviews((path, _, _) =>
+        {
+            lock (drawn)
+            {
+                drawn.Add(Path.GetFileName(path));
+            }
+
+            allDrawn.Signal();
+            return Task.FromResult(new StyleThumbnail(null, "no picture"));
+        });
+
+        // Act: add one asset, remove the one in the folder; nothing is saved yet
+        var added = editor.AddAssetFiles([chosen, Path.Combine(_places.Root, "missing.svg")]);
+        var message = editor.AssetMessage;
+        editor.RemoveAssetCommand.Execute(editor.Assets.Single(row => row.FileName == "logos/old.svg"));
+        var before = Directory.EnumerateFiles(assets, "*", SearchOption.AllDirectories).Select(file => Path.GetRelativePath(assets, file).Replace('\\', '/')).Order().ToArray();
+        var dirtyBefore = editor.IsDirty;
+        editor.SaveCommand.Execute(null);
+        var after = Directory.EnumerateFiles(assets, "*", SearchOption.AllDirectories).Select(file => Path.GetRelativePath(assets, file).Replace('\\', '/')).Order().ToArray();
+        string[] previews;
+        Assert.True(allDrawn.Wait(TimeSpan.FromSeconds(30), Ct));
+        lock (drawn)
+        {
+            previews = [.. drawn.Order()];
+        }
+
+        // Assert
+        Assert.Equal(1, added);
+        Assert.Contains("missing.svg", message, StringComparison.Ordinal);
+        Assert.Equal(["keep.svg", "logos/old.svg"], before);
+        Assert.True(dirtyBefore);
+        Assert.Equal(["keep.svg", "new.svg"], after);
+        Assert.Equal(["keep.svg", "old.svg"], previews.Where(name => name != "new.svg").Order());
+        Assert.Contains("new.svg", previews);
+    }
+
+    /// <summary>
     ///     Test that canceling leaves every file as it was, even after examples were added and removed and values changed.
     /// </summary>
     [Fact]

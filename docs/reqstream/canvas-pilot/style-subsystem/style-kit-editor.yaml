@@ -76,6 +76,7 @@ sections:
                 tests:
                   - StyleKitEditor_Presets_AddRemoveAndWrongNumbers_GiveMessages
                   - StyleKitEditor_Examples_AddAndRemove_ChangeTheFilesOnlyWhenSaved
+                  - StyleKitEditor_Assets_AddAndRemove_ChangeTheFilesOnlyWhenSaved
                   - StyleKitEditor_Cancel_AfterEdits_LeavesTheDiskUntouched
                   - StyleKitEditor_Examples_NameCollisions_GetANumberAndNothingIsOverwritten
                   - StyleKitEditor_Examples_MissingAndTooLargeFiles_AreNotAddedAndSaveKeepsTheRest

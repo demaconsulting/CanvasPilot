@@ -100,6 +100,9 @@ public sealed partial class StyleKitEditorView : Window
             case StylePresetRowViewModel preset:
                 _viewModel.RemovePresetCommand.Execute(preset);
                 break;
+            case StyleExampleRowViewModel example when _viewModel.Assets.Contains(example):
+                _viewModel.RemoveAssetCommand.Execute(example);
+                break;
             case StyleExampleRowViewModel example:
                 _viewModel.RemoveExampleCommand.Execute(example);
                 break;

@@ -943,7 +943,9 @@ The copilot has only these tools, and every one works inside the project folder 
 - **Look up CanvasNet help** (`canvasnet_help`): reads the cards of the drawing knowledge.
 - **Read and check the style** (`style_get` and `style_check`): reads the style of the project and checks a picture of
   the project against the colors of the style.
-- **List files** (`project_list`): lists the files and folders of the project, without hidden files, and links.
+- **Use a logo or icon of the style** (`style_asset`): lists the assets of a style kit, copies one into the project
+  (never replacing a file), and, when you ask, adds a file of the project to a kit of yours or removes an asset after
+  you confirm. (`project_list`): lists the files and folders of the project, without hidden files, and links.
 - **Read a file** (`project_read`): reads a text file of the project (a drawing source, `.csv`, `.json`, or `.txt`).
 - **Write a file** (`project_write`): creates or replaces a drawing source or a small `.csv`, `.json`, or `.txt` file.
 - **Draw a picture** (`render_image`): draws a file with CanvasNet and looks at the result, so that it can see its own
@@ -1061,6 +1063,13 @@ has the same colors, type, and sizes. A kit holds:
 A kit is a plain folder, so it can be kept in a project, shared in a team folder, sent as a zip file, and edited by
 hand: the folder is named after the kit's id and holds a `style.json` file and an `examples` folder.
 
+To give a kit its **assets**, such as company logos and icons, open the kit in the editor and use the **Assets** tab:
+**Add files...** chooses the files, each shows a small preview, and **Remove** takes one away; the files are copied
+into, or deleted from, the kit's `assets` folder when you save (up to 200 files of 16 MiB each). You can also put the
+files in that folder by hand, and subfolders are fine. The copilot can list the assets, copy one into the project when
+you ask for a logo, and add a file of the project to a kit of yours or remove an asset (it asks you first). Duplicating
+a kit copies its assets, and zip export and import carry them.
+
 CanvasPilot comes with three kits: **Clean** (a light, neutral look), **Slides Dark** (light text on a dark background,
 with sizes for slides), and **DEMA** (the look of the CanvasPilot pictures). Their files cannot be changed, but you can
 duplicate any kit and change the copy.
@@ -1135,7 +1144,7 @@ receives about the kit, with its length. The buttons are:
   `-2` and `(2)`). CanvasPilot refuses an archive that contains anything that is not part of a kit, a name that would
   reach outside the target folder, or too many or too large files, and then writes nothing; the line under the buttons
   says why.
-- **Export...** writes the chosen kit and its example images to a zip file.
+- **Export...** writes the chosen kit with its example images and assets to a zip file.
 - **Copy into project** copies the chosen kit into the `styles` folder of the open project.
 - **Refresh** reads all places again, for example after you changed a file with another tool.
 

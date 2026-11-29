@@ -529,7 +529,7 @@ made in the project when the message is sent.
 - *Constraints*: Every kit is bounded (a style file is at most 256 KiB, an example file at most 16 MiB, at most 24
   examples) and is read with a message for each wrong property. The kits of the program and of shared folders are never
   written. An import writes only inside the chosen place, refuses an archive as a whole when a name could leave it, and
-  counts the bytes it writes (at most 100 entries, 16 MiB for an entry, and 64 MiB in all). A shared folder that cannot
+  counts the bytes it writes (at most 500 entries, 16 MiB for an entry, and 64 MiB in all). A shared folder that cannot
   be reached is reported and never blocks the window.
 
 **AI Providers**: The Ollama server that answers the messages, and the GitHub Copilot CLI that the application runs.

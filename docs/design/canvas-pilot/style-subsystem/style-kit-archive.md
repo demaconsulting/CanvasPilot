@@ -16,31 +16,35 @@ only `System.IO.Compression`.
 - `StyleImportResult`: the `Kit` that was imported (read from its new folder), the `FolderPath` of that folder, the
   `Error` sentence when nothing was imported, and the `Issues` (the warnings of an imported kit, or the errors of a
   style file that was refused). `Succeeded` is true when there is a kit.
-- The limits (constants of the unit): `MaxEntries` is 100, `MaxEntryBytes` is 16 MiB per file, `MaxTotalBytes` is 64 MiB
-  for all files, at most 24 example files, a name of at most 200 characters and a part of at most 100.
-- The layout of an archive: `style.json` and the files directly in `examples/`, at the top or all inside one folder that
-  holds the style file. Nothing else is part of a kit.
+- The limits (constants of the unit): `MaxEntries` is 500, `MaxEntryBytes` is 16 MiB per file, `MaxTotalBytes` is 64 MiB
+  for all files, at most 24 example files and 200 asset files, a name of at most 200 characters and a part of at
+  most 100.
+- The layout of an archive: `style.json`, the files directly in `examples/`, and the files in `assets/` (which may be in
+  folders, as in the kit, and none of whose name parts starts with a period), at the top or all inside one folder that
+  holds the style file. Nothing else is part of a kit. A new part of a kit is added by naming its folder here and in the
+  layout check.
 
 #### Key Methods
 
-**Export**: writes the canonical text of the kit (`StyleKitSerializer.Write`) as `style.json` and then each example that
-the kit lists as `examples/{name}`, taken from the folder of the kit, to a temporary file next to the target, and moves
-the temporary file over the target only when it is complete, so a failure leaves an existing file as it was and no
-partial archive. A file of the kit that cannot be read, or a path that cannot be written, is an `IOException` and the
-temporary file is deleted. The archive made by the export is the one that the import reads, so a kit that is exported
-and imported is the same kit with the same example files byte for byte.
+**Export**: writes the canonical text of the kit (`StyleKitSerializer.Write`) as `style.json`, then each example that
+the kit lists as `examples/{name}`, taken from the folder of the kit, and then each asset found in the `assets` folder
+of the kit as `assets/{path}`, to a temporary file next to the target, and moves the temporary file over the target only
+when it is complete, so a failure leaves an existing file as it was and no partial archive. A file of the kit that
+cannot be read, or a path that cannot be written, is an `IOException` and the temporary file is deleted. The archive
+made by the export is the one that the import reads, so a kit that is exported and imported is the same kit with the
+same example files byte for byte.
 
 **Import**: never throws for a bad archive or a failure to write; the outcome is a `StyleImportResult`. It has these
 steps, and a refusal at any of them ends the import with the folder of the target as it was:
 
-1. *Plan* (nothing is written): the number of entries is at most 100; the name of every entry, folders included, is
+1. *Plan* (nothing is written): the number of entries is at most 500; the name of every entry, folders included, is
    checked by the rules below; an entry that is a symbolic link (the Unix mode `0xA000` in its attributes) is refused;
    the size that the header claims of each file is at most 16 MiB, and the sizes together at most 64 MiB; then the
    layout is found.
 2. *Layout*: when there is no `style.json` at the top, a single wrapper folder is accepted if all files are in it and it
    holds the style file (a folder named `examples` is therefore not a wrapper); every file must then be `style.json` or
-   a file directly in `examples/`; a name that is repeated, ignoring case, is refused; there must be a style file; and
-   there are at most 24 examples.
+   a file directly in `examples/` or a file in `assets/`; a name that is repeated, ignoring case, is refused; there must
+   be a style file; and there are at most 24 examples and 200 assets.
 3. *Extract*: the files are written into a hidden folder `.import-{guid}.tmp` of the target (the catalog does not read
    folders whose names start with a period). Each destination is joined to that folder with
    `PathHelpers.SafePathCombine`, a second protection after the names were checked. The bytes are counted as they are

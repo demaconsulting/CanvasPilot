@@ -111,7 +111,7 @@ public sealed class StyleToolsTests : IDisposable
         using var checkSchema = JsonDocument.Parse(check.ParametersSchema);
 
         // Assert: two tools with the names of the design and descriptions that say how to call them
-        Assert.Equal(["style_get", "style_check"], tools.Select(t => t.Name));
+        Assert.Equal(["style_get", "style_check", "style_asset"], tools.Select(t => t.Name));
         Assert.Equal((StyleTools.GetToolName, StyleTools.CheckToolName), (get.Name, check.Name));
         Assert.Contains("Call it before you draw", get.Description, StringComparison.Ordinal);
         Assert.Contains("after you draw", check.Description, StringComparison.Ordinal);
@@ -390,6 +390,103 @@ public sealed class StyleToolsTests : IDisposable
         Assert.StartsWith("Error: no path was given and no picture is shown.", neither, StringComparison.Ordinal);
         Assert.StartsWith("Style check of inside.svg against", full, StringComparison.Ordinal);
         await renderer.Received(2).RenderAsync(Path.Combine(_project, "inside.svg"), _project, Arg.Any<CancellationToken>());
+    }
+
+    /// <summary>
+    ///     Validates <c>style_asset</c>: the assets of the kit are listed at any depth, one is copied into the project (to its
+    ///     file name or to a destination), and a file that exists, a path outside the project, a missing asset, and a project
+    ///     that is not open are refused.
+    /// </summary>
+    [Fact]
+    public async Task StyleTools_Asset_ListsAndCopiesIntoTheProject()
+    {
+        // Arrange: a kit with a logo and an icon in a subfolder
+        var kitFolder = StyleKitPlaces.WriteKit(_places.BuiltIn, StyleKitPlaces.Kit("brand"));
+        Directory.CreateDirectory(Path.Combine(kitFolder, "assets", "icons"));
+        await File.WriteAllTextAsync(Path.Combine(kitFolder, "assets", "logo.svg"), WhiteSvg, Ct);
+        await File.WriteAllTextAsync(Path.Combine(kitFolder, "assets", "icons", "mark.svg"), WhiteSvg, Ct);
+        _places.Catalog = _places.CreateCatalog();
+        await _places.Catalog.RefreshAsync(Ct);
+        _active.Use(_places.Catalog.Resolve("brand"));
+        var tool = StyleTools.CreateAssetTool(_active, _places.Catalog, () => _project);
+
+        // Act
+        var list = tool.Invoke("{}");
+        var copied = tool.Invoke("{\"asset\":\"assets/icons/mark.svg\",\"destination\":\"art/mark.svg\"}");
+        var named = tool.Invoke("{\"asset\":\"logo.svg\"}");
+        var again = tool.Invoke("{\"asset\":\"logo.svg\"}");
+        var outside = tool.Invoke("{\"asset\":\"logo.svg\",\"destination\":\"../escape.svg\"}");
+        var missing = tool.Invoke("{\"asset\":\"nope.svg\"}");
+        var closed = StyleTools.CreateAssetTool(_active, _places.Catalog, () => null).Invoke("{\"asset\":\"logo.svg\"}");
+
+        // Assert
+        Assert.Contains("- icons/mark.svg", list, StringComparison.Ordinal);
+        Assert.Contains("- logo.svg", list, StringComparison.Ordinal);
+        Assert.StartsWith("Copied the asset 'icons/mark.svg'", copied, StringComparison.Ordinal);
+        Assert.True(File.Exists(Path.Combine(_project, "art", "mark.svg")));
+        Assert.StartsWith("Copied the asset 'logo.svg'", named, StringComparison.Ordinal);
+        Assert.True(File.Exists(Path.Combine(_project, "logo.svg")));
+        Assert.Contains("already exists", again, StringComparison.Ordinal);
+        Assert.StartsWith("Error:", outside, StringComparison.Ordinal);
+        Assert.False(File.Exists(Path.Combine(_places.Root, "escape.svg")));
+        Assert.Contains("has no asset 'nope.svg'", missing, StringComparison.Ordinal);
+        Assert.Contains("no project is open", closed, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Validates that <c>style_asset</c> adds a file of the project to a kit of the user without replacing an asset, removes
+    ///     an asset only when the user confirms, and changes no kit that comes with the program.
+    /// </summary>
+    [Fact]
+    public async Task StyleTools_Asset_AddAndRemove_ChangeOnlyKitsOfTheUserAndAskBeforeRemoving()
+    {
+        // Arrange: a kit of the user, a kit of the program, and a logo in the project
+        var mine = StyleKitPlaces.WriteKit(_places.User, StyleKitPlaces.Kit("mine"));
+        StyleKitPlaces.WriteKit(_places.BuiltIn, StyleKitPlaces.Kit("shipped"));
+        await File.WriteAllTextAsync(Path.Combine(_project, "logo.svg"), WhiteSvg, Ct);
+        _places.Catalog = _places.CreateCatalog();
+        await _places.Catalog.RefreshAsync(Ct);
+        var answers = new Queue<bool>([false, true]);
+        var tool = StyleTools.CreateAssetTool(_active, _places.Catalog, () => _project, (_, _, _) => Task.FromResult(answers.Dequeue()));
+
+        // Act
+        var added = tool.Invoke("{\"action\":\"add\",\"kit\":\"mine\",\"source\":\"logo.svg\",\"asset\":\"brand/logo.svg\"}");
+        var again = tool.Invoke("{\"action\":\"add\",\"kit\":\"mine\",\"source\":\"logo.svg\",\"asset\":\"brand/logo.svg\"}");
+        var shipped = tool.Invoke("{\"action\":\"add\",\"kit\":\"shipped\",\"source\":\"logo.svg\"}");
+        var outside = tool.Invoke("{\"action\":\"add\",\"kit\":\"mine\",\"source\":\"..\\\\x.svg\"}");
+        var declined = tool.Invoke("{\"action\":\"remove\",\"kit\":\"mine\",\"asset\":\"brand/logo.svg\"}");
+        var stillThere = File.Exists(Path.Combine(mine, "assets", "brand", "logo.svg"));
+        var removed = tool.Invoke("{\"action\":\"remove\",\"kit\":\"mine\",\"asset\":\"brand/logo.svg\"}");
+        var noAsking = StyleTools.CreateAssetTool(_active, _places.Catalog, () => _project).Invoke("{\"action\":\"remove\",\"kit\":\"mine\",\"asset\":\"x\"}");
+
+        // Assert
+        Assert.StartsWith("Added 'logo.svg'", added, StringComparison.Ordinal);
+        Assert.Contains("already has an asset", again, StringComparison.Ordinal);
+        Assert.Contains("cannot be changed", shipped, StringComparison.Ordinal);
+        Assert.StartsWith("Error:", outside, StringComparison.Ordinal);
+        Assert.Contains("did not confirm", declined, StringComparison.Ordinal);
+        Assert.True(stillThere);
+        Assert.StartsWith("Removed the asset 'brand/logo.svg'", removed, StringComparison.Ordinal);
+        Assert.False(File.Exists(Path.Combine(mine, "assets", "brand", "logo.svg")));
+        Assert.StartsWith("Error:", noAsking, StringComparison.Ordinal);
+        Assert.False(Directory.Exists(Path.Combine(_places.BuiltIn, "shipped", "assets")));
+    }
+
+    /// <summary>
+    ///     Validates that a kit without assets says so.
+    /// </summary>
+    [Fact]
+    public async Task StyleTools_Asset_KitWithoutAssets_SaysSo()
+    {
+        // Arrange
+        await FindKitsAsync(["plain"]);
+        _active.Use(_places.Catalog!.Resolve("plain"));
+
+        // Act
+        var answer = StyleTools.CreateAssetTool(_active, _places.Catalog, () => _project).Invoke("{}");
+
+        // Assert
+        Assert.Contains("has no assets", answer, StringComparison.Ordinal);
     }
 
     /// <summary>
