@@ -508,6 +508,41 @@ public sealed class StyleKitEditorTests : IDisposable
     }
 
     /// <summary>
+    ///     Test that the examples are drawn as previews too, both those of the kit and those that are added.
+    /// </summary>
+    [Fact]
+    public async Task StyleKitEditor_Examples_ShowPreviews()
+    {
+        // Arrange: a kit with an example, and a file elsewhere that the user chooses
+        var entry = await CreateEntryAsync(FullKit(), "a.svg");
+        var chosen = Path.Combine(_places.Root, "new.svg");
+        await File.WriteAllTextAsync(chosen, "new", Ct);
+        var drawn = new List<string>();
+        using var allDrawn = new CountdownEvent(2);
+        var editor = new StyleKitEditorViewModel(_catalog, entry);
+        editor.ShowAssetPreviews((path, _, _) =>
+        {
+            lock (drawn)
+            {
+                drawn.Add(Path.GetFileName(path));
+            }
+
+            allDrawn.Signal();
+            return Task.FromResult(new StyleThumbnail(null, "no picture"));
+        });
+
+        // Act
+        editor.AddExampleFiles([chosen]);
+        Assert.True(allDrawn.Wait(TimeSpan.FromSeconds(30), Ct));
+
+        // Assert
+        lock (drawn)
+        {
+            Assert.Equal(["a.svg", "new.svg"], drawn.Order());
+        }
+    }
+
+    /// <summary>
     ///     Test that canceling leaves every file as it was, even after examples were added and removed and values changed.
     /// </summary>
     [Fact]
