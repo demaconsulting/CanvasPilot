@@ -186,8 +186,8 @@ public sealed partial class StylePickerViewModel : ObservableObject, IDisposable
     public bool HasManageKits => ManageKitsCommand is not null;
 
     /// <summary>
-    ///     Gets the task of the latest choice that was written, or a completed task when there was none. A user interface
-    ///     does not wait for it; tests do.
+    ///     Gets the task of the latest choice that was written, including the work that its announcements posted to the user
+    ///     interface thread, or a completed task when there was none. A user interface does not wait for it; tests do.
     /// </summary>
     public Task ChangeTask => Volatile.Read(ref _change);
 
@@ -251,6 +251,26 @@ public sealed partial class StylePickerViewModel : ObservableObject, IDisposable
     /// <param name="item">The choice.</param>
     /// <returns>A task that completes when the choice is written or was refused.</returns>
     private async Task ApplyAsync(StylePickerItem item)
+    {
+        await ApplyCoreAsync(item).ConfigureAwait(false);
+
+        // The updates above are posted to the owner thread; finish only after they ran, so a waiter sees the new list
+        var drained = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (_disposed || _context is null || SynchronizationContext.Current == _context)
+        {
+            return;
+        }
+
+        _context.Post(_ => drained.TrySetResult(), null);
+        await drained.Task.ConfigureAwait(false);
+    }
+
+    /// <summary>
+    ///     Writes the choice and posts what follows from it to the owner thread.
+    /// </summary>
+    /// <param name="item">The choice.</param>
+    /// <returns>A task that completes when the choice is written or was refused.</returns>
+    private async Task ApplyCoreAsync(StylePickerItem item)
     {
         try
         {
