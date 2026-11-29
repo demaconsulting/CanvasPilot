@@ -27,23 +27,19 @@ namespace DemaConsulting.CanvasPilot.ChatSubsystem;
 /// </summary>
 /// <remarks>
 ///     <para>
-///         The planner is a pure function of three facts and has no state, so the panel can ask it again whenever one of
+///         The planner is a pure function of two facts and has no state, so the panel can ask it again whenever one of
 ///         them changes. It knows nothing of the window, the files, or the copilot: the panel finds out whether a drawing
-///         exists (a picture is shown, the copilot wrote one, or the project folder holds one) and whether a picture is
-///         shown.
+///         exists (a picture is shown, the copilot wrote one, or the project folder holds one) and whether the copilot
+///         works.
 ///     </para>
 ///     <para>
-///         The prompts are plain sentences that are written in the message for the user to change and send. A prompt that
-///         only makes sense for a picture that is shown (the export) is offered only then.
+///         The prompts are plain sentences that are written in the message for the user to change and send. They are
+///         only things to ask of the copilot, never an action of the application such as an export, and they hold
+///         for every project, so none depends on a style kit that may not exist.
 ///     </para>
 /// </remarks>
 public static class FollowUpSuggestions
 {
-    /// <summary>
-    ///     The prompt that exports the picture that is shown; it is offered only while a picture is shown.
-    /// </summary>
-    public const string ExportPrompt = "Export as PNG";
-
     /// <summary>
     ///     The prompts that a project without a drawing is offered, to get a first drawing.
     /// </summary>
@@ -61,20 +57,19 @@ public static class FollowUpSuggestions
     [
         "Make the title larger",
         "Add a legend",
-        "Use my style kit",
+        "Try a different color scheme",
     ];
 
     /// <summary>
     ///     Plans the prompts to offer.
     /// </summary>
     /// <param name="hasDrawing"><see langword="true" /> when the project has a drawing.</param>
-    /// <param name="hasPictureShown"><see langword="true" /> when a picture is shown, so that it can be exported.</param>
     /// <param name="busy"><see langword="true" /> while the copilot works on a message.</param>
     /// <returns>
     ///     The prompts, in the order to show them; empty while the copilot works. The list is new each time and may be
     ///     changed by the caller.
     /// </returns>
-    public static IReadOnlyList<string> Plan(bool hasDrawing, bool hasPictureShown, bool busy)
+    public static IReadOnlyList<string> Plan(bool hasDrawing, bool busy)
     {
         if (busy)
         {
@@ -86,12 +81,6 @@ public static class FollowUpSuggestions
             return [.. StarterPrompts];
         }
 
-        List<string> prompts = [.. RefinementPrompts];
-        if (hasPictureShown)
-        {
-            prompts.Add(ExportPrompt);
-        }
-
-        return prompts;
+        return [.. RefinementPrompts];
     }
 }

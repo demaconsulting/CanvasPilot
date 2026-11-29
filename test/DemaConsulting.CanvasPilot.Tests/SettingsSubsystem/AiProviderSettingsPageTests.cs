@@ -1322,19 +1322,18 @@ public sealed class AiProviderSettingsPageTests
 
         // Act: read the label and the text of every entry of every list
         var entries = page.Providers.Select(choice => (choice.Label, Text: choice.ToString()))
-            .Concat(page.Models.Select(choice => (choice.Label, Text: choice.ToString())))
             .Concat(page.ReasoningEfforts.Select(choice => (choice.Label, Text: choice.ToString())))
             .Concat(page.ContextTiers.Select(choice => (choice.Label, Text: choice.ToString())))
             .ToList();
 
-        // Assert: each text is the shown label, never a record, and every list was read
+        // Assert: each text is the shown label, never a record, and a model reads as its id for the editable box
         Assert.All(entries, entry =>
         {
             Assert.Equal(entry.Label, entry.Text);
             Assert.DoesNotContain(" { ", entry.Text, StringComparison.Ordinal);
         });
-        Assert.Contains(entries, entry => entry.Text == "Off Model (off) - unavailable");
+        Assert.All(page.Models, choice => Assert.Equal(choice.Id, choice.ToString()));
         Assert.Contains(entries, entry => entry.Text == "Long context (1M tokens)");
-        Assert.True(entries.Count >= page.Providers.Count + 3 + 3 + 2);
+        Assert.True(entries.Count >= page.Providers.Count + 3 + 2);
     }
 }

@@ -529,7 +529,7 @@ sections:
       - id: CanvasPilot-System-SuggestNextPrompts
         title: >-
           The application shall offer example prompts that fit what the project has: ways to start while it has no drawing,
-          ways to refine once it has one, the export only while a picture is shown, and none while the AI copilot works.
+          ways to refine once it has one, and none while the AI copilot works.
         tags: [system]
         justification: |
           A prompt that does not fit, such as asking for a legend in a project with no drawing, teaches the user that the

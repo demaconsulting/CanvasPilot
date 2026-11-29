@@ -545,7 +545,7 @@ public sealed partial class ChatPanelViewModel : ObservableObject, IPushToTalkTa
                 || (_pictureFilter is not null
                     && _composer.ProjectFolder is { Length: > 0 } folder
                     && ProjectDrawingProbe.HasDrawing(folder, _pictureFilter)));
-        var plan = FollowUpSuggestions.Plan(hasDrawing, hasPicture, busy);
+        var plan = FollowUpSuggestions.Plan(hasDrawing, busy);
         if (_suggestions.SequenceEqual(plan))
         {
             return;

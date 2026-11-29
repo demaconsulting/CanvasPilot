@@ -49,7 +49,7 @@ public sealed class ChatPanelViewTests
     ///     The prompts that the panel offers in the harness, whose project has a drawing (a picture is shown): the
     ///     refinements and the export.
     /// </summary>
-    private static readonly IReadOnlyList<string> Offered = FollowUpSuggestions.Plan(hasDrawing: true, hasPictureShown: true, busy: false);
+    private static readonly IReadOnlyList<string> Offered = FollowUpSuggestions.Plan(hasDrawing: true, busy: false);
 
     /// <summary>
     ///     Test that a new panel shows a hint instead of a transcript, the editing control, a send button that cannot be

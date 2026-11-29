@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:DemaConsulting.CanvasPilot.AppShellSubsystem"
+        xmlns:sett="using:DemaConsulting.CanvasPilot.SettingsSubsystem"
         x:Class="DemaConsulting.CanvasPilot.AppShellSubsystem.MainWindowView"
         x:DataType="vm:MainWindowShell"
         Name="MainWindow"
@@ -136,6 +137,69 @@
                   Header="_Redo"
                   InputGesture="{OnPlatform 'Ctrl+Y', macOS='Cmd+Shift+Z'}"
                   Command="{Binding RedoCommand}" />
+        <Separator />
+        <MenuItem Name="CutMenuItem"
+                  AutomationProperties.AutomationId="CutMenuItem"
+                  Header="Cu_t"
+                  InputGesture="{OnPlatform 'Ctrl+X', macOS='Cmd+X'}"
+                  Click="OnCutClick" />
+        <MenuItem Name="CopyMenuItem"
+                  AutomationProperties.AutomationId="CopyMenuItem"
+                  Header="_Copy"
+                  InputGesture="{OnPlatform 'Ctrl+C', macOS='Cmd+C'}"
+                  Click="OnCopyClick" />
+        <MenuItem Name="PasteMenuItem"
+                  AutomationProperties.AutomationId="PasteMenuItem"
+                  Header="_Paste"
+                  InputGesture="{OnPlatform 'Ctrl+V', macOS='Cmd+V'}"
+                  Click="OnPasteClick" />
+        <MenuItem Name="SelectAllMenuItem"
+                  AutomationProperties.AutomationId="SelectAllMenuItem"
+                  Header="Select _All"
+                  InputGesture="{OnPlatform 'Ctrl+A', macOS='Cmd+A'}"
+                  Click="OnSelectAllClick" />
+      </MenuItem>
+
+      <MenuItem Name="ViewMenu"
+                AutomationProperties.AutomationId="ViewMenu"
+                Header="_View">
+        <MenuItem Name="FitToWindowMenuItem"
+                  AutomationProperties.AutomationId="FitToWindowMenuItem"
+                  Header="_Fit to Window"
+                  Command="{Binding FitToWindowCommand}" />
+        <MenuItem Name="ActualSizeMenuItem"
+                  AutomationProperties.AutomationId="ActualSizeMenuItem"
+                  Header="_Actual Size"
+                  Command="{Binding ActualSizeCommand}" />
+        <MenuItem Name="ZoomInMenuItem"
+                  AutomationProperties.AutomationId="ZoomInMenuItem"
+                  Header="Zoom _In"
+                  Command="{Binding ZoomInPreviewCommand}" />
+        <MenuItem Name="ZoomOutMenuItem"
+                  AutomationProperties.AutomationId="ZoomOutMenuItem"
+                  Header="Zoom _Out"
+                  Command="{Binding ZoomOutPreviewCommand}" />
+        <Separator />
+        <MenuItem Name="ToggleConversationMenuItem"
+                  AutomationProperties.AutomationId="ToggleConversationMenuItem"
+                  Header="Show or Hide _Conversation"
+                  Command="{Binding ToggleConversationCommand}" />
+        <Separator />
+        <MenuItem Name="ThemeSystemMenuItem"
+                  AutomationProperties.AutomationId="ThemeSystemMenuItem"
+                  Header="Theme: _System"
+                  Command="{Binding SetThemeCommand}"
+                  CommandParameter="{x:Static sett:ThemeChoice.FollowSystem}" />
+        <MenuItem Name="ThemeLightMenuItem"
+                  AutomationProperties.AutomationId="ThemeLightMenuItem"
+                  Header="Theme: _Light"
+                  Command="{Binding SetThemeCommand}"
+                  CommandParameter="{x:Static sett:ThemeChoice.Light}" />
+        <MenuItem Name="ThemeDarkMenuItem"
+                  AutomationProperties.AutomationId="ThemeDarkMenuItem"
+                  Header="Theme: _Dark"
+                  Command="{Binding SetThemeCommand}"
+                  CommandParameter="{x:Static sett:ThemeChoice.Dark}" />
       </MenuItem>
 
       <MenuItem Name="ImageMenu"

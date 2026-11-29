@@ -19,7 +19,7 @@ sections:
         requirements:
           - id: CanvasPilot-AppShell-ProvideMainWindow
             title: >-
-              The AppShell subsystem shall provide a main window with File, Edit, Image, Tools, and Help menus
+              The AppShell subsystem shall provide a main window with File, Edit, View, Image, Tools, and Help menus
               through which the user creates, opens, saves, and closes projects, undoes and redoes changes to the
               message being written, changes settings, views information about the application, and exits, with the
               open project's name in the window title.

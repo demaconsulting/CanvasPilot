@@ -4,7 +4,7 @@
 # The MainWindowShell unit is the main window's view model and the window that shows it. The window has a title bar
 # that holds the compact menu, the name of the open project, the list that chooses the style kit, and the AI provider
 # pill; a body that shows the welcome screen while no project is open and the workspace once one is; and a status bar
-# at the bottom. The unit owns the File, Edit, Image, Tools, and Help commands, follows the open project in the window
+# at the bottom. The unit owns the File, Edit, View, Image, Tools, and Help commands, follows the open project in the window
 # title, lists the recent projects, remembers the size, place, and state of the window and the widths of the explorer
 # and the chat column, and talks to the user only through an IDialogService that the window implements. The Image menu
 # commands run through an IImageExporter (owned by the Preview subsystem) that the image preview supplies. The Edit
@@ -21,7 +21,7 @@ sections:
             requirements:
               - id: CanvasPilot-MainWindowShell-ExposeMenus
                 title: >-
-                  The MainWindowShell shall present File, Edit, Image, Tools, and Help menus whose items carry a name
+                  The MainWindowShell shall present File, Edit, View, Image, Tools, and Help menus whose items carry a name
                   and an automation identifier, and shall enable an item only when its command can run.
                 justification: |
                   A predictable menu structure is how users find the application's functions, and stable
@@ -253,7 +253,7 @@ sections:
               - id: CanvasPilot-MainWindowShell-ShowTitleBar
                 title: >-
                   The MainWindowShell shall show a title bar, 44 pixels high over the whole width of the window, that holds
-                  the File, Edit, Image, Tools, and Help menus with all their items and keys, and that shows the name of the
+                  the File, Edit, View, Image, Tools, and Help menus with all their items and keys, and that shows the name of the
                   open project in bold followed by the application name, or the application name alone while no project is
                   open, while the title that the system shows for the window keeps the project name followed by a hyphen and
                   the application name.

@@ -201,16 +201,16 @@ github.com (Copilot CLI sign-in)."), and for Copilot that is not signed in is th
 and type `/login`, with what the library found. Notes and sentences use the hint look, warnings the caution look, and
 error lines the error look and are visible only when their message is not empty; the answer of the check is in the
 danger color when the provider cannot be used. No color is written in the view: all come from the shared styles of the
-controls and the design tokens. Every entry has an automation name (`Provider`, `Model`, `Model name`,
-`Reasoning level`, `Context size`, `Context window in tokens`, `Ollama endpoint`, and
-`GitHub Copilot command-line tool path`). Controls carry automation identifiers (`AiProviderComboBox`,
-`AiModelComboBox`, `AiModelNameTextBox`, `AiRefreshModelsButton`, `AiModelListMessage`, `AiModelDetails`,
-`AiModelWarning`, `AiContextWindowLabel`, `AiContextWindowTextBox`, `AiContextWindowError`, `AiContextWindowWarning`,
-`AiReasoningEffortComboBox`, `AiReasoningEffortNote`, `AiEffortCostWarning`, `AiContextTierLabel`,
-`AiContextTierComboBox`, `AiContextTierNote`, `AiContextTierCostNote`, `AiOllamaEndpointLabel`,
-`AiOllamaEndpointTextBox`, `AiCopilotCliPathLabel`, `AiCopilotCliPathTextBox`, `AiCopilotCliPathNote`,
-`AiCheckConnectionButton`, `AiCheckConnectionResult`, and `...Error`); the identifiers that were added after the
-redesign are `AiEffortCostWarning`, the context size controls, and the labels.
+controls and the design tokens. Every entry has an automation name (`Provider`, `Model`, `Reasoning level`,
+`Context size`, `Context window in tokens`, `Ollama endpoint`, and `GitHub Copilot command-line tool path`). Controls
+carry automation identifiers (`AiProviderComboBox`, `AiModelComboBox` (an editable box: a list that also takes a typed
+model id), `AiRefreshModelsButton`, `AiModelListMessage`, `AiModelDetails`, `AiModelWarning`, `AiContextWindowLabel`,
+`AiContextWindowTextBox`, `AiContextWindowError`, `AiContextWindowWarning`, `AiReasoningEffortComboBox`,
+`AiReasoningEffortNote`, `AiEffortCostWarning`, `AiContextTierLabel`, `AiContextTierComboBox`, `AiContextTierNote`,
+`AiContextTierCostNote`, `AiOllamaEndpointLabel`, `AiOllamaEndpointTextBox`, `AiCopilotCliPathLabel`,
+`AiCopilotCliPathTextBox`, `AiCopilotCliPathNote`, `AiCheckConnectionButton`, `AiCheckConnectionResult`, and
+`...Error`); the identifiers that were added after the redesign are `AiEffortCostWarning`, the context size controls,
+and the labels.
 
 #### Key Methods
 

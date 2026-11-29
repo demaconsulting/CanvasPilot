@@ -2,7 +2,7 @@
 # Software Unit Requirements for the FollowUpSuggestions Unit
 #
 # The FollowUpSuggestions unit decides which example prompts the chat panel offers: ways to start while the project has no
-# drawing, ways to refine once it has one, the export only while a picture is shown, and none while the copilot works. It
+# drawing, ways to refine once it has one, and none while the copilot works. It
 # also finds out whether a project folder holds a drawing. It writes nothing and calls nothing; the chat panel shows what
 # it plans.
 
@@ -16,23 +16,23 @@ sections:
               - id: CanvasPilot-FollowUpSuggestions-PlanStarterPrompts
                 title: >-
                   The FollowUpSuggestions shall offer, while the project has no drawing, ways to start one (three prompts
-                  that ask for a flowchart, a title card, and a chart) and nothing that refines or exports a drawing.
+                  that ask for a flowchart, a title card, and a chart) and nothing that refines a drawing.
                 justification: |
-                  A project with no drawing has nothing to change or to export, so the prompts that make sense there are
+                  A project with no drawing has nothing to change, so the prompts that make sense there are
                   the ones that ask for a first drawing.
                 tests:
-                  - FollowUpSuggestions_Plan_FollowsDrawingPictureAndBusy
+                  - FollowUpSuggestions_Plan_FollowsDrawingAndBusy
 
               - id: CanvasPilot-FollowUpSuggestions-PlanRefinements
                 title: >-
                   The FollowUpSuggestions shall offer, once the project has a drawing, ways to refine it (a larger title, a
-                  legend, the style kit of the user) and no ways to start another, and shall add the export of the picture
-                  only while a picture is shown.
+                  legend, a different color scheme) and no ways to start another, and shall offer no prompt that is an action of
+                  the application (such as the export) or that needs a style kit.
                 justification: |
-                  Someone who has a drawing wants to change it, and an export of a picture that is not shown would have
-                  nothing to export.
+                  Someone who has a drawing wants to change it; an action of the application belongs in its menus, and a style kit
+                  may not exist.
                 tests:
-                  - FollowUpSuggestions_Plan_FollowsDrawingPictureAndBusy
+                  - FollowUpSuggestions_Plan_FollowsDrawingAndBusy
 
               - id: CanvasPilot-FollowUpSuggestions-OfferNothingWhileBusy
                 title: >-
@@ -41,7 +41,7 @@ sections:
                   A prompt that is chosen while the copilot works could not be sent, and the user's eye should stay on the
                   progress of the turn.
                 tests:
-                  - FollowUpSuggestions_Plan_FollowsDrawingPictureAndBusy
+                  - FollowUpSuggestions_Plan_FollowsDrawingAndBusy
 
               - id: CanvasPilot-FollowUpSuggestions-FindDrawingInProject
                 title: >-

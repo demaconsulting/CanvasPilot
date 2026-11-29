@@ -16,12 +16,11 @@ drawing.
   - `StarterPrompts`: the three prompts that a project without a drawing is offered: "Draw a flowchart of our release
     process", "Make a title card for a launch announcement", and "Chart something from a small table of numbers".
   - `RefinementPrompts`: the three prompts that a project with a drawing is offered: "Make the title larger", "Add a
-    legend", and "Use my style kit".
-  - `ExportPrompt`: the constant "Export as PNG", which is offered after the refinements and only while a picture is
-    shown.
-  - `Plan(hasDrawing, hasPictureShown, busy)`: the planner, described below.
+    legend", and "Try a different color scheme".
+  - `Plan(hasDrawing, busy)`: the planner, described below.
   - The prompts are plain sentences that the panel writes into the message for the user to change and send; they are not
-    commands. Both lists are read-only and are never handed out for change: `Plan` returns a new list each time.
+    commands, and none depends on a style kit or is an action of the application such as the export. Both lists are
+    read-only and are never handed out for change: `Plan` returns a new list each time.
 - `ProjectDrawingProbe`: `internal static class` with no state.
   - `HasDrawing(projectFolder, filter)`: tells whether the folder holds a drawing, which is a file that the
     `IImageSourceFilter` that it is given accepts (the panel gives it the `CanvasNetImageSourceFilter` that the project
@@ -32,17 +31,15 @@ drawing.
 
 #### Key Methods
 
-**Planning.** `Plan` is a pure function of three facts and gives:
+**Planning.** `Plan` is a pure function of two facts and gives:
 
-1. an empty list when `busy` is true, whatever the other two facts are, because nothing is offered while the copilot
+1. an empty list when `busy` is true, whatever the other fact is, because nothing is offered while the copilot
    works on a message;
 2. otherwise, when `hasDrawing` is false, a copy of `StarterPrompts`;
-3. otherwise a list that starts with the three `RefinementPrompts` and, only when `hasPictureShown` is true, ends with
-   `ExportPrompt`.
+3. otherwise a copy of `RefinementPrompts`.
 
-The export is offered only with a picture because the export acts on the picture that is shown; a project that has a
-drawing in its folder but shows none is not offered it. `hasPictureShown` without `hasDrawing` changes nothing in the
-plan (the panel never gives that combination, because a picture that is shown is a drawing). The planner knows nothing
+The export is not a prompt because it is an action of the application that the Image menu and the stage already
+offer. The planner knows nothing
 of the window, the files, or the copilot: the panel finds out the facts and asks again whenever one changes.
 
 **Searching the project for a drawing.** `HasDrawing` is a depth-first search that stops at the first drawing. For a

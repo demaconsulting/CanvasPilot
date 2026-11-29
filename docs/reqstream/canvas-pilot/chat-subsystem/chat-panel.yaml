@@ -401,7 +401,7 @@ sections:
                   prompts and a tip that names the talk key, and write the prompt that the user chooses into the message,
                   ready to be sent; shall offer the prompts that fit the project (ways to start while it has no drawing,
                   ways to refine once a picture is shown, the copilot wrote a drawing, or the project folder holds one, and
-                  the export only while a picture is shown), judged again when the project, the picture, or a turn changes;
+                  never an action of the application), judged again when the project, the picture, or a turn changes;
                   and shall offer none while the copilot works, and shall show them above the message only once a
                   conversation exists.
                 justification: |
@@ -417,7 +417,7 @@ sections:
                   - ChatPanelViewModel_TurnWritesDrawing_SuggestionsHideWhileBusyThenBecomeRefinements
                   - ChatPanelViewModel_TurnWritesNotes_StillOffersStarterPrompts
                   - ChatPanelViewModel_OpenProject_WithDrawingOffersRefinementsAndEachProjectIsJudgedAlone
-                  - ChatPanelViewModel_PictureShown_OffersRefinementsWithExport
+                  - ChatPanelViewModel_PictureShown_OffersRefinements
 
               - id: CanvasPilot-ChatPanel-HideConversation
                 title: >-

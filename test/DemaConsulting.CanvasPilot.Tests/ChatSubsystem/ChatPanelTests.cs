@@ -516,7 +516,7 @@ public sealed class ChatPanelTests : IDisposable
         Assert.True(written);
         Assert.Equal(prompt, _composer.Document.FlatText);
         Assert.Equal(1, collapses);
-        Assert.Equal(FollowUpSuggestions.Plan(hasDrawing: true, hasPictureShown: true, busy: false), _panel.Suggestions);
+        Assert.Equal(FollowUpSuggestions.Plan(hasDrawing: true, busy: false), _panel.Suggestions);
         Assert.Throws<ArgumentNullException>(() => _panel.UsePrompt(null!));
     }
     /// <summary>

@@ -259,7 +259,7 @@ public sealed class AccessibilityViewTests : IDisposable
         var topKeys = menus.Select(item => AccessKeyOf(item.Header)).ToList();
 
         // Assert: every entry has one key, unique among its neighbors
-        Assert.Equal(5, menus.Count);
+        Assert.Equal(6, menus.Count);
         Assert.DoesNotContain(null, topKeys);
         Assert.Equal(topKeys.Count, topKeys.Distinct().Count());
         foreach (var top in menus)
