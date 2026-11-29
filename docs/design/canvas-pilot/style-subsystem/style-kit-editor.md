@@ -59,6 +59,15 @@ number before the extension when needed. A file that is added is only a row unti
 asks the function `PickExampleFiles`, which the window supplies, and adds what it returns; with no function it does
 nothing.
 
+**Assets**: `Assets` holds the files of the `assets` folder of the kit (`StyleKitSerializer.FindAssets`, at any depth,
+as the same row type as an example, with no caption). `AddAssetFiles` and `AddAssetsCommand` work as for examples, with
+the same limit of 16 MiB and the limit of 200 assets, and `AssetMessage` says why a file was not added.
+`ShowAssetPreviews` is given a function (the thumbnail cache of the Style Kits window, which draws through CanvasNet),
+draws a small picture of each asset in the background, and shows each on the thread of the window that made the editor;
+a file that cannot be drawn shows the reason. The save copies the added assets into the `assets` folder and deletes the
+removed ones, in the same steps as for examples; an asset that is not in the kit folder (a kit in a folder not named as
+its id) is brought along.
+
 **Save**: `SaveCommand` is usable while `CanSave`. It runs in this order. First the files that the user chose are copied
 into the `examples` folder of the kit, under names that do not take the name of an example that stays or of a file that
 is in the folder and is not an example that the user removed. Then the catalog writes the kit file, with the captions.
@@ -73,18 +82,19 @@ part of the kit (the tab headers are 14 pixel semibold, from the shared tab styl
 and the place), Palette (a `ColorEditorView` for each color with a Remove button that is off for a required color, Add
 color, and the contrast hint), Type and shape (the three font lists and numeric boxes for the three numbers), Mermaid
 and Vega-Lite (a check box for the theme, the list of themes, the variable rows, and a multi-line box for the
-configuration), Guidance (the notes and the two lists), Sizes (a row of boxes for each export size), and Examples (a row
-with the name of the file and a caption box for each example, Add files, and the reason a file was not added). Every
-field has a label in the label look, hints use the hint look, errors the error look, and warnings the caution look, all
-of them from the shared text styles, so that no color is written in the window; every input has an automation name
-(for example `Name`, `Description`, `Headings font`, `Line width`). Below the tabs is a footer bar with the errors, the
-warnings, the reason a save failed, and the Save and Cancel buttons; Save has the primary look, Cancel the secondary
-look, and Save follows `CanSave`. The Remove buttons of the rows are handled in one place in the code of the window,
-which passes the row to the command that removes it. The window closes when `CloseRequested` is raised.
+configuration), Guidance (the notes and the two lists), Sizes (a row of boxes for each export size), Examples (a row
+with the name of the file and a caption box for each example, Add files, and the reason a file was not added), and
+Assets (a card with the preview, the name, and a Remove button for each asset, Add files, and the reason a file was not
+added). Every field has a label in the label look, hints use the hint look, errors the error look, and warnings the
+caution look, all of them from the shared text styles, so that no color is written in the window; every input has an
+automation name (for example `Name`, `Description`, `Headings font`, `Line width`). Below the tabs is a footer bar with
+the errors, the warnings, the reason a save failed, and the Save and Cancel buttons; Save has the primary look, Cancel
+the secondary look, and Save follows `CanSave`. The Remove buttons of the rows are handled in one place in the code of
+the window, which passes the row to the command that removes it. The window closes when `CloseRequested` is raised.
 `ColorEditorView` is the control of one color: the name of the role (editable only for a color that is not required;
 named `Color role`), a swatch painted with the text of the color and outlined with the control outline, the text box
-(named after the format of the text), the reason when the text is not a color in the error look, and a button (named
-for what it does) that opens a flyout with sliders for red, green, and blue, each with a name, which are bound to the
+(named after the format of the text), the reason when the text is not a color in the error look, and a button (named for
+what it does) that opens a flyout with sliders for red, green, and blue, each with a name, which are bound to the
 channels of the row so that they and the text always agree. It uses only the controls that Avalonia has, so the editor
 needs no package for a color picker.
 

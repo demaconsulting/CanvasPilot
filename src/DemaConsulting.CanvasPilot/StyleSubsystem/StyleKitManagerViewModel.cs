@@ -762,6 +762,7 @@ public sealed partial class StyleKitManagerViewModel : ObservableObject, IDispos
         try
         {
             editor = new StyleKitEditorViewModel(_catalog, entry, _logger) { PickExampleFiles = _dialogs.PickExampleFilesAsync };
+            editor.ShowAssetPreviews(_thumbnails.GetAsync);
         }
         catch (InvalidOperationException ex)
         {

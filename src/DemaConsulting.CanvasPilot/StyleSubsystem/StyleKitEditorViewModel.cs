@@ -60,7 +60,8 @@ public sealed partial class StyleKitEditorViewModel : ObservableObject
     private static readonly HashSet<string> DerivedProperties = new(StringComparer.Ordinal)
     {
         nameof(Errors), nameof(HasErrors), nameof(Warnings), nameof(HasWarnings), nameof(CanSave), nameof(IsDirty),
-        nameof(SaveError), nameof(HasSaveError), nameof(ExampleMessage), nameof(HasExampleMessage), nameof(ContrastText)
+        nameof(SaveError), nameof(HasSaveError), nameof(ExampleMessage), nameof(HasExampleMessage), nameof(ContrastText),
+        nameof(AssetMessage), nameof(HasAssetMessage)
     };
 
     /// <summary>
@@ -87,6 +88,21 @@ public sealed partial class StyleKitEditorViewModel : ObservableObject
     ///     The names of the example files that the kit had when the editor was opened.
     /// </summary>
     private readonly HashSet<string> _originalExampleNames;
+
+    /// <summary>
+    ///     The names (paths inside the <c>assets</c> folder) of the asset files that the kit had when the editor was opened.
+    /// </summary>
+    private readonly HashSet<string> _originalAssetNames;
+
+    /// <summary>
+    ///     The thread of the window that the editor was made on, which the previews are shown on.
+    /// </summary>
+    private readonly SynchronizationContext? _owner = SynchronizationContext.Current;
+
+    /// <summary>
+    ///     Draws the small picture of an asset, or <see langword="null" /> when the editor shows no previews.
+    /// </summary>
+    private Func<string, string, CancellationToken, Task<StyleThumbnail>>? _previewSource;
 
     /// <summary>
     ///     What the draft looked like when the editor was opened, to tell whether it changed.
@@ -206,6 +222,13 @@ public sealed partial class StyleKitEditorViewModel : ObservableObject
     private string _exampleMessage = string.Empty;
 
     /// <summary>
+    ///     What is wrong with the asset files that the user chose last, or an empty string.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasAssetMessage))]
+    private string _assetMessage = string.Empty;
+
+    /// <summary>
     ///     How readable the text is on the background, or an empty string while a color is not valid.
     /// </summary>
     [ObservableProperty]
@@ -277,6 +300,14 @@ public sealed partial class StyleKitEditorViewModel : ObservableObject
         }
 
         _originalExampleNames = new HashSet<string>(Examples.Select(row => row.FileName), StringComparer.OrdinalIgnoreCase);
+
+        foreach (var (relativePath, fullPath, _) in StyleKitSerializer.FindAssets(entry.FolderPath))
+        {
+            Assets.Add(new StyleExampleRowViewModel(relativePath, string.Empty, fullPath, isNew: false));
+        }
+
+        _originalAssetNames = new HashSet<string>(Assets.Select(row => row.FileName), StringComparer.OrdinalIgnoreCase);
+        Track(Assets);
         Track(PaletteRows);
         Track(MermaidVariables);
         Track(DoItems);
@@ -346,6 +377,16 @@ public sealed partial class StyleKitEditorViewModel : ObservableObject
     public ObservableCollection<StyleExampleRowViewModel> Examples { get; } = [];
 
     /// <summary>
+    ///     Gets the assets of the kit: files such as logos and icons that an assistant can copy into a project.
+    /// </summary>
+    public ObservableCollection<StyleExampleRowViewModel> Assets { get; } = [];
+
+    /// <summary>
+    ///     Gets a value indicating whether there is something to say about the asset files that were chosen last.
+    /// </summary>
+    public bool HasAssetMessage => AssetMessage.Length > 0;
+
+    /// <summary>
     ///     Gets a value indicating whether the draft has an error.
     /// </summary>
     public bool HasErrors => Errors.Count > 0;
@@ -408,6 +449,64 @@ public sealed partial class StyleKitEditorViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(paths);
 
+        var added = AddFiles(paths, Examples, "an example", int.MaxValue, out var message);
+        ExampleMessage = message;
+        return added;
+    }
+
+    /// <summary>
+    ///     Adds files as assets, which are copied into the kit when it is saved, and starts drawing their previews.
+    /// </summary>
+    /// <remarks>
+    ///     A file that is not there, or that is larger than the limit of an asset, is not added, and neither is a file beyond
+    ///     the number of assets that a kit may have; what is wrong is in <see cref="AssetMessage" />. A file that has the
+    ///     name of an asset already gets a number in its name.
+    /// </remarks>
+    /// <param name="paths">The full paths of the files.</param>
+    /// <returns>The number of files that were added.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="paths" /> is <see langword="null" />.</exception>
+    public int AddAssetFiles(IEnumerable<string> paths)
+    {
+        ArgumentNullException.ThrowIfNull(paths);
+
+        var before = Assets.Count;
+        var added = AddFiles(paths, Assets, "an asset", StyleKitSerializer.MaxAssets, out var message);
+        AssetMessage = message;
+        foreach (var row in Assets.Skip(before))
+        {
+            StartPreview(row);
+        }
+
+        return added;
+    }
+
+    /// <summary>
+    ///     Makes the previews of the assets drawn by a function, and draws those of the assets that the kit has.
+    /// </summary>
+    /// <param name="source">Takes the full path of a file and the folder it may read other files from, and gives its small picture.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="source" /> is <see langword="null" />.</exception>
+    public void ShowAssetPreviews(Func<string, string, CancellationToken, Task<StyleThumbnail>> source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+
+        _previewSource = source;
+        foreach (var row in Assets)
+        {
+            StartPreview(row);
+        }
+    }
+
+    /// <summary>
+    ///     Adds files to a list of rows.
+    /// </summary>
+    /// <param name="paths">The full paths of the files.</param>
+    /// <param name="target">The rows.</param>
+    /// <param name="noun">What a file is, for a message.</param>
+    /// <param name="limit">The most rows that the list may have.</param>
+    /// <param name="message">Receives what is wrong with the files, or an empty string.</param>
+    /// <returns>The number of files that were added.</returns>
+    private static int AddFiles(IEnumerable<string> paths, ObservableCollection<StyleExampleRowViewModel> target, string noun, int limit, out string message)
+    {
         var problems = new List<string>();
         var added = 0;
         foreach (var path in paths)
@@ -421,18 +520,72 @@ public sealed partial class StyleKitEditorViewModel : ObservableObject
             }
             else if (info.Length > StyleKitSerializer.MaxExampleBytes)
             {
-                problems.Add($"'{fileName}' is larger than {StyleKitSerializer.MaxExampleBytes / (1024 * 1024)} MiB, which is the limit of an example.");
+                problems.Add($"'{fileName}' is larger than {StyleKitSerializer.MaxExampleBytes / (1024 * 1024)} MiB, which is the limit of {noun}.");
+            }
+            else if (target.Count >= limit)
+            {
+                problems.Add($"'{fileName}' was not added: a kit may have {limit} files of this kind.");
             }
             else
             {
-                var unique = UniqueExampleName(fileName, Examples.Select(row => row.FileName));
-                Examples.Add(new StyleExampleRowViewModel(unique, string.Empty, full, isNew: true));
+                var unique = UniqueExampleName(fileName, target.Select(row => row.FileName));
+                target.Add(new StyleExampleRowViewModel(unique, string.Empty, full, isNew: true));
                 added++;
             }
         }
 
-        ExampleMessage = string.Join(" ", problems);
+        message = string.Join(" ", problems);
         return added;
+    }
+
+    /// <summary>
+    ///     Draws the preview of an asset in the background and shows it on the thread of the window when it is drawn.
+    /// </summary>
+    /// <param name="row">The asset.</param>
+    private void StartPreview(StyleExampleRowViewModel row)
+    {
+        if (_previewSource is not { } source)
+        {
+            return;
+        }
+
+        _ = Task.Run(async () =>
+        {
+            StyleThumbnail thumbnail;
+            try
+            {
+                // A file that the user chose may read other files from its own folder, an asset from the folder of the kit
+                var folder = row.IsNew ? Path.GetDirectoryName(row.SourcePath) ?? string.Empty : _entry.FolderPath;
+                thumbnail = row.SourcePath.Length == 0
+                    ? new StyleThumbnail(null, "The file is not there.")
+                    : await source(row.SourcePath, folder, CancellationToken.None).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                thumbnail = new StyleThumbnail(null, ex.Message);
+            }
+
+            void Show()
+            {
+                if (thumbnail.Image is { } image)
+                {
+                    row.Thumbnail.Show(image);
+                }
+                else
+                {
+                    row.Thumbnail.ShowFailure(thumbnail.Error ?? "The file could not be drawn.");
+                }
+            }
+
+            if (_owner is null)
+            {
+                Show();
+            }
+            else
+            {
+                _owner.Post(_ => Show(), null);
+            }
+        });
     }
 
     /// <summary>
@@ -585,6 +738,39 @@ public sealed partial class StyleKitEditorViewModel : ObservableObject
     }
 
     /// <summary>
+    ///     Asks the user for asset files and adds them.
+    /// </summary>
+    /// <returns>A task that completes when the files were added, or at once when nothing asks.</returns>
+    [RelayCommand]
+    private async Task AddAssetsAsync()
+    {
+        if (PickExampleFiles is null)
+        {
+            return;
+        }
+
+        var chosen = await PickExampleFiles(null);
+        if (chosen.Count > 0)
+        {
+            AddAssetFiles(chosen);
+        }
+    }
+
+    /// <summary>
+    ///     Removes an asset; its file is deleted only when the kit is saved.
+    /// </summary>
+    /// <param name="row">The asset to remove.</param>
+    [RelayCommand]
+    private void RemoveAsset(StyleExampleRowViewModel? row)
+    {
+        if (row is not null)
+        {
+            Assets.Remove(row);
+            AssetMessage = string.Empty;
+        }
+    }
+
+    /// <summary>
     ///     Writes the kit: copies the chosen example files in, saves the kit file, and deletes the example files that were
     ///     removed. Does nothing while the draft has an error. A failure is in <see cref="SaveError" /> and leaves the
     ///     editor open.
@@ -607,9 +793,11 @@ public sealed partial class StyleKitEditorViewModel : ObservableObject
             var kitFolder = parent is null ? _entry.FolderPath : PathHelpers.SafePathCombine(parent, kit.Id);
             var examplesFolder = Path.Combine(kitFolder, StyleKitSerializer.ExamplesFolderName);
             var examples = CopyExamples(examplesFolder, copied);
+            CopyAssets(kitFolder, copied);
 
             var saved = _catalog.Save(kit with { Examples = examples }, _entry.Location);
             DeleteRemovedExamples(examplesFolder);
+            DeleteRemovedAssets(kitFolder);
 
             Saved = true;
             SavedEntry = saved;
@@ -790,7 +978,8 @@ public sealed partial class StyleKitEditorViewModel : ObservableObject
         try
         {
             var examples = string.Join('|', Examples.Select(row => $"{row.FileName}>{row.SourcePath}>{row.IsNew}"));
-            return StyleKitSerializer.Write(BuildKit()) + examples;
+            var assets = string.Join('|', Assets.Select(row => $"{row.FileName}>{row.SourcePath}>{row.IsNew}"));
+            return StyleKitSerializer.Write(BuildKit()) + examples + "#assets#" + assets;
         }
         catch (JsonException)
         {
@@ -856,6 +1045,72 @@ public sealed partial class StyleKitEditorViewModel : ObservableObject
         }
 
         return examples;
+    }
+
+    /// <summary>
+    ///     Copies the asset files that are not in the kit folder yet.
+    /// </summary>
+    /// <param name="kitFolder">The folder of the kit.</param>
+    /// <param name="copied">Receives the full paths of the files that were made.</param>
+    private void CopyAssets(string kitFolder, List<string> copied)
+    {
+        var folder = Path.Combine(kitFolder, StyleKitSerializer.AssetsFolderName);
+
+        // A new file may not take the name of a file that stays; a removed file is deleted after the save, so its name is free
+        var blocked = new HashSet<string>(Assets.Where(row => !row.IsNew).Select(row => row.FileName.Trim()), StringComparer.OrdinalIgnoreCase);
+        foreach (var (relativePath, _, _) in StyleKitSerializer.FindAssets(kitFolder).Where(asset => !_originalAssetNames.Contains(asset.RelativePath)))
+        {
+            blocked.Add(relativePath);
+        }
+
+        foreach (var row in Assets)
+        {
+            var name = row.FileName.Trim();
+            if (row.IsNew && blocked.Contains(name))
+            {
+                name = UniqueExampleName(name, blocked);
+            }
+            else if (!row.IsNew && (SamePath(row.SourcePath, Path.Combine(folder, name)) || !File.Exists(row.SourcePath)))
+            {
+                continue;
+            }
+
+            blocked.Add(name);
+            var destination = PathHelpers.SafePathCombine(folder, name);
+            Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+            File.Copy(row.SourcePath, destination, overwrite: true);
+            copied.Add(destination);
+            if (row.IsNew)
+            {
+                row.FileName = name;
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Deletes the asset files that the kit had and that the user removed. A file that cannot be deleted is logged and
+    ///     left.
+    /// </summary>
+    /// <param name="kitFolder">The folder of the kit.</param>
+    private void DeleteRemovedAssets(string kitFolder)
+    {
+        var folder = Path.Combine(kitFolder, StyleKitSerializer.AssetsFolderName);
+        var kept = new HashSet<string>(Assets.Select(row => row.FileName.Trim()), StringComparer.OrdinalIgnoreCase);
+        foreach (var name in _originalAssetNames.Where(name => !kept.Contains(name)))
+        {
+            try
+            {
+                var file = PathHelpers.SafePathCombine(folder, name);
+                if (File.Exists(file))
+                {
+                    File.Delete(file);
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+            {
+                Log(LogLevel.Warning, $"The asset '{name}' of the style kit '{Id}' could not be deleted: {ex.Message}");
+            }
+        }
     }
 
     /// <summary>

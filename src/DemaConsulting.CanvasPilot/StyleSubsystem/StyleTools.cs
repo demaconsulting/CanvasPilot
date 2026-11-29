@@ -75,17 +75,20 @@ public static class StyleTools
     ///     What <c>style_asset</c> is for and how to call it.
     /// </summary>
     internal const string AssetToolDescription =
-        "Lists the assets of a style kit, which are files such as company logos and icons, or copies one into the open project "
-        + "so a drawing can use it. With no arguments it lists the assets of the kit of the project (kit names another kit by id). "
+        "Lists the assets of a style kit, which are files such as company logos and icons, copies one into the open project "
+        + "so a drawing can use it, or adds one to the kit or removes one from it. With no arguments it lists the assets of the kit of the project (kit names another kit by id). "
         + "With asset (a path from the list) it copies that file into the project folder, to destination (a path relative to the "
-        + "project folder; default: the file name). A file that is already there is never replaced.";
+        + "project folder; default: the file name). A file that is already there is never replaced. "
+        + "action add puts the project file source (a path relative to the project folder) into a kit of the user or of the project, "
+        + "named asset (default: its file name); action remove deletes asset from such a kit after the user confirms. "
+        + "Use add or remove only when the user asked to change the assets of a kit.";
 
     /// <summary>
     ///     The JSON Schema of the arguments of <c>style_asset</c>.
     /// </summary>
     internal const string AssetParametersSchema =
         """
-        {"type":"object","properties":{"kit":{"type":"string","description":"Id of a style kit, to use its assets instead of those of the kit of the project."},"asset":{"type":"string","description":"The asset to copy, as listed. Leave out to list the assets."},"destination":{"type":"string","description":"Where to copy it, relative to the project folder. Default: the file name of the asset."}},"additionalProperties":false}
+        {"type":"object","properties":{"kit":{"type":"string","description":"Id of a style kit, to use its assets instead of those of the kit of the project."},"asset":{"type":"string","description":"The asset to copy, add, or remove, as listed. Leave out to list the assets."},"destination":{"type":"string","description":"Where to copy it, relative to the project folder. Default: the file name of the asset."},"action":{"type":"string","enum":["copy","add","remove"],"description":"copy (default when asset is given) copies an asset into the project; add puts the project file source into the kit; remove deletes an asset from the kit."},"source":{"type":"string","description":"For add: the file of the project to add, relative to the project folder."}},"additionalProperties":false}
         """;
 
     /// <summary>
@@ -178,6 +181,7 @@ public static class StyleTools
     /// <param name="projectFolder">Gives the folder of the open project, or <see langword="null" /> when none is open.</param>
     /// <param name="currentFile">Gives the full path of the picture that is shown, or <see langword="null" /> when none is.</param>
     /// <param name="renderer">Draws the file as a picture.</param>
+    /// <param name="confirm">Asks the user to confirm the removal of an asset, or <see langword="null" /> when nothing asks.</param>
     /// <returns>The tools: <c>style_get</c>, <c>style_check</c>, and <c>style_asset</c>.</returns>
     /// <exception cref="ArgumentNullException">Thrown when an argument is <see langword="null" />.</exception>
     public static IReadOnlyList<KnowledgeTool> CreateAll(
@@ -185,26 +189,28 @@ public static class StyleTools
         IStyleKitCatalog catalog,
         Func<string?> projectFolder,
         Func<string?> currentFile,
-        IImageRenderService renderer)
+        IImageRenderService renderer,
+        Func<string, string, string, Task<bool>>? confirm = null)
     {
-        return [CreateGetTool(active, catalog), CreateCheckTool(active, projectFolder, currentFile, renderer), CreateAssetTool(active, catalog, projectFolder)];
+        return [CreateGetTool(active, catalog), CreateCheckTool(active, projectFolder, currentFile, renderer), CreateAssetTool(active, catalog, projectFolder, confirm)];
     }
 
     /// <summary>
-    ///     Creates the tool that lists the assets of a kit and copies one into the open project.
+    ///     Creates the tool that lists the assets of a kit, copies one into the open project, and adds and removes them.
     /// </summary>
     /// <param name="active">Says which kit the open project uses.</param>
     /// <param name="catalog">Finds a kit by its id and lists the kits that are known.</param>
     /// <param name="projectFolder">Gives the folder of the open project, or <see langword="null" /> when none is open.</param>
+    /// <param name="confirm">Asks the user to confirm the removal of an asset (title, message, button), or <see langword="null" /> when nothing asks, which leaves removal refused.</param>
     /// <returns>The tool.</returns>
-    /// <exception cref="ArgumentNullException">Thrown when an argument is <see langword="null" />.</exception>
-    public static KnowledgeTool CreateAssetTool(IActiveStyle active, IStyleKitCatalog catalog, Func<string?> projectFolder)
+    /// <exception cref="ArgumentNullException">Thrown when an argument other than <paramref name="confirm" /> is <see langword="null" />.</exception>
+    public static KnowledgeTool CreateAssetTool(IActiveStyle active, IStyleKitCatalog catalog, Func<string?> projectFolder, Func<string, string, string, Task<bool>>? confirm = null)
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(projectFolder);
 
-        return new KnowledgeTool(AssetToolName, AssetToolDescription, AssetParametersSchema, argumentsJson => AnswerAsset(argumentsJson, active, catalog, projectFolder));
+        return new KnowledgeTool(AssetToolName, AssetToolDescription, AssetParametersSchema, argumentsJson => AnswerAsset(argumentsJson, active, catalog, projectFolder, confirm));
     }
 
     /// <summary>
@@ -214,18 +220,19 @@ public static class StyleTools
     /// <param name="active">Says which kit the open project uses.</param>
     /// <param name="catalog">Finds a kit by its id.</param>
     /// <param name="projectFolder">Gives the folder of the open project.</param>
+    /// <param name="confirm">Asks the user to confirm a removal, or <see langword="null" />.</param>
     /// <returns>The answer.</returns>
-    private static string AnswerAsset(string? argumentsJson, IActiveStyle active, IStyleKitCatalog catalog, Func<string?> projectFolder)
+    private static string AnswerAsset(string? argumentsJson, IActiveStyle active, IStyleKitCatalog catalog, Func<string?> projectFolder, Func<string, string, string, Task<bool>>? confirm)
     {
         try
         {
-            if (!TryReadObject(argumentsJson, AssetToolName, "kit, asset, or destination", out var root, out var error))
+            if (!TryReadObject(argumentsJson, AssetToolName, "kit, asset, destination, action, or source", out var root, out var error))
             {
                 return error;
             }
 
             var arguments = new Dictionary<string, string>(StringComparer.Ordinal);
-            if (root is { } properties && !TryReadStrings(properties, ["kit", "asset", "destination"], AssetToolName, arguments, out error))
+            if (root is { } properties && !TryReadStrings(properties, ["kit", "asset", "destination", "action", "source"], AssetToolName, arguments, out error))
             {
                 return error;
             }
@@ -236,20 +243,32 @@ public static class StyleTools
                 return kitId is null ? NoActiveKit(active, catalog) : $"No style kit has the id '{Echo(kitId)}'. {KnownKits(catalog)}";
             }
 
+            var action = arguments.GetValueOrDefault("action")?.Trim().ToLowerInvariant();
+            if (action is "add")
+            {
+                return AddAsset(entry, arguments, projectFolder());
+            }
+
             var assets = StyleKitSerializer.FindAssets(entry.FolderPath);
+            if (action is "remove")
+            {
+                return RemoveAsset(entry, arguments.GetValueOrDefault("asset"), assets, confirm);
+            }
+
+            if (action is not (null or "copy" or "list"))
+            {
+                return $"Error: action must be copy, add, or remove, not '{Echo(action)}'.";
+            }
+
             if (!arguments.TryGetValue("asset", out var wanted))
             {
                 return assets.Count == 0
-                    ? $"The style kit '{entry.Kit.Id}' has no assets. The user can add files to the {StyleKitSerializer.AssetsFolderName} folder of the kit."
+                    ? $"The style kit '{entry.Kit.Id}' has no assets. Add one with {AssetToolName} and action add, or the user can add files in the Style Kits window."
                     : $"Assets of the style kit '{entry.Kit.Id}' ({assets.Count}); copy one with {AssetToolName} and asset:\n"
                       + string.Concat(assets.Select(asset => $"- {asset.RelativePath} ({Math.Max(1, asset.Length / 1024)} KB)\n"));
             }
 
-            // The name may come with the folder prefix or with backslashes
-            var name = wanted.Replace('\\', '/');
-            var prefix = StyleKitSerializer.AssetsFolderName + "/";
-            name = name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ? name[prefix.Length..] : name;
-            var match = assets.FirstOrDefault(asset => string.Equals(asset.RelativePath, name, StringComparison.OrdinalIgnoreCase));
+            var match = FindAsset(assets, wanted);
             if (match.FullPath is null)
             {
                 return $"Error: the style kit '{entry.Kit.Id}' has no asset '{Echo(wanted)}'. Call {AssetToolName} with no arguments to list its assets.";
@@ -268,6 +287,178 @@ public static class StyleTools
             // The tool answers an assistant, which can recover from a message but not from an exception
             return $"Error: the tool could not answer ({ex.GetType().Name}).";
         }
+    }
+
+    /// <summary>
+    ///     Finds an asset by the name that an assistant gave, which may come with the folder prefix or with backslashes.
+    /// </summary>
+    /// <param name="assets">The assets of the kit.</param>
+    /// <param name="wanted">The name.</param>
+    /// <returns>The asset, whose full path is <see langword="null" /> when there is none by that name.</returns>
+    private static (string RelativePath, string FullPath, long Length) FindAsset(List<(string RelativePath, string FullPath, long Length)> assets, string wanted)
+    {
+        var name = NormalizeAssetName(wanted);
+        return assets.FirstOrDefault(asset => string.Equals(asset.RelativePath, name, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    ///     Makes the name of an asset use forward slashes and leaves out the <c>assets/</c> prefix.
+    /// </summary>
+    /// <param name="wanted">The name as given.</param>
+    /// <returns>The name inside the <c>assets</c> folder.</returns>
+    private static string NormalizeAssetName(string wanted)
+    {
+        var name = wanted.Trim().Replace('\\', '/');
+        var prefix = StyleKitSerializer.AssetsFolderName + "/";
+        return name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ? name[prefix.Length..] : name;
+    }
+
+    /// <summary>
+    ///     Says why the assets of a kit cannot be changed, or gives nothing when they can: a kit of the user or of the project.
+    /// </summary>
+    /// <param name="entry">The kit.</param>
+    /// <returns>The reason as an error answer, or <see langword="null" />.</returns>
+    private static string? WhyAssetsAreFixed(StyleKitEntry entry)
+    {
+        return entry.IsReadOnly || entry.Location is not (StyleKitLocation.User or StyleKitLocation.Project)
+            ? $"Error: the style kit '{entry.Kit.Id}' comes with the program or is shared, so its assets cannot be changed. Make a copy with style_save and basedOn first."
+            : null;
+    }
+
+    /// <summary>
+    ///     Puts a file of the project into the assets of a kit, without replacing an asset.
+    /// </summary>
+    /// <param name="entry">The kit.</param>
+    /// <param name="arguments">The arguments of the call.</param>
+    /// <param name="projectFolder">The folder of the open project, or <see langword="null" />.</param>
+    /// <returns>The answer.</returns>
+    private static string AddAsset(StyleKitEntry entry, Dictionary<string, string> arguments, string? projectFolder)
+    {
+        if (WhyAssetsAreFixed(entry) is { } fixedReason)
+        {
+            return fixedReason;
+        }
+
+        if (string.IsNullOrWhiteSpace(projectFolder))
+        {
+            return "Error: no project is open, so there is no file to add.";
+        }
+
+        if (!arguments.TryGetValue("source", out var source))
+        {
+            return "Error: action add needs source, the file of the project to add, relative to the project folder.";
+        }
+
+        string full;
+        try
+        {
+            full = Path.GetFullPath(PathHelpers.SafePathCombine(projectFolder, source));
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return $"Error: '{Echo(source)}' is not a path inside the project folder.";
+        }
+
+        var root = Path.GetFullPath(projectFolder);
+        if (!File.Exists(full) || LeavesTheProject(root, full))
+        {
+            return $"Error: '{Echo(source)}' is not a file of the project.";
+        }
+
+        var info = new FileInfo(full);
+        if (info.Length > StyleKitSerializer.MaxExampleBytes)
+        {
+            return $"Error: '{Echo(source)}' is larger than {StyleKitSerializer.MaxExampleBytes / (1024 * 1024)} MiB, which is the limit of an asset.";
+        }
+
+        var name = NormalizeAssetName(arguments.GetValueOrDefault("asset") ?? Path.GetFileName(full));
+        if (name.Length == 0 || name.Split('/').Any(part => part.Length == 0 || part.StartsWith('.')))
+        {
+            return $"Error: '{Echo(name)}' is not a name for an asset. Use a file name, with folders if needed, that does not start with a dot.";
+        }
+
+        var assetsFolder = Path.Combine(entry.FolderPath, StyleKitSerializer.AssetsFolderName);
+        string destination;
+        try
+        {
+            destination = PathHelpers.SafePathCombine(assetsFolder, name);
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return $"Error: '{Echo(name)}' is not a name for an asset.";
+        }
+
+        var existing = StyleKitSerializer.FindAssets(entry.FolderPath);
+        if (File.Exists(destination) || Directory.Exists(destination) || existing.Any(asset => string.Equals(asset.RelativePath, name, StringComparison.OrdinalIgnoreCase)))
+        {
+            return $"Error: the style kit '{entry.Kit.Id}' already has an asset '{Echo(name)}' and it is not replaced. Choose another name with asset.";
+        }
+
+        if (existing.Count >= StyleKitSerializer.MaxAssets)
+        {
+            return $"Error: a kit may have {StyleKitSerializer.MaxAssets} assets, and this one has that many.";
+        }
+
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+            File.Copy(full, destination, overwrite: false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return $"Error: the asset could not be added: {ex.Message}";
+        }
+
+        return $"Added '{Path.GetRelativePath(root, full).Replace('\\', '/')}' to the style kit '{entry.Kit.Id}' as the asset '{name}'.";
+    }
+
+    /// <summary>
+    ///     Deletes an asset of a kit after the user confirms.
+    /// </summary>
+    /// <param name="entry">The kit.</param>
+    /// <param name="wanted">The name of the asset, or <see langword="null" />.</param>
+    /// <param name="assets">The assets of the kit.</param>
+    /// <param name="confirm">Asks the user to confirm, or <see langword="null" />.</param>
+    /// <returns>The answer.</returns>
+    private static string RemoveAsset(StyleKitEntry entry, string? wanted, List<(string RelativePath, string FullPath, long Length)> assets, Func<string, string, string, Task<bool>>? confirm)
+    {
+        if (WhyAssetsAreFixed(entry) is { } fixedReason)
+        {
+            return fixedReason;
+        }
+
+        if (wanted is null)
+        {
+            return "Error: action remove needs asset, the name of the asset to remove.";
+        }
+
+        var match = FindAsset(assets, wanted);
+        if (match.FullPath is null)
+        {
+            return $"Error: the style kit '{entry.Kit.Id}' has no asset '{Echo(wanted)}'. Call {AssetToolName} with no arguments to list its assets.";
+        }
+
+        if (confirm is null)
+        {
+            return "Error: removing an asset needs the user to confirm, and nothing can ask here. Ask the user to remove it in the Style Kits window.";
+        }
+
+        var message = $"Remove the asset '{match.RelativePath}' from the style kit '{entry.Kit.Name}'? The file is deleted.";
+        if (!Task.Run(() => confirm("Remove Asset", message, "Remove")).GetAwaiter().GetResult())
+        {
+            return "The user did not confirm, so nothing was removed.";
+        }
+
+        try
+        {
+            File.Delete(match.FullPath);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return $"Error: the asset could not be removed: {ex.Message}";
+        }
+
+        return $"Removed the asset '{match.RelativePath}' from the style kit '{entry.Kit.Id}'.";
     }
 
     /// <summary>

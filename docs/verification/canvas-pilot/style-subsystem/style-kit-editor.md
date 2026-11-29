@@ -36,7 +36,7 @@ windowing system is required.
 - Examples that are added and removed change no file until the save, the save copies the added files and deletes the
   removed ones and the style file names what is left with its captions, a name that is in use gets a number and no file
   is overwritten, a file that is missing or too large is not added and the reason is said, and a save that fails removes
-  what it copied and keeps the editor open.
+  what it copied and keeps the editor open. Assets are changed in the same way, and each asset shows a preview.
 - Canceling leaves every file as it was.
 - A kit that is read only and missing arguments are refused.
 - The window has a tab for each part of a kit that shows it; Save is off while a color is not a color and the error is
@@ -96,6 +96,11 @@ used twice (ignoring case) are errors; a fixed size is built as the kit expects.
 is removed; the folder still has its two files and the editor is changed; after the save the folder has the first file
 and the new one, the kit file names both with their captions, and the file that the user chose is still where it was.
 This scenario is tested by `StyleKitEditor_Examples_AddAndRemove_ChangeTheFilesOnlyWhenSaved`.
+
+**StyleKitEditor_Assets_AddAndRemove_ChangeTheFilesOnlyWhenSaved**: A kit with two assets, one in a folder, gets one
+file added (and one that is missing, whose reason is said) and the one in the folder removed; the folder is unchanged
+and the editor is changed; after the save the folder has the kept asset and the new one. Each of the three assets has
+its preview drawn. This scenario is tested by `StyleKitEditor_Assets_AddAndRemove_ChangeTheFilesOnlyWhenSaved`.
 
 **StyleKitEditor_Cancel_AfterEdits_LeavesTheDiskUntouched**: After changes, an added file, and a removed example, Cancel
 leaves every file of the kit folder with its text, says that nothing was saved, and asks to close once. This scenario is

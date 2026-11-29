@@ -15,8 +15,9 @@ has no state and no user interface.
 #### Data Model
 
 - `GetToolName` is `style_get`, `CheckToolName` is `style_check`, and `AssetToolName` is `style_asset`.
-- `style_asset` takes the optional strings `kit`, `asset` (a path from the list), and `destination` (relative to the
-  project folder; default the file name of the asset); the schema is an object that allows no other property.
+- `style_asset` takes the optional strings `kit`, `asset` (a path from the list), `destination` (relative to the
+  project folder; default the file name of the asset), `action` (`copy`, `add`, or `remove`), and `source` (for `add`, a
+  file of the project); the schema is an object that allows no other property.
 - `style_get` takes the optional strings `kit` (the id of a kit) and `section` (one of `palette`, `fonts`, `mermaid`,
   `vegaLite`, `notes`, `presets`, `examples`); the schema is an object that allows no other property.
 - `style_check` takes the optional string `path` (relative to the project folder, or a full path inside it) and the
@@ -43,8 +44,12 @@ sorted by path, not hidden, not links or in linked folders, at most 16 MiB each,
 so a copy of a kit copies them too. With no `asset` it answers with the list, or says that the kit has none. With
 `asset` (the folder prefix and either slash are accepted; the match ignores case) it copies the file into the project:
 the destination is joined with `PathHelpers.SafePathCombine`, may not be in the data folder, may not exist (nothing is
-replaced), and the nearest existing folder on its way may not be a link that leads out of the project. A missing
-project, kit, or asset is answered with a message.
+replaced), and the nearest existing folder on its way may not be a link that leads out of the project. With `action`
+`add` it copies the project file `source` into the `assets` folder of a kit of the user or of the project (never one
+that comes with the program or is shared), under `asset` or the file name, refusing an existing asset, a name that
+starts with a dot in any part, a file larger than 16 MiB, a file outside the project, and a kit that has 200 assets.
+With `remove` it asks the user through the function it was given (refused when there is none) and deletes the file only
+when the user confirms. A missing project, kit, or asset is answered with a message.
 
 **style_check**: The steps, each ending the call with a message when it fails:
 

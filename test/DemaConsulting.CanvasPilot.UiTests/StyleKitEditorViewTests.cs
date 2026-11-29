@@ -105,7 +105,7 @@ public sealed class StyleKitEditorViewTests : IDisposable
         var radius = SettingsUiHelpers.Find<NumericUpDown>(window, "StyleEditorRadiusBox").Value;
 
         // Assert
-        Assert.Equal(["General", "Palette", "Type and shape", "Mermaid and Vega-Lite", "Guidance", "Sizes", "Examples"], headers);
+        Assert.Equal(["General", "Palette", "Type and shape", "Mermaid and Vega-Lite", "Guidance", "Sizes", "Examples", "Assets"], headers);
         Assert.Equal("Poster", name);
         Assert.Equal("poster", id);
         Assert.Equal(3, palette.ItemCount);

@@ -434,6 +434,45 @@ public sealed class StyleToolsTests : IDisposable
     }
 
     /// <summary>
+    ///     Validates that <c>style_asset</c> adds a file of the project to a kit of the user without replacing an asset, removes
+    ///     an asset only when the user confirms, and changes no kit that comes with the program.
+    /// </summary>
+    [Fact]
+    public async Task StyleTools_Asset_AddAndRemove_ChangeOnlyKitsOfTheUserAndAskBeforeRemoving()
+    {
+        // Arrange: a kit of the user, a kit of the program, and a logo in the project
+        var mine = StyleKitPlaces.WriteKit(_places.User, StyleKitPlaces.Kit("mine"));
+        StyleKitPlaces.WriteKit(_places.BuiltIn, StyleKitPlaces.Kit("shipped"));
+        await File.WriteAllTextAsync(Path.Combine(_project, "logo.svg"), WhiteSvg, Ct);
+        _places.Catalog = _places.CreateCatalog();
+        await _places.Catalog.RefreshAsync(Ct);
+        var answers = new Queue<bool>([false, true]);
+        var tool = StyleTools.CreateAssetTool(_active, _places.Catalog, () => _project, (_, _, _) => Task.FromResult(answers.Dequeue()));
+
+        // Act
+        var added = tool.Invoke("{\"action\":\"add\",\"kit\":\"mine\",\"source\":\"logo.svg\",\"asset\":\"brand/logo.svg\"}");
+        var again = tool.Invoke("{\"action\":\"add\",\"kit\":\"mine\",\"source\":\"logo.svg\",\"asset\":\"brand/logo.svg\"}");
+        var shipped = tool.Invoke("{\"action\":\"add\",\"kit\":\"shipped\",\"source\":\"logo.svg\"}");
+        var outside = tool.Invoke("{\"action\":\"add\",\"kit\":\"mine\",\"source\":\"..\\\\x.svg\"}");
+        var declined = tool.Invoke("{\"action\":\"remove\",\"kit\":\"mine\",\"asset\":\"brand/logo.svg\"}");
+        var stillThere = File.Exists(Path.Combine(mine, "assets", "brand", "logo.svg"));
+        var removed = tool.Invoke("{\"action\":\"remove\",\"kit\":\"mine\",\"asset\":\"brand/logo.svg\"}");
+        var noAsking = StyleTools.CreateAssetTool(_active, _places.Catalog, () => _project).Invoke("{\"action\":\"remove\",\"kit\":\"mine\",\"asset\":\"x\"}");
+
+        // Assert
+        Assert.StartsWith("Added 'logo.svg'", added, StringComparison.Ordinal);
+        Assert.Contains("already has an asset", again, StringComparison.Ordinal);
+        Assert.Contains("cannot be changed", shipped, StringComparison.Ordinal);
+        Assert.StartsWith("Error:", outside, StringComparison.Ordinal);
+        Assert.Contains("did not confirm", declined, StringComparison.Ordinal);
+        Assert.True(stillThere);
+        Assert.StartsWith("Removed the asset 'brand/logo.svg'", removed, StringComparison.Ordinal);
+        Assert.False(File.Exists(Path.Combine(mine, "assets", "brand", "logo.svg")));
+        Assert.StartsWith("Error:", noAsking, StringComparison.Ordinal);
+        Assert.False(Directory.Exists(Path.Combine(_places.BuiltIn, "shipped", "assets")));
+    }
+
+    /// <summary>
     ///     Validates that a kit without assets says so.
     /// </summary>
     [Fact]

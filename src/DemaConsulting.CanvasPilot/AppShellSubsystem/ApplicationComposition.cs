@@ -424,7 +424,8 @@ public sealed class ApplicationComposition : IDisposable
                 styleCatalog,
                 () => projects.Current?.FolderPath,
                 () => preview.CurrentImage?.SourcePath,
-                renderer),
+                renderer,
+                (title, message, button) => pickerOwner?.ConfirmFromAgentAsync(title, message, button) ?? Task.FromResult(false)),
             StyleKitSaveTool.Create(
                 styleCatalog,
                 styleSelection,
