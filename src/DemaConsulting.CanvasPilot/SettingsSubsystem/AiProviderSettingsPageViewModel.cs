@@ -339,6 +339,11 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
     private string _copilotCliPath = string.Empty;
 
     /// <summary>
+    ///     GitHub token text as typed; empty to use the sign-in that the Copilot runtime finds itself.
+    /// </summary>
+    [ObservableProperty]
+    private string _gitHubToken = string.Empty;
+    /// <summary>
     ///     The answer of the last connection check, or the text that says that one runs, or an empty string.
     /// </summary>
     [ObservableProperty]
@@ -563,6 +568,7 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
             OllamaEndpoint = ai.OllamaEndpoint;
             UnrestrictedAgentTools = ai.UnrestrictedAgentTools;
             CopilotCliPath = ai.CopilotCliPath;
+            GitHubToken = ai.GitHubToken;
             UpdateModelPresentation(reconcile: false);
         }
         finally
@@ -604,6 +610,7 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
                 OllamaEndpoint = endpoint,
                 UnrestrictedAgentTools = UnrestrictedAgentTools,
                 CopilotCliPath = cliPath,
+                GitHubToken = GitHubToken.Trim(),
             },
         };
     }
@@ -632,7 +639,7 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
 
         // An answer about other entries is not an answer about these
         if (e.PropertyName is nameof(SelectedProvider) or nameof(ModelName) or nameof(ContextWindowText)
-            or nameof(OllamaEndpoint) or nameof(CopilotCliPath) or nameof(SelectedReasoningEffort)
+            or nameof(OllamaEndpoint) or nameof(CopilotCliPath) or nameof(GitHubToken) or nameof(SelectedReasoningEffort)
             or nameof(SelectedContextTier))
         {
             ForgetCheck();
@@ -653,7 +660,7 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
                 StartModelLoad(refresh: false, debounce: false);
             }
             else if ((e.PropertyName is nameof(OllamaEndpoint) && IsOllamaSelected)
-                     || (e.PropertyName is nameof(CopilotCliPath) && IsCopilotSelected))
+                     || ((e.PropertyName == nameof(CopilotCliPath) || e.PropertyName == nameof(GitHubToken)) && IsCopilotSelected))
             {
                 StartModelLoad(refresh: false, debounce: true);
             }
@@ -765,6 +772,7 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
             Provider = SelectedProvider.Value,
             OllamaEndpoint = OllamaEndpoint,
             CopilotCliPath = CopilotCliPath.Trim(),
+            GitHubToken = GitHubToken.Trim(),
         };
         IsLoadingModels = true;
         ModelListMessage = LoadingModelsText;

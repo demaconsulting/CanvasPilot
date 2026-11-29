@@ -73,6 +73,11 @@ its source, the path of the request as the CLI, the folder of the starter, the l
 provider, no host, and the sign-in of the Copilot CLI allowed. This
 scenario is tested by `CopilotRuntimeStarter_StartAsync_InstalledCli_PassesThePathTheFolderAndNoToken`.
 
+**CopilotRuntimeStarter_StartAsync_RequestHasAToken_PassesItAndOtherTokenReplacesTheRuntime**: Three requests for the
+same CLI and folder with the tokens " first ", "first", and "second". Two runtimes are started: the second request
+shares the first, and the third replaces it. The options of the two starts carry the tokens "first" and "second". This
+scenario is tested by `CopilotRuntimeStarter_StartAsync_RequestHasAToken_PassesItAndOtherTokenReplacesTheRuntime`.
+
 **CopilotRuntimeStarter_StartAsync_RuntimeSignedIn_TheSourceCarriesTheSignIn**: A runtime that signed in as `octocat` on
 `https://github.com` through the Copilot CLI. The answer of the start carries that sign-in on its source of agents,
 unchanged. This scenario is tested by `CopilotRuntimeStarter_StartAsync_RuntimeSignedIn_TheSourceCarriesTheSignIn`.

@@ -122,6 +122,12 @@ public sealed record AiProviderSettings
     public string CopilotCliPath { get; init; } = string.Empty;
 
     /// <summary>
+    ///     Gets the GitHub token that signs in the Copilot runtime, or an empty string to use the sign-in that the runtime
+    ///     finds itself. It lets the user choose one of several accounts.
+    /// </summary>
+    public string GitHubToken { get; init; } = string.Empty;
+
+    /// <summary>
     ///     Determines whether a text is an absolute <c>http</c> or <c>https</c> URL usable as an Ollama endpoint.
     /// </summary>
     /// <param name="endpoint">The text to check.</param>

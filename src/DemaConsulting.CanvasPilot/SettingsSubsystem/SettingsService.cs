@@ -235,6 +235,7 @@ public sealed class SettingsService : ISettingsService
                     ? ai.OllamaEndpoint.Trim()
                     : AiProviderSettings.DefaultOllamaEndpoint,
                 CopilotCliPath = ai.CopilotCliPath?.Trim() ?? string.Empty,
+                GitHubToken = ai.GitHubToken?.Trim() ?? string.Empty,
             },
             Speech = speech with
             {

@@ -169,6 +169,12 @@ public sealed record CopilotStartRequest(string CliPath, Version CliVersion)
     ///     Gets the logger that a started runtime writes to, which records metadata only, or <see langword="null" /> for none.
     /// </summary>
     public ILogger? Logger { get; init; }
+
+    /// <summary>
+    ///     Gets the GitHub token that signs in the runtime, or <see langword="null" /> or empty for the sign-in that the
+    ///     runtime finds itself. The token is never logged.
+    /// </summary>
+    public string? GitHubToken { get; init; }
 }
 
 /// <summary>

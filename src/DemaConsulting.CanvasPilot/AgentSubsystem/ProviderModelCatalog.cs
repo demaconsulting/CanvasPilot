@@ -178,7 +178,7 @@ public sealed class ProviderModelCatalog : IProviderModelSource
         }
 
         // The one shared runtime; a runtime that cannot start gives its own sentence
-        var started = await _starter.StartAsync(new CopilotStartRequest(cli.Path, cli.Version), cancellationToken).ConfigureAwait(false);
+        var started = await _starter.StartAsync(new CopilotStartRequest(cli.Path, cli.Version) { GitHubToken = settings.GitHubToken }, cancellationToken).ConfigureAwait(false);
         if (started.Status != CopilotStartStatus.Started)
         {
             return ProviderModelList.Failed(started.Message);

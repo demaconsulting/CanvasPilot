@@ -18,17 +18,19 @@ sections:
                 title: >-
                   The CopilotRuntimeStarter shall start the runtime of the AI library on the installed Copilot CLI at the
                   full path of the request, with the data folder of the request (or the one that the starter was made
-                  with, or the folder of the application below the local data of the user), the logger of the request, no
-                  token, no token provider, no GitHub host, and the sign-in of the Copilot CLI allowed, and shall never
+                  with, or the folder of the application below the local data of the user), the logger of the request, the
+                  token of the request when it has one (trimmed) and no token otherwise, no token provider, no GitHub host,
+                  and the sign-in of the Copilot CLI allowed, and shall never
                   choose the runtime that the AI library could bundle.
                 justification: |
                   The user installs and signs in to the Copilot CLI, so the application runs that file and no other. The
-                  data folder is chosen by the application and is never a place in a project. The application has no token
-                  field and no login screen: the runtime signs in from the environment of the application, from the sign-in
-                  of the Copilot CLI itself, or from the GitHub CLI, so no secret passes through the starter.
+                  data folder is chosen by the application and is never a place in a project. Without a token the runtime
+                  signs in from the environment of the application, from the sign-in of the Copilot CLI itself, or from the
+                  GitHub CLI; a user with several accounts can enter the token of one in the settings to choose it.
                 tests:
                   - CopilotRuntimeStarter_Constants_Rule_AreTheDocumentedSentences
                   - CopilotRuntimeStarter_StartAsync_InstalledCli_PassesThePathTheFolderAndNoToken
+                  - CopilotRuntimeStarter_StartAsync_RequestHasAToken_PassesItAndOtherTokenReplacesTheRuntime
                   - CopilotRuntimeStarter_StartAsync_RequestNamesAFolder_TheFolderOfTheRequestIsUsed
                   - CopilotRuntimeStarter_StartAsync_NoFolderAnywhere_UsesTheApplicationFolder
                   - CopilotRuntimeStarter_StartAsync_BadArguments_AreRefused

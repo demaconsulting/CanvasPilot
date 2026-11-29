@@ -99,7 +99,7 @@ public sealed partial class CopilotRuntimeStarter : ICopilotRuntimeStarter, IAsy
     /// <summary>
     ///     The CLI and the folder of the running runtime, which tell whether a request is served by it.
     /// </summary>
-    private (string CliPath, string DataDirectory)? _key;
+    private (string CliPath, string DataDirectory, string Token)? _key;
 
     /// <summary>
     ///     Whether the starter was disposed.
@@ -140,7 +140,7 @@ public sealed partial class CopilotRuntimeStarter : ICopilotRuntimeStarter, IAsy
         {
             options = new CopilotRuntimeOptions(
                 dataDirectory,
-                gitHubToken: null,
+                gitHubToken: string.IsNullOrWhiteSpace(request.GitHubToken) ? null : request.GitHubToken.Trim(),
                 logger: request.Logger,
                 runtimeSource: CopilotRuntimeSource.InstalledCli,
                 cliPath: request.CliPath);
@@ -155,7 +155,7 @@ public sealed partial class CopilotRuntimeStarter : ICopilotRuntimeStarter, IAsy
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
 
-            var key = (options.CliPath ?? request.CliPath, options.DataDirectory);
+            var key = (options.CliPath ?? request.CliPath, options.DataDirectory, Token: request.GitHubToken?.Trim() ?? string.Empty);
             if (_source is not null && _key == key)
             {
                 return new CopilotStartResult(CopilotStartStatus.Started, StartedMessage(request), _source);

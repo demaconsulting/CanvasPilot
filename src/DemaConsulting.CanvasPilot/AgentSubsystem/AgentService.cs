@@ -863,7 +863,8 @@ public sealed class AgentService : IAgentService
             settings.ContextTier?.Trim() ?? string.Empty,
             settings.OllamaEndpoint?.Trim() ?? string.Empty,
             settings.ContextWindowTokens,
-            settings.CopilotCliPath?.Trim() ?? string.Empty);
+            settings.CopilotCliPath?.Trim() ?? string.Empty,
+            settings.GitHubToken?.Trim() ?? string.Empty);
     }
 
     /// <summary>
