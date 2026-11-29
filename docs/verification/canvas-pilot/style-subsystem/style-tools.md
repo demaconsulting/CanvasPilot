@@ -110,3 +110,23 @@ answered with a message; a null tolerance is the same as none. This scenario is 
 one with half in another color fails with 50 percent off the palette and names the color; a file that is not a picture
 is answered with a message that it could not be drawn. This scenario is tested by
 `StyleTools_Check_RealRender_PassesOnAndFailsOffThePalette`.
+
+**StyleKitSaveTool_Invoke_NewKitConfirmed_SavesItAndUsesIt**: A new kit is written to the project with a normalized
+palette and an id made from its name, and a second yes makes it the style of the project. This scenario is tested by
+`StyleKitSaveTool_Invoke_NewKitConfirmed_SavesItAndUsesIt`.
+
+**StyleKitSaveTool_Invoke_NotConfirmed_SavesNothing**: When the user says no, no kit is written. This scenario is tested
+by `StyleKitSaveTool_Invoke_NotConfirmed_SavesNothing`.
+
+**StyleKitSaveTool_Invoke_UpdateOfUserKit_MergesPaletteAndKeepsLocation**: An update changes only what was given, merges
+the palette, and keeps the kit in the place it was in. This scenario is tested by
+`StyleKitSaveTool_Invoke_UpdateOfUserKit_MergesPaletteAndKeepsLocation`.
+
+**StyleKitSaveTool_Invoke_ReadOnlyKit_RefusesThenSavesACopy**: A kit that comes with the program is refused with how to
+save a copy, stays as it was, and a call with `basedOn` saves a changed copy. This scenario is tested by
+`StyleKitSaveTool_Invoke_ReadOnlyKit_RefusesThenSavesACopy`.
+
+**StyleKitSaveTool_Invoke_BadArguments_AnswersAnErrorWithoutAsking**: Missing name or palette, a color that is not a
+color, a palette without the required roles, an unknown id, and text that is not JSON are each answered with an error,
+and the user is asked nothing. This scenario is tested by
+`StyleKitSaveTool_Invoke_BadArguments_AnswersAnErrorWithoutAsking`.

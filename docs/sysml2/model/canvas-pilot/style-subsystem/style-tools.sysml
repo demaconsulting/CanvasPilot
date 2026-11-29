@@ -12,9 +12,13 @@ package CanvasPilot_StyleTools {
         doc /* Describes the tools style_get and style_check as plain values with a function from the arguments as text to an answer as text: style_get gives the guidance or one section of a kit, and style_check draws a picture file that is confined to the folder of the open project and checks it against the palette of the kit of the project; no tool throws. */
 
         metadata info : SoftwareInfo {
-            sourceFiles = ("src/DemaConsulting.CanvasPilot/StyleSubsystem/StyleTools.cs");
+            sourceFiles = (
+                "src/DemaConsulting.CanvasPilot/StyleSubsystem/StyleTools.cs",
+                "src/DemaConsulting.CanvasPilot/StyleSubsystem/StyleKitSaveTool.cs"
+            );
             testFiles = (
                 "test/DemaConsulting.CanvasPilot.Tests/StyleSubsystem/StyleToolsTests.cs",
+                "test/DemaConsulting.CanvasPilot.Tests/StyleSubsystem/StyleKitSaveToolTests.cs",
                 "test/DemaConsulting.CanvasPilot.Tests/StyleSubsystem/StyleSubsystemFakes.cs"
             );
             designFiles = ("docs/design/canvas-pilot/style-subsystem/style-tools.md");

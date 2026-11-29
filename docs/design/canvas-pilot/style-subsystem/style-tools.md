@@ -58,6 +58,22 @@ the name is not case sensitive; a name that is not a section is answered with th
 5. **Check.** `StyleChecker.Check` with the picture, the active kit, and the tolerance, and the answer is
    `StyleCheckReport.ToText` with the name of the file.
 
+**style_save** (in `StyleKitSaveTool.cs`, a part of this unit): creates a kit or updates one, from values that the
+assistant read out of brand material (the sight of its model reads logos, color images, documents, and pictures; the
+unit parses no image). It takes `name`, `description`, `palette` (role to `#RRGGBB`, normalized to upper case), `fonts`,
+`strokeWidth`, `cornerRadius`, `spacing`, `notes`, `do`, `dont`, `sizePresets`, and `target` (`project`, the default, or
+`user`). With `id` it updates a kit of the project or of the user: the palette entries given are merged, the other parts
+given replace the old ones, and the kit stays where it is. With `basedOn` it starts from a copy of another kit; a kit
+that comes with the program or is shared is read only, so `id` of such a kit is answered with the way to call again with
+`basedOn` and a name, and the copy is made with `IStyleKitCatalog.Duplicate` (which keeps the example files) and then
+written with the changes. A new kit gets an id made from its name that no known kit has. The kit is checked with
+`StyleKitSerializer.Validate`; an error is answered with the list of errors. Then the user is shown a summary (the
+place, the colors with their roles, the fonts, the shape numbers, the sizes, and the advice) through a function that the
+composition gives, which asks with the dialog of the main window on the thread of the user interface; only a yes writes
+the kit, with `IStyleKitCatalog.Save`. After the save, a second question asks whether the project should use the kit,
+and a yes calls `IActiveStyle.SetActiveAsync`. Like `style_check`, it waits for the user and must never be called from
+the thread of the user interface.
+
 **Never throws.** Every call is wrapped so that an exception other than running out of memory is answered with
 `Error: the tool could not answer ({type}).`; every other mistake of the caller is answered with a message that starts
 with `Error:` (for `style_check`) or says what is missing (for `style_get`). A long argument is cut to 80 characters

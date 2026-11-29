@@ -1681,7 +1681,9 @@ reviews:
       - "docs/design/canvas-pilot/style-subsystem/style-tools.md"
       - "docs/verification/canvas-pilot/style-subsystem/style-tools.md"
       - "src/**/StyleSubsystem/StyleTools.cs"
+      - "src/**/StyleSubsystem/StyleKitSaveTool.cs"
       - "test/**/StyleSubsystem/StyleToolsTests.cs"
+      - "test/**/StyleSubsystem/StyleKitSaveToolTests.cs"
       - "test/**/StyleSubsystem/StyleSubsystemFakes.cs"
 
   - id: CanvasPilot-Style-BuiltInStyleKits

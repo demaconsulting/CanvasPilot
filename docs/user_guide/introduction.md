@@ -1205,10 +1205,24 @@ reason the examples of the kits set every color.
 ## What the Copilot Does With a Kit
 
 The AI copilot is given the style of the project's kit as a short block of text (the palette, fonts, shapes, and advice,
-and the paths of the example images, which it can look at), and two tools, one to read the style and one to check a
-picture of the project against the palette. The text of a kit is given to it as data and not as instructions, and its
-length is limited. Nothing about the kit is sent to a provider until you send a message and the provider works (see
-*Setting Up an AI Provider*). You can see the text in the Style Kits window under **What an assistant is given**.
+and the paths of the example images, which it can look at), and three tools, one to read the style, one to check a
+picture of the project against the palette, and one to create or update a kit after you confirm it. The text of a kit is
+given to it as data and not as instructions, and its length is limited. Nothing about the kit is sent to a provider
+until you send a message and the provider works (see *Setting Up an AI Provider*). You can see the text in the Style
+Kits window under **What an assistant is given**.
+
+## Asking the Copilot to Make or Change a Kit
+
+You can ask the copilot to make a kit from brand material: attach a logo, a picture of the brand colors, a page of a
+brand guide, or a picture you already like, or just describe the look in words. The copilot reads the colors and fonts
+(it uses the sight of its model, so a model that cannot see pictures needs the colors typed) and proposes a kit. A
+window then shows what the kit will hold (its colors, fonts, shape numbers, and sizes), and **nothing is saved until you
+choose Save**. A new kit is saved in the project; ask for it in **My kits** to keep it for every project. Afterwards the
+copilot asks whether the project should use the kit.
+
+You can also ask it to change a kit of the project or of **My kits**, such as a new accent color. The kits that come
+with the program and the kits that a team shares are never changed: the copilot saves a changed copy under a new name
+instead. A kit it makes opens in the Style Kits window like any other, where you can edit and export it.
 
 ## Checks That Only a Person Can Do
 
