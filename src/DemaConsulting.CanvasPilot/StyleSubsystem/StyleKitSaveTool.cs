@@ -56,7 +56,8 @@ public static class StyleKitSaveTool
     /// </summary>
     internal const string Description =
         "Creates a style kit, or updates one, from brand material that you have read (logos, color images, documents, pictures) "
-        + "or from the user's description. The user is shown the colors, fonts, and sizes and must confirm before anything is saved. "
+        + "or from the user's description. Call it ONLY when the user has asked you to create or change a style kit; never to prepare "
+        + "for another task. If the project has no kit and brand material is attached, offer to make one and wait for a yes. The user is shown the colors, fonts, and sizes and must confirm before anything is saved. "
         + "To create, give name and palette (background, text, and primary are required; colors are #RRGGBB). To update, give id "
         + "of a kit of the project or of the user and only the parts to change; palette entries are merged, other lists are replaced. "
         + "A built-in or shared kit cannot be changed: call again with basedOn set to its id and a name to save a changed copy. "
