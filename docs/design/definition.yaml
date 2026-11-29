@@ -127,6 +127,7 @@ input-files:
   - docs/design/ots/canvasnet.md
   - docs/design/ots/communitytoolkit-mvvm.md
   - docs/design/ots/helpcards.md
+  - docs/design/ots/docdown.md
   - docs/design/ots/copilot-sdk.md
   - docs/design/ots/extensions-ai.md
   - docs/design/ots/fileassert.md

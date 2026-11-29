@@ -326,11 +326,11 @@ public sealed class AgentInstructionsTests
 
     /// <summary>
     ///     Validates the size of the tool text: the names, words, and schemas of the drawing knowledge tool, the two style
-    ///     tools, and the four project tools together are at most 7,000 characters, measured on the functions that the
+    ///     tools, the four project tools, and the two document tools together are at most 9,000 characters, measured on the functions that the
     ///     registry builds.
     /// </summary>
     [Fact]
-    public void AgentInstructions_ToolSchemas_AllToolsOfTheCopilot_FitSevenThousandCharacters()
+    public void AgentInstructions_ToolSchemas_AllToolsOfTheCopilot_FitNineThousandCharacters()
     {
         // Arrange: the registry over the real tools, with stand-ins for what the style tools read
         var styleTools = StyleTools.CreateAll(
@@ -339,17 +339,17 @@ public sealed class AgentInstructionsTests
             () => null,
             () => null,
             Substitute.For<IImageRenderService>());
-        var projectTools = new ProjectTools(Substitute.For<IImageRenderService>());
+        var projectTools = new ProjectTools(Substitute.For<IImageRenderService>(), historyRoot: Path.Combine(Path.GetTempPath(), "canvaspilot-history"));
         var registry = new AgentToolRegistry(KnowledgeTools.CreateAll(KnowledgeCatalog.Default), styleTools, projectTools.CreatePacks);
         var folder = Directory.CreateTempSubdirectory("canvaspilot-instructions-").FullName;
         try
         {
             // Act
-            var tools = registry.CreateTools(new AgentToolContext(folder), new HashSet<string>());
+            var tools = registry.CreateTools(new AgentToolContext(folder, Path.Combine(folder, "p.canvaspilot")), new HashSet<string>());
             var total = tools.Sum(tool => tool.Name.Length + tool.Description.Length + tool.JsonSchema.GetRawText().Length);
 
-            // Assert: all eight tools are counted, and the total is within the budget
-            Assert.Equal(8, tools.Count);
+            // Assert: all ten tools are counted, and the total is within the budget
+            Assert.Equal(10, tools.Count);
             Assert.True(
                 total <= AgentInstructions.ToolSchemaBudgetCharacters,
                 $"The tool text is {total} characters; the budget is {AgentInstructions.ToolSchemaBudgetCharacters}.");

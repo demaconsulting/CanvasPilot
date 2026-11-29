@@ -24,7 +24,10 @@ package CanvasPilot_ProjectTools {
 
         metadata info : SoftwareInfo {
             sourceFiles = (
+                "src/DemaConsulting.CanvasPilot/AgentSubsystem/DocDownDocumentExtractor.cs",
+                "src/DemaConsulting.CanvasPilot/AgentSubsystem/DocumentToolPack.cs",
                 "src/DemaConsulting.CanvasPilot/AgentSubsystem/FileWrittenEventArgs.cs",
+                "src/DemaConsulting.CanvasPilot/AgentSubsystem/IDocumentExtractor.cs",
                 "src/DemaConsulting.CanvasPilot/AgentSubsystem/ImageScaler.cs",
                 "src/DemaConsulting.CanvasPilot/AgentSubsystem/ProjectFileKinds.cs",
                 "src/DemaConsulting.CanvasPilot/AgentSubsystem/ProjectFilesToolPack.cs",
@@ -34,6 +37,7 @@ package CanvasPilot_ProjectTools {
                 "src/DemaConsulting.CanvasPilot/AgentSubsystem/ToolCallLog.cs"
             );
             testFiles = (
+                "test/DemaConsulting.CanvasPilot.Tests/AgentSubsystem/DocumentToolTests.cs",
                 "test/DemaConsulting.CanvasPilot.Tests/AgentSubsystem/ProjectToolsSupportTests.cs",
                 "test/DemaConsulting.CanvasPilot.Tests/AgentSubsystem/ProjectToolsTestDoubles.cs",
                 "test/DemaConsulting.CanvasPilot.Tests/AgentSubsystem/ProjectToolsTests.cs",
@@ -61,6 +65,9 @@ package CanvasPilot_ProjectTools {
 
         // Uses the filter that tells which files CanvasNet draws.
         dependency ProjectTools to ProjectExplorer;
+
+        // Reads PDF and Office documents with DocDown for document_extract.
+        dependency ProjectTools to DocDown;
 
         // Writes the metadata of each tool call to the log (hub supplier, omitted from the tools view).
         dependency ProjectTools to RollingFileLogger;

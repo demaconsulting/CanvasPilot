@@ -191,7 +191,7 @@ that interface, as the `Composer` subsystem owns `IMessageBuilder` for the `Payl
   least 16,384 tokens, otherwise the compact tier; `Build(facts, tier)` writes the role prompt, the index, the facts of
   the project, and the style, in that order.
 - *Constraints*: The full text is at most 20,000 characters and the compact text at most 11,000 for every kit that comes
-  with the program, and the text of all tools is at most 7,000, each measured by a test; every value of the project is
+  with the program, and the text of all tools is at most 9,000, each measured by a test; every value of the project is
   written on one line; the text holds no setting, token, message, or file content.
 
 **PayloadMessageMapper**: The message of the user as the model is given it.

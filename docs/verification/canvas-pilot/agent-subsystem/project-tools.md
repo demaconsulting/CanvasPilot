@@ -76,6 +76,12 @@ replaced runs on Windows only (it opens the file without sharing). No network, d
 - An example image of the active style kit is drawn by its full path with the kit folder as the root, only while that
   kit is active, only an image source inside the kit folder, not through a link or `..`, and not by a relative path; a
   kit inside the project is drawn as a file of the project.
+- `document_extract` reads a document once and answers with the summary, a window of the text with the offset of the
+  next window, and the paths of the pictures; reads it again only after it changed; and refuses a path that leaves the
+  project, a missing file, and a file that is not a document. `document_save_image` copies a picture of a document into
+  the project and reports the write, and refuses a source outside the folder of the documents and a different kind of
+  file. The document tools are offered only when the history folder and the project file are known.
+- `render_image` draws a picture of a document by its full path, passes the page, and refuses a page below 1.
 - The log has the tool, the relative path, the size, and the outcome of each call and neither the content of a file nor
   the path of a refused request; a log that cannot be written does not fail a call.
 - The guard names a link below the project (also a junction whose target is gone), judges containment by whole folder
@@ -285,6 +291,27 @@ tested by `ImageScaler_FitWithin_BadArguments_AreRefused`.
 **ProjectFileKinds_Classify_TextSourcesDataFilesAndBinaryPictures**: Text sources and data files are text files, binary
 pictures are image sources and not text, and other names are neither. This scenario is tested by
 `ProjectFileKinds_Classify_TextSourcesDataFilesAndBinaryPictures`.
+
+**DocumentExtractTool_Extract_Document_AnswersWithTextWindowAndPictures**: A document with a long text is read, and the
+next window is asked for. This scenario is tested by
+`DocumentExtractTool_Extract_Document_AnswersWithTextWindowAndPictures`.
+
+**DocumentExtractTool_Extract_ChangedDocument_IsReadAgain**: A document is read twice unchanged and once after a change.
+This scenario is tested by `DocumentExtractTool_Extract_ChangedDocument_IsReadAgain`.
+
+**DocumentExtractTool_Extract_BadPaths_AreRefused**: A path that climbs out, a missing file, and a text file are refused
+and nothing is read. This scenario is tested by `DocumentExtractTool_Extract_BadPaths_AreRefused`.
+
+**DocumentSaveImageTool_Save_Picture_CopiesOnlyFromTheDocumentFolder**: A picture is copied into the project, and a
+source outside the folder and a different kind of file are refused. This scenario is tested by
+`DocumentSaveImageTool_Save_Picture_CopiesOnlyFromTheDocumentFolder`.
+
+**RenderImageTool_Render_DocumentPictureAndPage_IsDrawnWithThePage**: A picture of a document is drawn on page 3, and
+page 0 is refused. This scenario is tested by `RenderImageTool_Render_DocumentPictureAndPage_IsDrawnWithThePage`.
+
+**ProjectTools_CreatePacks_NoHistoryRootOrProjectFile_OffersNoDocumentTools**: Only a context with a project file, over
+tools with a history folder, gets the document pack. This scenario is tested by
+`ProjectTools_CreatePacks_NoHistoryRootOrProjectFile_OffersNoDocumentTools`.
 
 **AgentSubsystem_ProjectTools_ProjectFolder_WriteListReadAndDrawStayInsideTheProject**: The subsystem scenario that is
 described in the verification of the Agent subsystem. This scenario is tested by

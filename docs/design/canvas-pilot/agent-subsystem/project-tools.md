@@ -5,11 +5,13 @@
 #### Purpose
 
 `ProjectTools` gives the AI copilot its hands on the project: it lists, reads, and writes the files of the project and
-draws pictures of them. It is two tool packs of the AI library, `project` (`project_list`, `project_read`,
-`project_write`) and `render` (`render_image`), and the class that makes them for `AgentToolRegistry`. Every tool is
+draws pictures of them, and reads the documents of the user. It is three tool packs of the AI library, `project`
+(`project_list`, `project_read`, `project_write`), `render` (`render_image`), and `document` (`document_extract`,
+`document_save_image`), and the class that makes them for `AgentToolRegistry`. Every tool is
 confined to the project folder by the path policy that the registry builds, and the tools refuse what that policy does
 not see: links, and names that mean something else than the file they seem to name. The unit also holds its supporting
-types: `ProjectFilesToolPack` and `RenderImageToolPack` (the packs), `ProjectPathGuard` (the checks of a path),
+types: `ProjectFilesToolPack`, `RenderImageToolPack`, and `DocumentToolPack` (the packs), `IDocumentExtractor` and
+`DocDownDocumentExtractor` (the reader of documents), `ProjectPathGuard` (the checks of a path),
 `ProjectFileKinds` (which files are text and which are pictures), `ImageScaler` (the shrinking of a picture),
 `ToolCallLog` (the log of a call), and `FileWrittenEventArgs` (the event).
 
@@ -42,13 +44,15 @@ point whose target cannot be read is treated as a link.
 
 **ProjectTools**: `sealed class`, public. The constructor takes the `IImageRenderService` (required), the `IActiveStyle`
 (optional; without it no style kit example is offered), an `IImageSourceFilter` (the filter of the application, which
-asks CanvasNet, by default), and a `RollingFileLogger` (optional). `CreatePacks(AgentToolContext)` returns the two packs
-and is the supplier of project packs that `AgentToolRegistry` takes in its constructor
+asks CanvasNet, by default), a `RollingFileLogger` (optional), the history folder of the projects (optional), and an
+`IDocumentExtractor` (DocDown by default). `CreatePacks(AgentToolContext)` returns the two packs, and a third pack with
+the document tools when the history folder and the project file of the context are known, and is the supplier of project
+packs that `AgentToolRegistry` takes in its constructor
 (`new AgentToolRegistry(knowledge, style, projectTools.CreatePacks)`); the packs hold no project, because the registry
 gives each pack the policy of the project when it builds the tools. The event `FileWritten`
 (`EventHandler<FileWrittenEventArgs>`) is raised after a file was created or replaced, on the thread that ran the tool.
-The composition of the application passes the object to the registry and handles the event on the thread
-of the user interface.
+The composition of the application passes the object to the registry and handles the event on the thread of the user
+interface.
 
 **FileWrittenEventArgs**: `sealed class`. `RelativePath` (the path below the project folder with forward slashes) and
 `Created` (`true` when the file is new). It never carries content.
@@ -148,6 +152,29 @@ with the three parts of the renderer's `RenderError`. A renderer that throws is 
 the exception. A canceled turn throws `OperationCanceledException` and nothing is drawn; a render that reports
 cancellation while the turn goes on is an answer.
 
+#### Documents and Pages
+
+**Where the documents live.** The copilot cannot read a PDF or an Office file as text, so `document_extract` reads it
+with DocDown into a folder of its own. The folder is `{history folder}\{key of the project}\documents\{name}-{hash}`
+(the history folder of the chat of the project, so the files live as long as the chat and are deleted with it when the
+history is cleared). A stamp file beside the folder holds the size and the time of change of the document; while it
+matches, the earlier extraction is used and the document is not read again. An extraction of a document that is later
+deleted stays until the history is cleared.
+
+**document_extract(path, offset?)**: The document is a file of the project with the extension `.pdf`, `.docx`, `.xlsx`,
+`.pptx`, `.vsdx`, or `.vsdm` and at most 100 MiB. The answer has the summary, a window of at most 20,000 characters of
+the text from `offset` with the offset to ask for next, the comments of reviewers (at offset 0), and the full paths of
+the pictures in the document. A document that cannot be read is an answer with the explanation of DocDown.
+
+**document_save_image(image, path)**: Copies a picture of an extraction into the project. The source must be inside the
+folder of the documents, the target passes the guard for writing and is not in the `styles` folder, it has the extension
+of the source, it is a picture format, and the picture is at most 16 MiB. The copy goes through a temporary file, and
+`FileWritten` is raised.
+
+**render_image and pages.** `render_image` takes `page` (counted from 1) for a file with pages, passes it to the viewer,
+and says `page X of N` when the file has more than one. The full path of a picture of an extraction is a second
+read-only grant beside the folder of the style kit. The preview shows the same pages with a stepper (`Page n / N`).
+
 #### Key Methods
 
 **CreatePacks(context)**: See *Data Model*. Throws `ArgumentNullException` for a missing context.
@@ -182,7 +209,8 @@ copilot works.
 `IImageRenderService` (Preview subsystem) and `RenderedImage`/`RenderResult`; `IActiveStyle` and `StyleKitCatalog`
 (Style subsystem: the active kit and the name of the styles folder); `ProjectDocument` and `IImageSourceFilter` (Project
 subsystem: the names of the data folder and project file, and the filter for image sources); `RollingFileLogger`
-(Logging subsystem); the AgentKit library (`PathPolicy`, `IToolPack`, `GuardedToolFactory`, `AsGuarded`, `ToolResult`,
+(Logging subsystem); `ProjectHistoryKey` (Chat subsystem: the folder of the history of a project); the DocDown
+libraries; the AgentKit library (`PathPolicy`, `IToolPack`, `GuardedToolFactory`, `AsGuarded`, `ToolResult`,
 `DenialReason`, `ToolLimits`); and Microsoft.Extensions.AI (`AIFunction`, `DataContent`).
 
 #### Callers

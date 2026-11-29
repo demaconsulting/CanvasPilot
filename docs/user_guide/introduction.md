@@ -285,6 +285,12 @@ a file that it uses changes. The status bar tells the file, size, format, and dr
 A file that references other files, such as an SVG that embeds a picture, can read them only from inside the project
 folder. A file outside it is left out of the picture and reported as a note.
 
+### Pages
+
+A file that has pages, such as a PDF, a slide deck, or a drawing with several sheets, shows the **page pill** at the
+bottom center of the stage. It tells "Page n / N" and has **Previous page** and **Next page** buttons. Selecting another
+file starts again on page 1.
+
 ### Zoom
 
 The **zoom pill**, at the bottom right of the stage, has these controls, from the left:
@@ -949,7 +955,10 @@ The copilot has only these tools, and every one works inside the project folder 
 - **Read a file** (`project_read`): reads a text file of the project (a drawing source, `.csv`, `.json`, or `.txt`).
 - **Write a file** (`project_write`): creates or replaces a drawing source or a small `.csv`, `.json`, or `.txt` file.
 - **Draw a picture** (`render_image`): draws a file with CanvasNet and looks at the result, so that it can see its own
-  work and correct it. The picture is made in memory and is not saved.
+  work and correct it, and for a file with pages it can choose the page. The picture is made in memory and is not saved.
+- **Read a document** (`document_extract` and `document_save_image`): reads a PDF, Word, Excel, PowerPoint, or Visio
+  file of the project into text, tables, and pictures, and copies one of the pictures of the document into the project.
+  The files that are read are kept with the chat history (see *Chat History*), and Clear chat history deletes them.
 
 It cannot run programs, reach the network, read or change anything outside the project folder, or open your other files.
 It also cannot write to the hidden `.canvaspilot` folder, to the project file, to the style kits in the `styles` folder,

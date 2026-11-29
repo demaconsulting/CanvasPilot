@@ -49,6 +49,17 @@ package OtsDependencies {
         }
     }
 
+    part def DocDown {
+        doc /* DemaConsulting.DocDown NuGet dependency (the Pdf and Office packages) that reads a PDF or a Word, Excel, PowerPoint, or Visio document into a folder with a summary, the text and tables as Markdown, the comments of reviewers, and the embedded pictures, replaces an earlier extraction in the folder, and reports a file that is not a document as unreadable. */
+
+        metadata info : SoftwareInfo {
+            testFiles = ("test/OtsSoftwareTests/DocDownTests.cs");
+            designFiles = ("docs/design/ots/docdown.md");
+            verificationFiles = ("docs/verification/ots/docdown.md");
+            requirementFiles = ("docs/reqstream/ots/docdown.yaml");
+        }
+    }
+
     part def CanvasNet {
         doc /* DemaConsulting.CanvasNet.Viewer NuGet dependency (with the DemaConsulting.CanvasNet core library it brings) that draws SVG, diagram, chart, model, document, and raster files to pixels, encodes PNG, and provides its help as cards that another program can import and add to. */
 

@@ -81,7 +81,7 @@ sections:
                   The AgentInstructions shall keep the instructions of the full tier within 20,000 characters and those of
                   the compact tier within 11,000 characters for every style kit that comes with the program and for the
                   longest list of files, and the words and schemas of all the tools of the copilot together shall stay
-                  within 7,000 characters, each measured by a test and not estimated.
+                  within 9,000 characters, each measured by a test and not estimated.
                 justification: |
                   The instructions and the tool text are paid for in every request and take room from the picture and the
                   answer, so their size is a limit that must be known. A card or a kit that makes the text too large must
@@ -89,4 +89,4 @@ sections:
                 tests:
                   - AgentInstructions_Build_FullTier_EveryBuiltInKitAndLongestFileList_FitsTwentyThousandCharacters
                   - AgentInstructions_Build_CompactTier_EveryBuiltInKitAndLongestFileList_FitsElevenThousandCharacters
-                  - AgentInstructions_ToolSchemas_AllToolsOfTheCopilot_FitSevenThousandCharacters
+                  - AgentInstructions_ToolSchemas_AllToolsOfTheCopilot_FitNineThousandCharacters

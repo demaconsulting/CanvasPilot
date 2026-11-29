@@ -249,8 +249,12 @@ reviews:
       - "src/**/AgentSubsystem/ProjectFilesToolPack.cs"
       - "src/**/AgentSubsystem/ProjectPathGuard.cs"
       - "src/**/AgentSubsystem/ProjectTools.cs"
+      - "src/**/AgentSubsystem/DocumentToolPack.cs"
+      - "src/**/AgentSubsystem/IDocumentExtractor.cs"
+      - "src/**/AgentSubsystem/DocDownDocumentExtractor.cs"
       - "src/**/AgentSubsystem/RenderImageToolPack.cs"
       - "src/**/AgentSubsystem/ToolCallLog.cs"
+      - "test/**/AgentSubsystem/DocumentToolTests.cs"
       - "test/**/AgentSubsystem/ProjectToolsSupportTests.cs"
       - "test/**/AgentSubsystem/ProjectToolsTestDoubles.cs"
       - "test/**/AgentSubsystem/ProjectToolsTests.cs"
@@ -1792,6 +1796,14 @@ reviews:
       - "docs/design/ots/helpcards.md"
       - "docs/verification/ots/helpcards.md"
       - "test/OtsSoftwareTests/HelpCardsTests.cs"
+
+  - id: OTS-DocDown
+    title: Review of DocDown OTS verification evidence
+    paths:
+      - "docs/reqstream/ots/docdown.yaml"
+      - "docs/design/ots/docdown.md"
+      - "docs/verification/ots/docdown.md"
+      - "test/OtsSoftwareTests/DocDownTests.cs"
 
   - id: OTS-AgentKit
     title: Review of AgentKit OTS verification evidence and the Copilot runtime exclusion

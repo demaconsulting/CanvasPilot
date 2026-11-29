@@ -16,6 +16,10 @@
     <PackageReference Include="DemaConsulting.Speech" Version="0.2.0" />
     <PackageReference Include="DemaConsulting.Speech.Sherpa" Version="0.2.0" />
     <PackageReference Include="DemaConsulting.CanvasNet.Viewer" Version="0.2.0-beta.16" />
+    <!-- The document readers of the document_extract tool: PDF, and Word, Excel, PowerPoint, and Visio. Page pictures
+         come from the CanvasNet viewer above, so the DocDown rendering add-ons are not referenced. -->
+    <PackageReference Include="DemaConsulting.DocDown.Pdf" Version="0.3.0-beta.7" />
+    <PackageReference Include="DemaConsulting.DocDown.Office" Version="0.3.0-beta.7" />
     <!-- The AI agent library. Core gives the confined tool framework, Agents.Copilot the GitHub Copilot agent factory
          and the runtime that runs the Copilot CLI that the user installed (its own bundled runtime is never shipped, see
          CopilotSkipCliDownload in Directory.Build.props), Agents.ChatClient the agent factory for any chat client, and

@@ -19,6 +19,7 @@
 // SOFTWARE.
 
 using DemaConsulting.AgentKit.Core;
+using DemaConsulting.CanvasPilot.ChatSubsystem;
 using DemaConsulting.CanvasPilot.LoggingSubsystem;
 using DemaConsulting.CanvasPilot.PreviewSubsystem;
 using DemaConsulting.CanvasPilot.ProjectSubsystem;
@@ -67,6 +68,17 @@ public sealed class ProjectTools
     public const string RenderPrefix = "render";
 
     /// <summary>
+    ///     The family prefix of the pack with the tools that read documents.
+    /// </summary>
+    public const string DocumentPrefix = "document";
+
+    /// <summary>
+    ///     The name of the folder, inside the history folder of a project, that holds what was read from the documents of
+    ///     the project.
+    /// </summary>
+    public const string DocumentFolderName = "documents";
+
+    /// <summary>
     ///     The name of the tool that lists the files of the project.
     /// </summary>
     public const string ListToolName = ProjectFilesToolPack.ListToolName;
@@ -97,9 +109,40 @@ public sealed class ProjectTools
     public const int MaxImageEdge = RenderImageToolPack.MaxEdge;
 
     /// <summary>
-    ///     The two packs of the tools; they hold no project, so one set serves every project.
+    ///     The pack with the file tools; it holds no project, so one serves every project.
     /// </summary>
-    private readonly IToolPack[] _packs;
+    private readonly ProjectFilesToolPack _filesPack;
+
+    /// <summary>
+    ///     Tells which files are image sources.
+    /// </summary>
+    private readonly ProjectFileKinds _kinds;
+
+    /// <summary>
+    ///     Receives the call lines of the log.
+    /// </summary>
+    private readonly ToolCallLog _log;
+
+    /// <summary>
+    ///     Draws image sources and encodes the pictures.
+    /// </summary>
+    private readonly IImageRenderService _renderService;
+
+    /// <summary>
+    ///     Gives the active style kit.
+    /// </summary>
+    private readonly IActiveStyle? _activeStyle;
+
+    /// <summary>
+    ///     Reads the documents, or <see langword="null" /> when documents are not offered.
+    /// </summary>
+    private readonly IDocumentExtractor? _documentExtractor;
+
+    /// <summary>
+    ///     The folder with the history of every project, below which the documents that were read are kept; or
+    ///     <see langword="null" /> when documents are not offered.
+    /// </summary>
+    private readonly string? _historyRoot;
 
     /// <summary>
     ///     Initializes a new instance of the <see cref="ProjectTools" /> class.
@@ -110,22 +153,29 @@ public sealed class ProjectTools
     /// </param>
     /// <param name="imageSourceFilter">Tells which files CanvasNet draws; <see langword="null" /> for the filter of the application.</param>
     /// <param name="logger">Receives the metadata of every call; <see langword="null" /> to log nothing.</param>
+    /// <param name="historyRoot">
+    ///     The folder with the chat history of every project. The documents that the copilot reads are kept below the
+    ///     history folder of the project, so they live as long as its chat; <see langword="null" /> for no document tools.
+    /// </param>
+    /// <param name="documentExtractor">Reads the documents; <see langword="null" /> for DocDown.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="renderService" /> is <see langword="null" />.</exception>
     public ProjectTools(
         IImageRenderService renderService,
         IActiveStyle? activeStyle = null,
         IImageSourceFilter? imageSourceFilter = null,
-        RollingFileLogger? logger = null)
+        RollingFileLogger? logger = null,
+        string? historyRoot = null,
+        IDocumentExtractor? documentExtractor = null)
     {
         ArgumentNullException.ThrowIfNull(renderService);
 
-        var kinds = new ProjectFileKinds(imageSourceFilter ?? new CanvasNetImageSourceFilter());
-        var log = new ToolCallLog(logger);
-        _packs =
-        [
-            new ProjectFilesToolPack(kinds, log, OnFileWritten),
-            new RenderImageToolPack(renderService, activeStyle, kinds, log),
-        ];
+        _renderService = renderService;
+        _activeStyle = activeStyle;
+        _kinds = new ProjectFileKinds(imageSourceFilter ?? new CanvasNetImageSourceFilter());
+        _log = new ToolCallLog(logger);
+        _filesPack = new ProjectFilesToolPack(_kinds, _log, OnFileWritten);
+        _historyRoot = historyRoot;
+        _documentExtractor = historyRoot is null ? null : documentExtractor ?? new DocDownDocumentExtractor();
     }
 
     /// <summary>
@@ -140,13 +190,30 @@ public sealed class ProjectTools
     ///     project packs; the registry gives them the path policy that confines them to the project folder.
     /// </summary>
     /// <param name="context">The project that the tools are built for; the registry builds the policy from its folder.</param>
-    /// <returns>The pack with the file tools and the pack with the picture tool.</returns>
+    /// <returns>The pack with the file tools, the pack with the picture tool, and, when the project file is known, the pack with the document tools.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="context" /> is <see langword="null" />.</exception>
     public IEnumerable<IToolPack> CreatePacks(AgentToolContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        return _packs;
+        // The documents of a project are kept beside its chat history, so they are known only for a project with a file
+        string? documentFolder = null;
+        if (_historyRoot is not null && !string.IsNullOrWhiteSpace(context.ProjectFile))
+        {
+            documentFolder = Path.Combine(_historyRoot, ProjectHistoryKey.Compute(context.ProjectFile), DocumentFolderName);
+        }
+
+        var packs = new List<IToolPack>
+        {
+            _filesPack,
+            new RenderImageToolPack(_renderService, _activeStyle, _kinds, _log, documentFolder),
+        };
+        if (documentFolder is not null && _documentExtractor is not null)
+        {
+            packs.Add(new DocumentToolPack(_documentExtractor, _kinds, _log, documentFolder, OnFileWritten));
+        }
+
+        return packs;
     }
 
     /// <summary>

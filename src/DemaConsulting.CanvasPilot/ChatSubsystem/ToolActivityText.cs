@@ -55,6 +55,8 @@ internal static partial class ToolActivityText
         ["project_read"] = new("Reading", "Read", "Could not read", "path", "a file"),
         ["project_list"] = new("Listing", "Listed", "Could not list", "folder", "the project files"),
         ["render_image"] = new("Rendering", "Rendered", "Could not render", "path", "a picture"),
+        ["document_extract"] = new("Reading", "Read", "Could not read", "path", "a document"),
+        ["document_save_image"] = new("Saving", "Saved", "Could not save", "path", "a picture from a document"),
         ["canvasnet_help"] = new("Looking up CanvasNet help", "Looked up CanvasNet help", "Could not look up CanvasNet help", null, string.Empty),
         ["style_get"] = new("Reading the style guidance", "Read the style guidance", "Could not read the style guidance", null, string.Empty),
         ["style_check"] = new("Checking the style", "Checked the style", "Could not check the style", null, string.Empty),

@@ -154,6 +154,44 @@ public sealed class PreviewPaneTests : IDisposable
     }
 
     /// <summary>
+    ///     Test that a file with pages shows a page stepper, that stepping draws the next or the previous page, that the
+    ///     first and the last page cannot be passed, and that another file starts on page 1.
+    /// </summary>
+    [Fact]
+    public async Task PreviewPaneViewModel_FileWithPages_SteppingRendersThatPageAndAnotherFileStartsAtOne()
+    {
+        // Arrange: a pane that shows page 1 of 3
+        var pane = CreatePane();
+        _explorer.Open(_folder);
+        _explorer.SelectFile(Path.Combine(_folder, "a.svg"));
+        _renderer.Requests[0].SucceedPage(1, 3);
+        await pane.RenderCompletion;
+        var first = (pane.HasPages, pane.PageText, pane.IsPreviousPagePossible, pane.IsNextPagePossible);
+
+        // Act: step to page 2 and then to page 3
+        pane.NextPageCommand.Execute(null);
+        var second = _renderer.Requests[1];
+        second.SucceedPage(2, 3);
+        await pane.RenderCompletion;
+        pane.NextPageCommand.Execute(null);
+        var third = _renderer.Requests[2];
+        third.SucceedPage(3, 3);
+        await pane.RenderCompletion;
+        var last = (pane.PageText, pane.IsPreviousPagePossible, pane.IsNextPagePossible);
+
+        // Assert: the pages were asked for in order, and the last page has no next
+        Assert.Equal((true, "Page 1 / 3", false, true), first);
+        Assert.Equal([2, 3], [second.Settings!.Page, third.Settings!.Page]);
+        Assert.Equal(("Page 3 / 3", true, false), last);
+
+        // Act: select another file
+        _explorer.SelectFile(Path.Combine(_folder, "b.svg"));
+
+        // Assert: it starts on page 1
+        Assert.Equal(1, _renderer.Requests[3].Settings!.Page);
+    }
+
+    /// <summary>
     ///     Test that the pane tells the file name, the size, the format in capital letters, and the render time of the shown
     ///     picture, shows none of them while nothing is shown, and keeps none of them after a render failed.
     /// </summary>

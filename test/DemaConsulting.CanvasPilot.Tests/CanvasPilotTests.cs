@@ -384,7 +384,7 @@ public sealed class CanvasPilotTests : IDisposable
         Assert.Contains("style_check", tools);
         Assert.Contains("project_write", tools);
         Assert.Contains("render_image", tools);
-        Assert.All(tools, name => Assert.Matches("^(canvasnet|style|project|render)_", name));
+        Assert.All(tools, name => Assert.Matches("^(canvasnet|style|project|render|document)_", name));
     }
 
     /// <summary>

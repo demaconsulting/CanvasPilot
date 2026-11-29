@@ -61,6 +61,7 @@ package CanvasPilotDesignViews {
         expose OtsDependencies::CommunityToolkitMvvm;
         expose OtsDependencies::CanvasNet;
         expose OtsDependencies::HelpCards;
+        expose OtsDependencies::DocDown;
         expose OtsDependencies::Speech;
         expose OtsDependencies::AgentKit;
         expose OtsDependencies::CopilotSdk;

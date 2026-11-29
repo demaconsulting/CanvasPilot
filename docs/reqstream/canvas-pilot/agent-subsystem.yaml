@@ -143,6 +143,8 @@ sections:
               - CanvasPilot-ProjectTools-ScalePictures
               - CanvasPilot-ProjectTools-AnswerRenderFailures
               - CanvasPilot-ProjectTools-LogMetadataOnly
+              - CanvasPilot-ProjectTools-ReadDocuments
+              - CanvasPilot-ProjectTools-ViewPages
             tests:
               - AgentSubsystem_ProjectTools_ProjectFolder_WriteListReadAndDrawStayInsideTheProject
 

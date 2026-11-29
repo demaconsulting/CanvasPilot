@@ -246,6 +246,40 @@ sections:
                   - RenderImageTool_Render_StyleKitExample_IsAllowedFromTheActiveKitFolderOnly
                   - RenderImageTool_Render_StyleKitInsideTheProject_IsDrawnAsAProjectFile
 
+              - id: CanvasPilot-ProjectTools-ReadDocuments
+                title: >-
+                  The ProjectTools shall read a PDF, Word, Excel, PowerPoint, or Visio file of the project into a folder
+                  that lives as long as the chat history of the project, shall answer with the summary, a window of the
+                  text with the offset of the next window, and the paths of the pictures, shall read a document again
+                  only after it changed, shall copy a picture of a document into the project only from that folder and
+                  only to a path that may be written, and shall refuse a path that leaves the project, a file that is not
+                  a document, and a document that is too large.
+                justification: |
+                  Users ask the copilot to use the wording, the data, and the pictures of their documents. A document is
+                  not text, so it is read by a library into files, and keeping them for the life of the chat lets the
+                  copilot come back to them in a later session without reading the document again. The two tools are
+                  confined like the other tools of the project, and a window of the text keeps one answer small.
+                tests:
+                  - DocumentExtractTool_Extract_Document_AnswersWithTextWindowAndPictures
+                  - DocumentExtractTool_Extract_ChangedDocument_IsReadAgain
+                  - DocumentExtractTool_Extract_BadPaths_AreRefused
+                  - DocumentSaveImageTool_Save_Picture_CopiesOnlyFromTheDocumentFolder
+                  - ProjectTools_CreatePacks_NoHistoryRootOrProjectFile_OffersNoDocumentTools
+                children:
+                  - CanvasPilot-OTS-DocDown-ExtractDocument
+                  - CanvasPilot-OTS-DocDown-ReportUnreadable
+
+              - id: CanvasPilot-ProjectTools-ViewPages
+                title: >-
+                  The ProjectTools shall let the copilot draw a chosen page of a file that has pages and a picture of an
+                  extracted document, shall say which page of how many was drawn, and shall refuse a page below 1.
+                justification: |
+                  A slide deck or a PDF is one file with many pages. The copilot has to look at the page it works from, and
+                  the pictures that are taken out of a document lie outside the project, so they are a second read-only
+                  place for the picture tool.
+                tests:
+                  - RenderImageTool_Render_DocumentPictureAndPage_IsDrawnWithThePage
+
               - id: CanvasPilot-ProjectTools-LogMetadataOnly
                 title: >-
                   The ProjectTools shall log each call as the name of the tool, the path of the file relative to the project
