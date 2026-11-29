@@ -46,7 +46,9 @@ machine that does not let them make a junction or a link.
   destination, refuses an existing file, a destination outside the project, an unknown asset, and a closed project, and
   says so when a kit has no assets; duplicating a kit copies its assets.
 - `style_asset` with `add` puts a file of the project into a kit of the user and refuses an existing asset, a file
-  outside the project, and a kit of the program; `remove` deletes an asset only after the user confirms.
+  outside the project, and a kit of the program; `remove` deletes an asset only after the user confirms. A name
+  that starts with `examples/` is an example: `add` with a caption, `rename` (keeping the caption, and moving a file
+  between assets and examples), and `remove` change the examples of the kit.
 
 #### Test Scenarios
 

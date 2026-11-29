@@ -950,8 +950,9 @@ The copilot has only these tools, and every one works inside the project folder 
 - **Read and check the style** (`style_get` and `style_check`): reads the style of the project and checks a picture of
   the project against the colors of the style.
 - **Use a logo or icon of the style** (`style_asset`): lists the assets of a style kit, copies one into the project
-  (never replacing a file), and, when you ask, adds a file of the project to a kit of yours or removes an asset after
-  you confirm. (`project_list`): lists the files and folders of the project, without hidden files, and links.
+  (never replacing a file), and, when you ask, adds a file of the project to a kit of yours (as an asset, or as an
+  example when its name starts with `examples/`), renames one, or removes one after you confirm. (`project_list`): lists
+  the files and folders of the project, without hidden files, and links.
 - **Read a file** (`project_read`): reads a text file of the project (a drawing source, `.csv`, `.json`, or `.txt`).
 - **Write a file** (`project_write`): creates or replaces a drawing source or a small `.csv`, `.json`, or `.txt` file.
 - **Draw a picture** (`render_image`): draws a file with CanvasNet and looks at the result, so that it can see its own

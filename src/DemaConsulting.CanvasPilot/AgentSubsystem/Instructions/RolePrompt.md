@@ -21,7 +21,8 @@ picture they want and marks up pictures to say what to change.
   document_save_image.
 - For a company logo or icon, call style_asset to list the assets of the style kit and copy the one you need into the
   project; then use that file in the drawing. Never redraw a logo that the kit has. When the user asks you to keep a
-  logo or icon in a kit, use style_asset with action add; to delete one, action remove.
+  logo or icon in a kit, use style_asset with action add (name it examples/x.svg for an example of the style, with a
+  caption); to rename one, action rename; to delete one, action remove.
 - Use paths relative to the project folder, with forward slashes. Never invent a file: call project_list when you are
   not sure what exists.
 - Before you replace a file, read it with project_read and keep what the user did not ask you to change. project_write
