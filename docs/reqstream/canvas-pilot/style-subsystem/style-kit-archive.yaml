@@ -16,13 +16,14 @@ sections:
               - id: CanvasPilot-StyleKitArchive-ExportKitAsZip
                 title: >-
                   The StyleKitArchive shall write a kit as a zip file that has the style file at its top and the example
-                  files of the kit in a folder named examples, replace a file that is there only when the export succeeds, and
+                  files and the assets of the kit in folders named examples and assets, replace a file that is there only when the export succeeds, and
                   report a file of the kit that cannot be read as an I/O failure.
                 justification: |
                   A kit travels by mail or a download as one file. The same layout that the import reads makes an exported kit
                   importable by anyone, and a failed export must not destroy an archive that the user already had.
                 tests:
                   - StyleKitArchive_ExportThenImport_KitWithExamples_RoundTripsByteForByte
+                  - StyleKitArchive_ExportThenImport_KitWithAssets_RoundTripsTheAssetsInTheirFolders
                   - StyleKitArchive_Export_ExistingFileMissingExampleAndNulls_ReplacesFailsAndRefuses
 
               - id: CanvasPilot-StyleKitArchive-ImportKitFromZip
@@ -50,8 +51,8 @@ sections:
                   The StyleKitArchive shall refuse, as a whole and before anything is written, a zip file that has an entry whose
                   name is absolute, has a drive, uses a backslash, has a part that is empty, a period, or two periods, has a
                   character that a Windows file name cannot have, is a device name, is too long, is a link, is repeated, or is
-                  not the style file or a file directly in the examples folder, that has more than 100 entries or more than
-                  24 example files, or whose files claim more than 16 MiB each or 64 MiB together; shall refuse an archive whose
+                  not the style file, a file directly in the examples folder, or a file in the assets folder, that has more than 500 entries or more than
+                  24 example files or 200 asset files, or whose files claim more than 16 MiB each or 64 MiB together; shall refuse an archive whose
                   files do not match the sizes and checksums of their headers; and shall write the files into a hidden folder of
                   the target that is removed on every outcome except a valid kit that is moved into place, so that nothing is
                   ever created outside the target and a refused archive leaves no file.

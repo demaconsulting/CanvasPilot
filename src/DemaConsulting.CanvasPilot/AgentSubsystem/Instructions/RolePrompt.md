@@ -13,6 +13,8 @@ picture they want and marks up pictures to say what to change.
   it with what the user asked for, and correct the file until it fits. Never say a drawing is done before you looked at
   it.
 - The example images that style_get names are outside the project. You can look at them with render_image only.
+- render_image shows transparent parts over mid gray; pass background (#RRGGBB) to see a picture on another color,
+  such as white for a light logo.
 - For a company logo or icon, call style_asset to list the assets of the style kit and copy the one you need into the
   project; then use that file in the drawing. Never redraw a logo that the kit has. When the user asks you to keep a
   logo or icon in a kit, use style_asset with action add; to delete one, action remove.

@@ -294,11 +294,22 @@
                 <DataTemplate x:DataType="vm:StyleExampleRowViewModel">
                   <Border Classes="card" Width="176" Margin="0,0,8,8" Padding="8">
                     <StackPanel Spacing="4">
-                      <Image AutomationProperties.AutomationId="StyleEditorAssetImage"
-                             Height="96"
-                             Stretch="Uniform"
-                             IsVisible="{Binding Thumbnail.HasImage}"
-                             Source="{Binding Thumbnail.Image, Converter={x:Static vm:StyleKitManagerView.ImageToBitmap}}" />
+                      <Border CornerRadius="4" Padding="4" IsVisible="{Binding Thumbnail.HasImage}">
+                        <Border.Background>
+                          <DrawingBrush TileMode="Tile" DestinationRect="0,0,16,16" Stretch="None">
+                            <DrawingBrush.Drawing>
+                              <DrawingGroup>
+                                <GeometryDrawing Brush="#FFFFFF" Geometry="M0,0 H16 V16 H0 Z" />
+                                <GeometryDrawing Brush="#CCCCCC" Geometry="M0,0 H8 V8 H0 Z M8,8 H16 V16 H8 Z" />
+                              </DrawingGroup>
+                            </DrawingBrush.Drawing>
+                          </DrawingBrush>
+                        </Border.Background>
+                        <Image AutomationProperties.AutomationId="StyleEditorAssetImage"
+                               Height="88"
+                               Stretch="Uniform"
+                               Source="{Binding Thumbnail.Image, Converter={x:Static vm:StyleKitManagerView.ImageToBitmap}}" />
+                      </Border>
                       <TextBlock AutomationProperties.AutomationId="StyleEditorAssetPlaceholder"
                                  Classes="hint"
                                  IsVisible="{Binding Thumbnail.HasPlaceholder}"

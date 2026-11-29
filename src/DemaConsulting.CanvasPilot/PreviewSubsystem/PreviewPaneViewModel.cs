@@ -730,7 +730,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IRenderedIm
         var started = Stopwatch.GetTimestamp();
         try
         {
-            result = await _renderer.RenderAsync(file, folder, token);
+            result = await _renderer.RenderAsync(file, folder, new RenderSettings(Transparent: true), token);
         }
         catch (OperationCanceledException)
         {

@@ -99,6 +99,35 @@ public sealed class StyleKitArchiveTests : IDisposable
     }
 
     /// <summary>
+    ///     Validates that the assets of a kit, including one in a folder, are exported and imported again byte for byte.
+    /// </summary>
+    [Fact]
+    public void StyleKitArchive_ExportThenImport_KitWithAssets_RoundTripsTheAssetsInTheirFolders()
+    {
+        // Arrange: a kit with two assets, one in a folder
+        var kit = StyleKitPlaces.Kit("brand", "A kit with logos", "Brand");
+        var source = StyleKitPlaces.WriteKit(Path.Combine(_root, "source"), kit);
+        Directory.CreateDirectory(Path.Combine(source, "assets", "logos"));
+        File.WriteAllText(Path.Combine(source, "assets", "icon.svg"), "<svg id='icon'/>");
+        File.WriteAllText(Path.Combine(source, "assets", "logos", "full.svg"), "<svg id='full'/>");
+        var zip = Path.Combine(Zips, "brand.zip");
+
+        // Act
+        StyleKitArchive.Export(Entry(source), zip);
+        var result = StyleKitArchive.Import(zip, Target, StyleImportConflict.Refuse);
+
+        // Assert: both are in the archive and in the imported kit
+        using (var archive = ZipFile.OpenRead(zip))
+        {
+            Assert.Equal(["assets/icon.svg", "assets/logos/full.svg", "style.json"], archive.Entries.Select(e => e.FullName).Order());
+        }
+
+        Assert.True(result.Succeeded, result.Error);
+        Assert.Equal("<svg id='icon'/>", File.ReadAllText(Path.Combine(Target, "brand", "assets", "icon.svg")));
+        Assert.Equal("<svg id='full'/>", File.ReadAllText(Path.Combine(Target, "brand", "assets", "logos", "full.svg")));
+    }
+
+    /// <summary>
     ///     Validates that an archive whose files are all in one folder is accepted and that folder entries are ignored.
     /// </summary>
     [Fact]
@@ -143,6 +172,8 @@ public sealed class StyleKitArchiveTests : IDisposable
     [InlineData("readme.txt")]
     [InlineData("Style.json")]
     [InlineData("styles/clean/style.json")]
+    [InlineData("assets/.hidden.svg")]
+    [InlineData("assets/a/./b.svg")]
     public void StyleKitArchive_Import_UnsafeOrForeignEntryName_IsRefusedAndNothingIsWritten(string badName)
     {
         // Arrange: a good kit and one more entry with a bad name
@@ -278,9 +309,9 @@ public sealed class StyleKitArchiveTests : IDisposable
     [Fact]
     public void StyleKitArchive_Import_TooManyEntriesOrExamples_AreRefused()
     {
-        // Arrange: 101 entries, and 25 example files
+        // Arrange: 501 entries, and 25 example files
         var entries = new List<(string, byte[])> { ("style.json", Bytes(SampleStyle)) };
-        entries.AddRange(Enumerable.Range(0, 100).Select(i => ($"examples/f{i:000}.txt", Bytes("x"))));
+        entries.AddRange(Enumerable.Range(0, 500).Select(i => ($"examples/f{i:000}.txt", Bytes("x"))));
         var tooMany = MakeZip([.. entries]);
         var examples = MakeZip([("style.json", Bytes(SampleStyle)), .. Enumerable.Range(0, 25).Select(i => ($"examples/f{i:00}.txt", Bytes("x")))]);
 
@@ -289,7 +320,7 @@ public sealed class StyleKitArchiveTests : IDisposable
         var examplesResult = StyleKitArchive.Import(examples, Target, StyleImportConflict.Refuse);
 
         // Assert
-        Assert.Equal("The zip file has 101 entries; the limit is 100.", manyResult.Error);
+        Assert.Equal("The zip file has 501 entries; the limit is 500.", manyResult.Error);
         Assert.Equal("The zip file has 25 example files; the limit is 24.", examplesResult.Error);
         AssertNothingWritten();
     }

@@ -71,6 +71,12 @@ internal sealed class RenderImageToolPack : IToolPack
     private const int MaxNotes = 50;
 
     /// <summary>
+    ///     The color that transparent parts are drawn over when the model names none: a mid gray, which keeps both light and
+    ///     dark artwork visible.
+    /// </summary>
+    private const string DefaultBackground = "#808080";
+
+    /// <summary>
     ///     The longer sides to try, largest first, when a picture does not fit the limit for the size of an answer.
     /// </summary>
     private static readonly int[] EdgeSteps = [MaxEdge, 960, 640, 320];
@@ -129,12 +135,13 @@ internal sealed class RenderImageToolPack : IToolPack
         [
             GuardedToolFactory.Create(
                 async ([Description("The image source or picture to draw: a path relative to the project folder, such as 'cover.svg', or the full path of an example image of the style kit, as style_get shows it.")] string path,
-                    CancellationToken cancellationToken)
-                    => await RenderAsync(policy, path, cancellationToken).ConfigureAwait(false),
+                    [Description("Optional color as #RRGGBB to draw the picture over, which is how transparent parts look to you. Default " + DefaultBackground + " (mid gray), which keeps both light and dark artwork visible; try #FFFFFF or #000000 to check how it looks on those.")] string? background = null,
+                    CancellationToken cancellationToken = default)
+                    => await RenderAsync(policy, path, background, cancellationToken).ConfigureAwait(false),
                 RenderToolName,
                 "Draws an image source (SVG, Mermaid, Vega-Lite, PlantUML, OpenSCAD, and others) or a picture file of the project and returns the picture, scaled to at most "
                 + MaxEdge.ToString(CultureInfo.InvariantCulture)
-                + " pixels on its longer side, with the size, the format, and every note of the renderer. Look at the picture after each change. Nothing is saved.")
+                + " pixels on its longer side, with the size, the format, and every note of the renderer. Transparent parts are shown over a background color. Look at the picture after each change. Nothing is saved.")
                 .AsGuarded(policy.Limits),
         ];
     }
@@ -144,13 +151,21 @@ internal sealed class RenderImageToolPack : IToolPack
     /// </summary>
     /// <param name="policy">The path policy of the project.</param>
     /// <param name="request">The path as the model sent it.</param>
+    /// <param name="background">The color to draw over as <c>#RRGGBB</c>, or <see langword="null" /> for the default.</param>
     /// <param name="cancellationToken">Cancels the render when the turn is stopped.</param>
     /// <returns>The picture with its description, or the reason there is none.</returns>
-    private async Task<object> RenderAsync(PathPolicy policy, string? request, CancellationToken cancellationToken)
+    private async Task<object> RenderAsync(PathPolicy policy, string? request, string? background, CancellationToken cancellationToken)
     {
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
+
+            var color = string.IsNullOrWhiteSpace(background) ? DefaultBackground : background.Trim();
+            if (!(color.Length == 7 && color[0] == '#' && color.Skip(1).All(char.IsAsciiHexDigit)))
+            {
+                _log.Record(RenderToolName, null, null, ToolCallLog.Refused);
+                return ToolResult.Text($"The background '{background}' is not a color of the form #RRGGBB, such as #FFFFFF.");
+            }
 
             // Decide which file, in which folder the viewer may read from, or why not
             var target = Resolve(policy, request, out var refusal);
@@ -175,7 +190,7 @@ internal sealed class RenderImageToolPack : IToolPack
             }
 
             // The render is a normal answer whatever its outcome; a stopped turn is the one exception
-            var result = await _renderService.RenderAsync(full, root, cancellationToken).ConfigureAwait(false);
+            var result = await _renderService.RenderAsync(full, root, new RenderSettings(BackgroundHex: color), cancellationToken).ConfigureAwait(false);
             if (result.IsCancelled)
             {
                 cancellationToken.ThrowIfCancellationRequested();

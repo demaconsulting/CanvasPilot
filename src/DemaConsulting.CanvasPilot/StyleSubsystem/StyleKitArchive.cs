@@ -29,11 +29,12 @@ namespace DemaConsulting.CanvasPilot.StyleSubsystem;
 /// </summary>
 /// <remarks>
 ///     <para>
-///         The zip holds <c>style.json</c> and the files of <c>examples/</c> at its top; an archive whose files are all in
+///         The zip holds <c>style.json</c>, the files of <c>examples/</c>, and the files of <c>assets/</c>, which may be in
+///         folders, at its top; an archive whose files are all in
 ///         one folder is also read. The import treats the archive as hostile, because it is sent by mail or downloaded: the
 ///         names of all entries are checked before anything is written (no absolute or drive path, no backslash, no
 ///         <c>.</c> or <c>..</c>, no character that a Windows file name cannot have, no device name, no link, and nothing
-///         but <c>style.json</c> and files directly in <c>examples/</c>), the number of entries and their sizes are
+///         but <c>style.json</c>, files directly in <c>examples/</c>, and files in <c>assets/</c>), the number of entries and their sizes are
 ///         limited, the sizes are counted while the bytes are copied and not read from the headers, which can lie, the bytes
 ///         that are copied must match the size and the CRC-32 of their header, every
 ///         destination is joined to the folder with the safe combination, and the files are written into a hidden folder
@@ -48,7 +49,7 @@ public static class StyleKitArchive
     /// <summary>
     ///     The most entries that an archive may have, with the folders.
     /// </summary>
-    public const int MaxEntries = 100;
+    public const int MaxEntries = 500;
 
     /// <summary>
     ///     The largest file in an archive, in bytes, counted as it is copied.
@@ -136,6 +137,11 @@ public static class StyleKitArchive
                         PathHelpers.SafePathCombine(entry.FolderPath, StyleKitSerializer.ExamplesFolderName),
                         name);
                     archive.CreateEntryFromFile(source, $"{StyleKitSerializer.ExamplesFolderName}/{name}", CompressionLevel.Optimal);
+                }
+
+                foreach (var asset in StyleKitSerializer.FindAssets(entry.FolderPath))
+                {
+                    archive.CreateEntryFromFile(asset.FullPath, $"{StyleKitSerializer.AssetsFolderName}/{asset.RelativePath}", CompressionLevel.Optimal);
                 }
             }
 
@@ -303,15 +309,23 @@ public static class StyleKitArchive
         var result = new List<(ZipArchiveEntry, string)>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var examples = 0;
+        var assets = 0;
+        var examplesPrefix = StyleKitSerializer.ExamplesFolderName + "/";
+        var assetsPrefix = StyleKitSerializer.AssetsFolderName + "/";
         foreach (var (entry, rawName) in files)
         {
             var name = rawName[prefix.Length..];
-            var isExample = name.StartsWith(StyleKitSerializer.ExamplesFolderName + "/", StringComparison.Ordinal)
-                            && name.Length > StyleKitSerializer.ExamplesFolderName.Length + 1
-                            && name.IndexOf('/', StyleKitSerializer.ExamplesFolderName.Length + 1) < 0;
-            if (name != StyleKitSerializer.FileName && !isExample)
+            var isExample = name.StartsWith(examplesPrefix, StringComparison.Ordinal)
+                            && name.Length > examplesPrefix.Length
+                            && name.IndexOf('/', examplesPrefix.Length) < 0;
+
+            // Assets may be in folders, as they are in the kit; a part of a name that starts with a dot is never an asset
+            var isAsset = name.StartsWith(assetsPrefix, StringComparison.Ordinal)
+                          && name.Length > assetsPrefix.Length
+                          && !name.Split('/').Any(part => part.StartsWith('.'));
+            if (name != StyleKitSerializer.FileName && !isExample && !isAsset)
             {
-                return ($"The zip file has a file '{Printable(rawName)}' that is not part of a kit: a kit has {StyleKitSerializer.FileName} and files directly in {StyleKitSerializer.ExamplesFolderName}/; nothing was imported.", none);
+                return ($"The zip file has a file '{Printable(rawName)}' that is not part of a kit: a kit has {StyleKitSerializer.FileName}, files directly in {examplesPrefix}, and files in {assetsPrefix}; nothing was imported.", none);
             }
 
             if (!seen.Add(name))
@@ -320,12 +334,18 @@ public static class StyleKitArchive
             }
 
             examples += isExample ? 1 : 0;
+            assets += isAsset ? 1 : 0;
             result.Add((entry, name));
         }
 
         if (!seen.Contains(StyleKitSerializer.FileName))
         {
             return ($"The zip file has no {StyleKitSerializer.FileName}; it is not a style kit.", none);
+        }
+
+        if (assets > StyleKitSerializer.MaxAssets)
+        {
+            return ($"The zip file has {assets} asset files; the limit is {StyleKitSerializer.MaxAssets}.", none);
         }
 
         return examples > StyleKitSerializer.MaxExamples
@@ -347,6 +367,7 @@ public static class StyleKitArchive
         foreach (var (entry, name) in files)
         {
             var destination = PathHelpers.SafePathCombine(folder, name);
+            Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
             long written = 0;
             var crc = 0xFFFFFFFFu;
             using var source = entry.Open();
