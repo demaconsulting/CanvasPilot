@@ -198,9 +198,18 @@ public sealed class StyleKitPlaces : IDisposable
     public void Dispose()
     {
         Catalog?.Dispose();
-        if (Directory.Exists(Root))
+
+        // A refresh that a project change started may still be reading the kit files; try again for a moment
+        for (var attempt = 0; attempt < 40 && Directory.Exists(Root); attempt++)
         {
-            Directory.Delete(Root, recursive: true);
+            try
+            {
+                Directory.Delete(Root, recursive: true);
+            }
+            catch (IOException)
+            {
+                Thread.Sleep(50);
+            }
         }
     }
 }

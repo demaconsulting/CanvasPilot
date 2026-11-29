@@ -129,6 +129,7 @@ sections:
               - CanvasPilot-StyleTools-DescribeStyleGet
               - CanvasPilot-StyleTools-DescribeStyleCheck
               - CanvasPilot-StyleTools-ConfineChecksToTheProject
+              - CanvasPilot-StyleTools-CopyAssets
               - CanvasPilot-StyleTools-NeverThrowOnBadArguments
               - CanvasPilot-StyleTools-SaveKitsAfterConfirmation
               - CanvasPilot-KnowledgeCatalog-DescribeStyleKits

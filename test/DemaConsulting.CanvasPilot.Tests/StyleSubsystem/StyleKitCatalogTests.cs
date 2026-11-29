@@ -618,6 +618,8 @@ public sealed class StyleKitCatalogTests : IDisposable
             Examples = [new StyleExample("examples/card.svg", string.Empty, "A card.")]
         };
         var source = StyleKitPlaces.WriteKit(_places.BuiltIn, kit, "card.svg", "flow.mmd");
+        Directory.CreateDirectory(Path.Combine(source, "assets", "icons"));
+        await File.WriteAllTextAsync(Path.Combine(source, "assets", "icons", "mark.svg"), "<svg/>", Ct);
         using var catalog = _places.CreateCatalog();
         await catalog.RefreshAsync(Ct);
         _places.OpenProject();
@@ -628,7 +630,8 @@ public sealed class StyleKitCatalogTests : IDisposable
         var toUser = catalog.Duplicate(original, "My Clean", StyleKitLocation.User);
         var toProject = catalog.Duplicate(original, "My Clean", StyleKitLocation.Project);
 
-        // Assert: new ids, same content, new name, copied examples, and the original is as it was
+        // Assert: new ids, same content, new name, copied examples and assets, and the original is as it was
+        Assert.Equal("<svg/>", await File.ReadAllTextAsync(Path.Combine(_places.User, "my-clean", "assets", "icons", "mark.svg"), Ct));
         Assert.Equal("my-clean", toUser.Kit.Id);
         Assert.Equal("my-clean-2", toProject.Kit.Id);
         Assert.Equal("My Clean", toUser.Kit.Name);

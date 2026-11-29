@@ -278,7 +278,7 @@ public sealed class AgentSubsystemTests
             var projectTools = new ProjectTools(new ImageRenderService());
             var registry = new AgentToolRegistry(
                 KnowledgeTools.CreateAll(KnowledgeCatalog.Default),
-                [ToolTestDoubles.Plain("style_get"), ToolTestDoubles.Plain("style_check")],
+                [ToolTestDoubles.Plain("style_get"), ToolTestDoubles.Plain("style_check"), ToolTestDoubles.Plain("style_asset")],
                 projectTools.CreatePacks);
 
             // Act: choose the tiers the way the service will, write both texts, and build the tools

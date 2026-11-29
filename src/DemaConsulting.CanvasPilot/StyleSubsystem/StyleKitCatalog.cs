@@ -636,6 +636,14 @@ public sealed class StyleKitCatalog : IStyleKitCatalog, IDisposable
                 }
             }
 
+            // The assets are copied the same way, at their depth; the paths come from the listing, which skips links
+            foreach (var asset in StyleKitSerializer.FindAssets(source.FolderPath))
+            {
+                var destination = PathHelpers.SafePathCombine(PathHelpers.SafePathCombine(staging, StyleKitSerializer.AssetsFolderName), asset.RelativePath);
+                Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+                File.Copy(asset.FullPath, destination);
+            }
+
             WriteKitFile(staging, source.Kit with { Id = id, Name = name, Examples = examples });
             Directory.Move(staging, target);
         }

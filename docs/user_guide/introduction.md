@@ -943,7 +943,8 @@ The copilot has only these tools, and every one works inside the project folder 
 - **Look up CanvasNet help** (`canvasnet_help`): reads the cards of the drawing knowledge.
 - **Read and check the style** (`style_get` and `style_check`): reads the style of the project and checks a picture of
   the project against the colors of the style.
-- **List files** (`project_list`): lists the files and folders of the project, without hidden files, and links.
+- **Use a logo or icon of the style** (`style_asset`): lists the assets of a style kit and copies one into the project,
+  never replacing a file. (`project_list`): lists the files and folders of the project, without hidden files, and links.
 - **Read a file** (`project_read`): reads a text file of the project (a drawing source, `.csv`, `.json`, or `.txt`).
 - **Write a file** (`project_write`): creates or replaces a drawing source or a small `.csv`, `.json`, or `.txt` file.
 - **Draw a picture** (`render_image`): draws a file with CanvasNet and looks at the result, so that it can see its own
@@ -1060,6 +1061,10 @@ has the same colors, type, and sizes. A kit holds:
 
 A kit is a plain folder, so it can be kept in a project, shared in a team folder, sent as a zip file, and edited by
 hand: the folder is named after the kit's id and holds a `style.json` file and an `examples` folder.
+
+To give a kit its **assets**, such as company logos and icons, put the files in an `assets` folder inside the kit
+folder (subfolders are fine, up to 200 files of 16 MiB each). The copilot can list them and copy one into the project
+when you ask for a logo. Duplicating a kit copies its assets; the editor and zip export do not handle them yet.
 
 CanvasPilot comes with three kits: **Clean** (a light, neutral look), **Slides Dark** (light text on a dark background,
 with sizes for slides), and **DEMA** (the look of the CanvasPilot pictures). Their files cannot be changed, but you can

@@ -67,6 +67,28 @@ public static class StyleTools
     public const string CheckToolName = "style_check";
 
     /// <summary>
+    ///     The name of the tool that lists the assets of a kit and copies one into the project.
+    /// </summary>
+    public const string AssetToolName = "style_asset";
+
+    /// <summary>
+    ///     What <c>style_asset</c> is for and how to call it.
+    /// </summary>
+    internal const string AssetToolDescription =
+        "Lists the assets of a style kit, which are files such as company logos and icons, or copies one into the open project "
+        + "so a drawing can use it. With no arguments it lists the assets of the kit of the project (kit names another kit by id). "
+        + "With asset (a path from the list) it copies that file into the project folder, to destination (a path relative to the "
+        + "project folder; default: the file name). A file that is already there is never replaced.";
+
+    /// <summary>
+    ///     The JSON Schema of the arguments of <c>style_asset</c>.
+    /// </summary>
+    internal const string AssetParametersSchema =
+        """
+        {"type":"object","properties":{"kit":{"type":"string","description":"Id of a style kit, to use its assets instead of those of the kit of the project."},"asset":{"type":"string","description":"The asset to copy, as listed. Leave out to list the assets."},"destination":{"type":"string","description":"Where to copy it, relative to the project folder. Default: the file name of the asset."}},"additionalProperties":false}
+        """;
+
+    /// <summary>
     ///     What <c>style_get</c> is for and how to call it.
     /// </summary>
     internal const string GetToolDescription =
@@ -156,7 +178,7 @@ public static class StyleTools
     /// <param name="projectFolder">Gives the folder of the open project, or <see langword="null" /> when none is open.</param>
     /// <param name="currentFile">Gives the full path of the picture that is shown, or <see langword="null" /> when none is.</param>
     /// <param name="renderer">Draws the file as a picture.</param>
-    /// <returns>The tools: <c>style_get</c> and <c>style_check</c>.</returns>
+    /// <returns>The tools: <c>style_get</c>, <c>style_check</c>, and <c>style_asset</c>.</returns>
     /// <exception cref="ArgumentNullException">Thrown when an argument is <see langword="null" />.</exception>
     public static IReadOnlyList<KnowledgeTool> CreateAll(
         IActiveStyle active,
@@ -165,7 +187,145 @@ public static class StyleTools
         Func<string?> currentFile,
         IImageRenderService renderer)
     {
-        return [CreateGetTool(active, catalog), CreateCheckTool(active, projectFolder, currentFile, renderer)];
+        return [CreateGetTool(active, catalog), CreateCheckTool(active, projectFolder, currentFile, renderer), CreateAssetTool(active, catalog, projectFolder)];
+    }
+
+    /// <summary>
+    ///     Creates the tool that lists the assets of a kit and copies one into the open project.
+    /// </summary>
+    /// <param name="active">Says which kit the open project uses.</param>
+    /// <param name="catalog">Finds a kit by its id and lists the kits that are known.</param>
+    /// <param name="projectFolder">Gives the folder of the open project, or <see langword="null" /> when none is open.</param>
+    /// <returns>The tool.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when an argument is <see langword="null" />.</exception>
+    public static KnowledgeTool CreateAssetTool(IActiveStyle active, IStyleKitCatalog catalog, Func<string?> projectFolder)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(projectFolder);
+
+        return new KnowledgeTool(AssetToolName, AssetToolDescription, AssetParametersSchema, argumentsJson => AnswerAsset(argumentsJson, active, catalog, projectFolder));
+    }
+
+    /// <summary>
+    ///     Answers a call of <c>style_asset</c>; never throws.
+    /// </summary>
+    /// <param name="argumentsJson">The arguments as a JSON text, or nothing.</param>
+    /// <param name="active">Says which kit the open project uses.</param>
+    /// <param name="catalog">Finds a kit by its id.</param>
+    /// <param name="projectFolder">Gives the folder of the open project.</param>
+    /// <returns>The answer.</returns>
+    private static string AnswerAsset(string? argumentsJson, IActiveStyle active, IStyleKitCatalog catalog, Func<string?> projectFolder)
+    {
+        try
+        {
+            if (!TryReadObject(argumentsJson, AssetToolName, "kit, asset, or destination", out var root, out var error))
+            {
+                return error;
+            }
+
+            var arguments = new Dictionary<string, string>(StringComparer.Ordinal);
+            if (root is { } properties && !TryReadStrings(properties, ["kit", "asset", "destination"], AssetToolName, arguments, out error))
+            {
+                return error;
+            }
+
+            var entry = arguments.TryGetValue("kit", out var kitId) ? catalog.Resolve(kitId) : active.Active;
+            if (entry is null)
+            {
+                return kitId is null ? NoActiveKit(active, catalog) : $"No style kit has the id '{Echo(kitId)}'. {KnownKits(catalog)}";
+            }
+
+            var assets = StyleKitSerializer.FindAssets(entry.FolderPath);
+            if (!arguments.TryGetValue("asset", out var wanted))
+            {
+                return assets.Count == 0
+                    ? $"The style kit '{entry.Kit.Id}' has no assets. The user can add files to the {StyleKitSerializer.AssetsFolderName} folder of the kit."
+                    : $"Assets of the style kit '{entry.Kit.Id}' ({assets.Count}); copy one with {AssetToolName} and asset:\n"
+                      + string.Concat(assets.Select(asset => $"- {asset.RelativePath} ({Math.Max(1, asset.Length / 1024)} KB)\n"));
+            }
+
+            // The name may come with the folder prefix or with backslashes
+            var name = wanted.Replace('\\', '/');
+            var prefix = StyleKitSerializer.AssetsFolderName + "/";
+            name = name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ? name[prefix.Length..] : name;
+            var match = assets.FirstOrDefault(asset => string.Equals(asset.RelativePath, name, StringComparison.OrdinalIgnoreCase));
+            if (match.FullPath is null)
+            {
+                return $"Error: the style kit '{entry.Kit.Id}' has no asset '{Echo(wanted)}'. Call {AssetToolName} with no arguments to list its assets.";
+            }
+
+            var folder = projectFolder();
+            if (string.IsNullOrWhiteSpace(folder))
+            {
+                return "Error: no project is open, so there is nowhere to copy the asset to.";
+            }
+
+            return CopyAsset(match.FullPath, folder, arguments.GetValueOrDefault("destination") ?? Path.GetFileName(match.RelativePath), entry.Kit.Id, match.RelativePath);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // The tool answers an assistant, which can recover from a message but not from an exception
+            return $"Error: the tool could not answer ({ex.GetType().Name}).";
+        }
+    }
+
+    /// <summary>
+    ///     Copies an asset into the project, without replacing a file and without leaving the project folder.
+    /// </summary>
+    /// <param name="source">The full path of the asset.</param>
+    /// <param name="projectFolder">The folder of the project.</param>
+    /// <param name="destination">Where to copy it, relative to the project folder.</param>
+    /// <param name="kitId">The id of the kit, for the answer.</param>
+    /// <param name="assetName">The name of the asset, for the answer.</param>
+    /// <returns>The answer.</returns>
+    private static string CopyAsset(string source, string projectFolder, string destination, string kitId, string assetName)
+    {
+        string full;
+        try
+        {
+            full = Path.GetFullPath(PathHelpers.SafePathCombine(projectFolder, destination));
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return $"Error: '{Echo(destination)}' is not a path inside the project folder. Use a path relative to the project folder.";
+        }
+
+        var root = Path.GetFullPath(projectFolder);
+        var first = Path.GetRelativePath(root, full).Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.None)[0];
+        if (string.Equals(first, ProjectDocument.DataFolderName, StringComparison.OrdinalIgnoreCase))
+        {
+            return $"Error: '{Echo(destination)}' is in the data folder of the application. Use a path of the project.";
+        }
+
+        if (Directory.Exists(full) || File.Exists(full))
+        {
+            return $"Error: '{Echo(destination)}' already exists in the project and is not replaced. Choose another destination.";
+        }
+
+        // The nearest folder that exists must not be a link that leads out of the project
+        var probe = Path.GetDirectoryName(full);
+        while (probe is not null && !Directory.Exists(probe))
+        {
+            probe = Path.GetDirectoryName(probe);
+        }
+
+        if (probe is not null && !string.Equals(Path.TrimEndingDirectorySeparator(probe), Path.TrimEndingDirectorySeparator(root), StringComparison.OrdinalIgnoreCase) && LeavesTheProject(root, probe))
+        {
+            return $"Error: '{Echo(destination)}' is inside a link to a place outside the project folder. Choose a path in the project.";
+        }
+
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+            File.Copy(source, full, overwrite: false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return $"Error: the asset could not be copied: {ex.Message}";
+        }
+
+        return $"Copied the asset '{assetName}' of the style kit '{kitId}' to '{Path.GetRelativePath(root, full).Replace('\\', '/')}'.";
     }
 
     /// <summary>

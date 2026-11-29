@@ -58,6 +58,7 @@ internal static partial class ToolActivityText
         ["canvasnet_help"] = new("Looking up CanvasNet help", "Looked up CanvasNet help", "Could not look up CanvasNet help", null, string.Empty),
         ["style_get"] = new("Reading the style guidance", "Read the style guidance", "Could not read the style guidance", null, string.Empty),
         ["style_check"] = new("Checking the style", "Checked the style", "Could not check the style", null, string.Empty),
+        ["style_asset"] = new("Looking up a style asset", "Looked up a style asset", "Could not look up a style asset", null, string.Empty),
         ["style_save"] = new("Saving a style kit", "Saved a style kit", "Could not save a style kit", null, string.Empty),
     };
 
