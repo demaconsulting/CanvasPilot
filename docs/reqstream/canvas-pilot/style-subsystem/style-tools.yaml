@@ -81,3 +81,22 @@ sections:
                   - StyleTools_Get_CatalogThrows_IsAnsweredWithAMessage
                   - StyleTools_Check_BadArguments_AreAnsweredWithAMessage
                   - StyleTools_Check_NoProjectNoKitOrDrawingFails_AreAnsweredWithAMessage
+
+              - id: CanvasPilot-StyleTools-SaveKitsAfterConfirmation
+                title: >-
+                  The StyleTools shall describe the tool style_save, with which an assistant creates a style kit or updates one
+                  of the project or of the user, and shall write the kit only after the user has confirmed a summary of its
+                  colors, fonts, and sizes, shall never change a kit that comes with the program or is shared (answering with
+                  how to save a changed copy instead), shall refuse a kit that is not valid, and after a kit is saved shall
+                  ask the user whether the project should use it.
+                justification: |
+                  A kit made from brand material is a guess of the assistant, so the user must see it before it is kept. Kits
+                  that come with the program or that a team shares are not the user's to change, and a copy keeps the choice
+                  open. The same rules as the files of a kit keep a kit that was made by the assistant usable in the Style
+                  Kits window and in an export.
+                tests:
+                  - StyleKitSaveTool_Invoke_NewKitConfirmed_SavesItAndUsesIt
+                  - StyleKitSaveTool_Invoke_NotConfirmed_SavesNothing
+                  - StyleKitSaveTool_Invoke_UpdateOfUserKit_MergesPaletteAndKeepsLocation
+                  - StyleKitSaveTool_Invoke_ReadOnlyKit_RefusesThenSavesACopy
+                  - StyleKitSaveTool_Invoke_BadArguments_AnswersAnErrorWithoutAsking

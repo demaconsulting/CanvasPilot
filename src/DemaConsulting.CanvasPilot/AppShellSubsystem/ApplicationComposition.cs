@@ -415,12 +415,21 @@ public sealed class ApplicationComposition : IDisposable
         var styleSelection = new StyleSelection(projects, styleCatalog, settings, logger);
         var stylePicker = new StylePickerViewModel(styleSelection, styleCatalog, projects, styleSelection.ApplyDefaultToNewProjectAsync, logger);
         var styleCheck = new StyleCheckCommand(preview, styleSelection, preview, logger);
-        var styleTools = StyleTools.CreateAll(
-            styleSelection,
-            styleCatalog,
-            () => projects.Current?.FolderPath,
-            () => preview.CurrentImage?.SourcePath,
-            renderer);
+        // The tool that saves a kit asks the user through the shell, which has its dialogs only once the window attaches
+        MainWindowShell? pickerOwner = null;
+        IReadOnlyList<KnowledgeTool> styleTools =
+        [
+            .. StyleTools.CreateAll(
+                styleSelection,
+                styleCatalog,
+                () => projects.Current?.FolderPath,
+                () => preview.CurrentImage?.SourcePath,
+                renderer),
+            StyleKitSaveTool.Create(
+                styleCatalog,
+                styleSelection,
+                (title, message, button) => pickerOwner?.ConfirmFromAgentAsync(title, message, button) ?? Task.FromResult(false)),
+        ];
         var styleStartup = RefreshStyleKitsAsync(styleCatalog, logger);
 
         var exporter = imageExporter ?? new ImageExporter(preview, renderer, logger, styleSelection);
@@ -523,7 +532,6 @@ public sealed class ApplicationComposition : IDisposable
 
         // The Style Kits page browses for folders through the dialog service of the main window, which the shell has only
         // once the window attaches itself; the page asks the shell when the user asks to browse
-        MainWindowShell? pickerOwner = null;
         IReadOnlyList<ISettingsPage> pages = settingsPages ??
         [
             new AiProviderSettingsPageViewModel(readiness, modelSource),

@@ -482,6 +482,38 @@ public sealed partial class MainWindowShell : ObservableObject, IDisposable
         Workspace.AttachDialogService(dialogs);
     }
 
+    /// <summary>
+    ///     Asks the user to confirm something on behalf of the AI copilot, on the user interface thread, whatever thread
+    ///     asks.
+    /// </summary>
+    /// <param name="title">The dialog title.</param>
+    /// <param name="message">The question.</param>
+    /// <param name="confirmText">The label of the button that confirms.</param>
+    /// <returns><see langword="true" /> when the user confirmed; <see langword="false" /> when cancelled, or when there is no window to ask in.</returns>
+    public Task<bool> ConfirmFromAgentAsync(string title, string message, string confirmText)
+    {
+        var dialogs = _dialogs;
+        if (dialogs is null || _disposed)
+        {
+            return Task.FromResult(false);
+        }
+
+        var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        RunOnOwnerThread(
+            async () =>
+            {
+                try
+                {
+                    completion.TrySetResult(await dialogs.ConfirmAsync(title, message, confirmText));
+                }
+                catch (Exception ex) when (ex is not OutOfMemoryException)
+                {
+                    completion.TrySetResult(false);
+                }
+            });
+        return completion.Task;
+    }
+
     /// <inheritdoc />
     public void Dispose()
     {
