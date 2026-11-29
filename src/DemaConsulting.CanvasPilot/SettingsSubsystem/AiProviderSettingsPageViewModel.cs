@@ -135,6 +135,16 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
     private readonly IProviderModelSource? _modelSource;
 
     /// <summary>
+    ///     Downloads a model to the Ollama server; <see langword="null" /> when the page offers no Pull model button.
+    /// </summary>
+    private readonly IProviderModelPuller? _modelPuller;
+
+    /// <summary>
+    ///     Cancels the download that runs, or <see langword="null" /> when none runs.
+    /// </summary>
+    private CancellationTokenSource? _pullCancellation;
+
+    /// <summary>
     ///     The time to wait after an edit of an address or a path before the models are listed again.
     /// </summary>
     private readonly TimeSpan _typingDelay;
@@ -212,6 +222,12 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
     /// </summary>
     [ObservableProperty]
     private string _modelName = string.Empty;
+
+    /// <summary>
+    ///     Whether a model is being downloaded to the Ollama server.
+    /// </summary>
+    [ObservableProperty]
+    private bool _isPullingModel;
 
     /// <summary>
     ///     The models of the selected provider, led by the entry for the default model; empty while none is listed.
@@ -379,13 +395,18 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
     ///     The time to wait after an edit of the address or the path before the models are listed again; the default of
     ///     <see cref="DefaultTypingDelayMilliseconds" /> milliseconds when <see langword="null" />.
     /// </param>
+    /// <param name="modelPuller">
+    ///     Downloads a model to the Ollama server; <see langword="null" /> for a page without the Pull model button.
+    /// </param>
     public AiProviderSettingsPageViewModel(
         IProviderCheck? providerCheck = null,
         IProviderModelSource? modelSource = null,
-        TimeSpan? typingDelay = null)
+        TimeSpan? typingDelay = null,
+        IProviderModelPuller? modelPuller = null)
     {
         _providerCheck = providerCheck;
         _modelSource = modelSource;
+        _modelPuller = modelPuller;
         _typingDelay = typingDelay ?? TimeSpan.FromMilliseconds(DefaultTypingDelayMilliseconds);
         Providers =
         [
@@ -414,6 +435,19 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
     ///     Gets a value indicating whether the page offers the list of models and the Refresh models button.
     /// </summary>
     public bool HasModelSource => _modelSource is not null;
+
+    /// <summary>
+    ///     Gets a value indicating whether to offer the Pull model button: Ollama is selected and the model name is one that
+    ///     the server does not list.
+    /// </summary>
+    public bool ShowPullModel =>
+        _modelPuller is not null && IsOllamaSelected && !IsLoadingModels && ModelName.Trim().Length > 0 && FindChoice() is null;
+
+    /// <summary>
+    ///     Gets a value indicating whether the Pull model button can be used.
+    /// </summary>
+    public bool CanPullModel =>
+        ShowPullModel && !IsPullingModel && AiProviderSettings.IsValidOllamaEndpoint(OllamaEndpoint);
 
     /// <summary>
     ///     Gets a value indicating whether the provider listed models, which makes the list of models the way to choose one.
@@ -623,6 +657,7 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
         _checkCancellation?.Cancel();
         _modelVersion++;
         _modelCancellation?.Cancel();
+        _pullCancellation?.Cancel();
         IsLoadingModels = false;
     }
 
@@ -630,6 +665,15 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+
+        // The Pull model button follows the model name, the list, the provider, the address, and the running download
+        if (e.PropertyName is nameof(ModelName) or nameof(Models) or nameof(SelectedProvider) or nameof(OllamaEndpoint)
+            or nameof(IsLoadingModels) or nameof(IsPullingModel))
+        {
+            OnPropertyChanged(nameof(ShowPullModel));
+            OnPropertyChanged(nameof(CanPullModel));
+            PullModelCommand.NotifyCanExecuteChanged();
+        }
 
         // The button follows the validity of the entries and the running check
         if (e.PropertyName is nameof(IsValid) or nameof(CanCheckConnection))
@@ -733,6 +777,60 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
     private Task RefreshModelsAsync()
     {
         return StartModelLoad(refresh: true, debounce: false);
+    }
+
+    /// <summary>
+    ///     Asks the Ollama server to download the model that the name stands for, shows how far it is, and lists the models
+    ///     again when it is done.
+    /// </summary>
+    /// <returns>A task that completes when the download has ended.</returns>
+    [RelayCommand(CanExecute = nameof(CanPullModel))]
+    private async Task PullModelAsync()
+    {
+        if (_modelPuller is null)
+        {
+            return;
+        }
+
+        var model = ModelName.Trim();
+        var settings = _loaded.AiProvider with { Provider = AiProviderKind.Ollama, OllamaEndpoint = OllamaEndpoint };
+        using var cancellation = new CancellationTokenSource();
+        _pullCancellation = cancellation;
+        IsPullingModel = true;
+        ModelListMessage = $"Downloading {model}...";
+        ModelPullResult result;
+        try
+        {
+            // The text arrives after the download has ended only when the download was cancelled, and is then dropped
+            var progress = new Progress<string>(text =>
+            {
+                if (IsPullingModel)
+                {
+                    ModelListMessage = $"Downloading {model}: {text}";
+                }
+            });
+            result = await _modelPuller.PullAsync(settings, model, progress, cancellation.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            // The page was closed, and nobody is left to tell
+            return;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            result = new ModelPullResult(false, $"The model could not be downloaded: {ex.Message}");
+        }
+        finally
+        {
+            _pullCancellation = null;
+            IsPullingModel = false;
+        }
+
+        ModelListMessage = result.Message;
+        if (result.Succeeded)
+        {
+            await StartModelLoad(refresh: true, debounce: false);
+        }
     }
 
     /// <summary>

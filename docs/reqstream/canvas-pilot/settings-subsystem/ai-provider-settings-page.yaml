@@ -163,6 +163,23 @@ sections:
                   - AiProviderSettingsPageViewModel_RefreshModels_AsksAgainWithRefreshAndShowsTheNewList
                   - AiProviderSettingsPageView_ModelListFails_KeepsTheTypedNameAndShowsTheMessage
 
+              - id: CanvasPilot-AiProviderSettingsPage-PullModel
+                title: >-
+                  The AiProviderSettingsPage shall, when it is given a puller of models and Ollama is the selected provider,
+                  offer a Pull model button while the model name is not one that the server lists, ask the server to download
+                  the named model from the address that is entered, show how far the download is, show the sentence of a
+                  failure, and list the models again when the download succeeds.
+                justification: |
+                  A model that is not installed on the Ollama server is the most common reason that the copilot cannot start,
+                  and the fix is a download of many gigabytes. Offering it where the model is chosen saves the user a trip to
+                  a terminal, and the progress and the failure sentence keep a long download from looking like a frozen page.
+                  The download is only ever started by the user choosing the button.
+                tests:
+                  - AiProviderSettingsPageViewModel_PullModel_OffersOnlyAnUnlistedOllamaModelAndRefreshes
+                  - AiProviderSettingsPageViewModel_PullModel_Failure_ShowsTheMessage
+                  - OllamaModelPuller_Pull_ServerCompletes_SucceedsAndReportsProgress
+                  - OllamaModelPuller_Pull_ServerRefuses_FailsWithASentence
+
               - id: CanvasPilot-AiProviderSettingsPage-ChooseReasoningEffort
                 title: >-
                   The AiProviderSettingsPage shall enable the reasoning level only while the chosen model offers levels,

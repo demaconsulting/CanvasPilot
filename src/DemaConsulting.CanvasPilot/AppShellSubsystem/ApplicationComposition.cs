@@ -482,6 +482,7 @@ public sealed class ApplicationComposition : IDisposable
         AgentService? agent = null;
         AgentReadiness? readiness = null;
         ProviderModelCatalog? modelSource = null;
+        OllamaModelPuller? modelPuller = null;
         ChatHistoryStore? chatHistory = null;
         if (localDataRoot is not null)
         {
@@ -501,6 +502,7 @@ public sealed class ApplicationComposition : IDisposable
             var catalogs = ollamaCatalogs ?? new OllamaModelCatalogs();
             readiness = new AgentReadiness(locator, starter, ollamaProbe, catalogs);
             modelSource = new ProviderModelCatalog(locator, starter, catalogs);
+            modelPuller = new OllamaModelPuller();
             var projectTools = new ProjectTools(renderer, styleSelection, logger: logger);
             var registry = new AgentToolRegistry(
                 KnowledgeTools.CreateAll(KnowledgeCatalog.Default),
@@ -534,7 +536,7 @@ public sealed class ApplicationComposition : IDisposable
         // once the window attaches itself; the page asks the shell when the user asks to browse
         IReadOnlyList<ISettingsPage> pages = settingsPages ??
         [
-            new AiProviderSettingsPageViewModel(readiness, modelSource),
+            new AiProviderSettingsPageViewModel(readiness, modelSource, modelPuller: modelPuller),
             new SpeechSettingsPageViewModel(audioDevices, speechModels),
             new StyleSettingsPageViewModel(styleCatalog, () => pickerOwner?.FolderPicker),
             new AppearanceSettingsPageViewModel(),

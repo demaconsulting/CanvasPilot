@@ -12,6 +12,15 @@ choices of the settings become the model settings that the AI library validates 
 factory of the agents as well), and `IOllamaModelCatalogs` with its real `OllamaModelCatalogs`, which gives the catalog
 of an Ollama server.
 
+**OllamaModelPuller** (supporting type): `sealed class`, implements `IProviderModelPuller` of the Settings subsystem.
+`PullAsync(settings, model, progress, cancellationToken)` asks the Ollama server at the address of the settings to
+download the model (`/api/pull`, through the OllamaSharp client with no time limit, because a model is many gigabytes
+and only the caller ends the download), reports each step of the stream as one sentence (`pulling manifest`, or the
+step with its percentage and size) and returns a `ModelPullResult`. An address that is not valid, a refused
+connection, an error of the server, and the like are a result with `Succeeded` false and a sentence that names the
+model, never an exception; only the cancellation of the caller is thrown. It holds no state and logs nothing the
+server sends.
+
 #### Data Model
 
 **ProviderModelCatalog**: `sealed class`, implements `IProviderModelSource`. The constructor takes a

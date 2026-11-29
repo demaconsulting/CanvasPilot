@@ -741,6 +741,77 @@ public sealed class AiProviderSettingsPageTests
     }
 
     /// <summary>
+    ///     A puller that records what it was asked and answers as the test says.
+    /// </summary>
+    private sealed class FakePuller : IProviderModelPuller
+    {
+        /// <summary>Gets or sets the outcome to answer with.</summary>
+        public ModelPullResult Result { get; set; } = new(true, "Downloaded.");
+
+        /// <summary>Gets the models that were asked for and the address of the server.</summary>
+        public List<(string Model, string Endpoint)> Pulls { get; } = [];
+
+        /// <inheritdoc />
+        public Task<ModelPullResult> PullAsync(AiProviderSettings settings, string model, IProgress<string>? progress, CancellationToken cancellationToken = default)
+        {
+            Pulls.Add((model, settings.OllamaEndpoint));
+            return Task.FromResult(Result);
+        }
+    }
+
+    /// <summary>
+    ///     Test that Pull model is offered for an Ollama model name that the server does not list, not for a listed one or
+    ///     for the other provider, and that pulling asks the puller and lists the models again.
+    /// </summary>
+    [Fact]
+    public async Task AiProviderSettingsPageViewModel_PullModel_OffersOnlyAnUnlistedOllamaModelAndRefreshes()
+    {
+        // Arrange: an Ollama server with one model, and a page that can pull
+        var source = new FakeModelSource { Models = [Model("alpha")] };
+        var puller = new FakePuller();
+        var page = new AiProviderSettingsPageViewModel(null, source, TimeSpan.Zero, puller);
+        page.Load(new AppSettings { AiProvider = new AiProviderSettings { Provider = AiProviderKind.Ollama, ModelName = "alpha" } });
+        await page.ModelListLoaded;
+        var listed = page.ShowPullModel;
+
+        // Act: the user types a model that is not installed, and pulls it as the server now has it
+        page.ModelName = "beta";
+        var offered = page.ShowPullModel;
+        source.Models = [Model("alpha"), Model("beta")];
+        await page.PullModelCommand.ExecuteAsync(null);
+        await page.ModelListLoaded;
+
+        // Assert: listed models need no pull, the unlisted one did, and the list was asked for again
+        Assert.False(listed);
+        Assert.True(offered);
+        Assert.Equal("beta", Assert.Single(puller.Pulls).Model);
+        Assert.True(source.Questions[^1].Refresh);
+        Assert.False(page.ShowPullModel);
+    }
+
+    /// <summary>
+    ///     Test that a failed pull shows the sentence of the puller and does not list the models again.
+    /// </summary>
+    [Fact]
+    public async Task AiProviderSettingsPageViewModel_PullModel_Failure_ShowsTheMessage()
+    {
+        // Arrange
+        var source = new FakeModelSource { Models = [Model("alpha")] };
+        var puller = new FakePuller { Result = new ModelPullResult(false, "Ollama could not download beta: no room.") };
+        var page = new AiProviderSettingsPageViewModel(null, source, TimeSpan.Zero, puller);
+        page.Load(new AppSettings { AiProvider = new AiProviderSettings { Provider = AiProviderKind.Ollama, ModelName = "beta" } });
+        await page.ModelListLoaded;
+
+        // Act
+        await page.PullModelCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.Equal("Ollama could not download beta: no room.", page.ModelListMessage);
+        Assert.Single(source.Questions);
+        Assert.False(page.IsPullingModel);
+    }
+
+    /// <summary>
     ///     Makes a page over the source with no delay for typing, loaded with the settings, and waits for the list.
     /// </summary>
     /// <param name="source">The source of the models.</param>

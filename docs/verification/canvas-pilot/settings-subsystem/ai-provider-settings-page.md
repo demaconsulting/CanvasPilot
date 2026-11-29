@@ -229,7 +229,17 @@ not loading, and the token of the question was cancelled. This scenario is teste
 answer, choosing another level removes the answer. This scenario is tested by
 `AiProviderSettingsPageViewModel_ChangedModelOrEffort_ForgetsTheConnectionCheck`.
 
-**AiProviderSettingsPageViewModel_CopilotCliPathNote_MinimumVersion_IsTheLocatorsMinimum**: The note of the Copilot
+**AiProviderSettingsPageViewModel_PullModel_OffersOnlyAnUnlistedOllamaModelAndRefreshes**: With Ollama selected, a
+model that the server lists is not offered for a pull; typing a model that is not listed offers it; choosing Pull model
+gives the puller the typed name, and the models are asked for again with the refresh flag, after which the model is
+listed and no longer offered. This scenario is tested by
+`AiProviderSettingsPageViewModel_PullModel_OffersOnlyAnUnlistedOllamaModelAndRefreshes`.
+
+**AiProviderSettingsPageViewModel_PullModel_Failure_ShowsTheMessage**: A puller that fails gives its sentence, which the
+page shows; the models are not asked for again and no download is left running. This scenario is tested by
+`AiProviderSettingsPageViewModel_PullModel_Failure_ShowsTheMessage`.
+
+**AiProviderSettingsPageViewModel_ChangedModelOrEffort_ForgetsTheConnectionCheck**: After a connection check shows its
 path contains the minimum version that `CopilotCliLocator` checks. This scenario is tested by
 `AiProviderSettingsPageViewModel_CopilotCliPathNote_MinimumVersion_IsTheLocatorsMinimum`.
 

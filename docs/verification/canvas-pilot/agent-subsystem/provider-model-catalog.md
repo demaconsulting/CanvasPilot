@@ -91,6 +91,15 @@ at http://localhost:11434" that says that the name can be typed; an empty server
 an address that is not an address gives the sentence for the address. This scenario is tested by
 `ProviderModelCatalog_ListModels_OllamaCannotBeAsked_IsAMessageAndNoModels`.
 
+**OllamaModelPuller_Pull_ServerCompletes_SucceedsAndReportsProgress**: A stand-in server that streams a step with a size
+(half of 2 MB arrived) and then `success`. The pull succeeds, one POST goes to `/api/pull`, and the progress sentence
+"pulling abc: 50% of 2 MB" is reported. This scenario is tested by
+`OllamaModelPuller_Pull_ServerCompletes_SucceedsAndReportsProgress`.
+
+**OllamaModelPuller_Pull_ServerRefuses_FailsWithASentence**: A stand-in server that refuses the connection gives a
+result that did not succeed, with a sentence that names the model, and no exception. This scenario is tested by
+`OllamaModelPuller_Pull_ServerRefuses_FailsWithASentence`.
+
 **ProviderModelCatalog_ListModels_OllamaOnStandInServer_MapsWhatTheServerDescribes**: The real catalog over a stand-in
 server with a model that completes, calls tools, sees pictures, and thinks (trained for 262,144 tokens) and a second
 model. The first is mapped with the three capabilities, the window, and `none`, `low`, `medium`, `high`; the server was
