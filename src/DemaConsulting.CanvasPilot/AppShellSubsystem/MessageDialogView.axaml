@@ -8,12 +8,12 @@
         Width="480"
         SizeToContent="Height"
         MinHeight="240"
-        MaxHeight="640"
-        CanResize="False"
+        MaxHeight="760"
+        CanResize="True"
         Background="{DynamicResource CpSurfacePane}"
         WindowStartupLocation="CenterOwner">
 
-  <Grid RowDefinitions="Auto,Auto">
+  <Grid RowDefinitions="*,Auto">
 
     <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="24,24,24,16" Spacing="12">

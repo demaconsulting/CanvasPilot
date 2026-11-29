@@ -1080,6 +1080,32 @@ public sealed class MainWindowViewTests : IDisposable
     }
 
     /// <summary>
+    ///     Test that a very long message scrolls inside the dialog and keeps the OK button within the window.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task MainWindowView_ShowMessage_LongMessage_KeepsOkButtonVisible()
+    {
+        // Arrange: a shown main window
+        var (_, window) = CreateWindow();
+        window.Show();
+
+        // Act: show a message far taller than the dialog may be
+        var shown = window.ShowMessageAsync("Long", string.Join(Environment.NewLine, Enumerable.Repeat("A long line of text.", 200)));
+        var dialog = AppShellUiHelpers.FindDialog<MessageDialogView>(window);
+        AppShellUiHelpers.Flush();
+        var ok = SettingsUiHelpers.Find<Button>(dialog, "MessageDialogOkButton");
+        var bottom = ok.TranslatePoint(new Avalonia.Point(0, ok.Bounds.Height), dialog)?.Y ?? double.MaxValue;
+        var clientHeight = dialog.ClientSize.Height;
+        SettingsUiHelpers.Click(dialog, ok);
+        await shown;
+
+        // Assert: the OK button lies inside the dialog
+        Assert.True(bottom <= clientHeight, $"OK bottom {bottom} exceeds dialog height {clientHeight}");
+
+        window.Close();
+    }
+
+    /// <summary>
     ///     Test that a confirmation returns true for the confirm button and false for Cancel.
     /// </summary>
     [AvaloniaFact]
