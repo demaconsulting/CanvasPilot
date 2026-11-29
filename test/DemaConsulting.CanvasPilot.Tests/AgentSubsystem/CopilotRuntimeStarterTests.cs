@@ -261,6 +261,29 @@ public sealed class CopilotRuntimeStarterTests
     }
 
     /// <summary>
+    ///     Test that a token of the request reaches the runtime, trimmed, and that a request with another token replaces the
+    ///     runtime so that the other account is used.
+    /// </summary>
+    [Fact]
+    public async Task CopilotRuntimeStarter_StartAsync_RequestHasAToken_PassesItAndOtherTokenReplacesTheRuntime()
+    {
+        // Arrange
+        var token = TestContext.Current.CancellationToken;
+        var options = new List<CopilotRuntimeOptions>();
+        var sources = new List<FakeCopilotAgentSource>();
+        await using var starter = new CopilotRuntimeStarter(DataDirectory, Recording(options, sources));
+
+        // Act: start with a token, ask again with it, and ask with another one
+        await starter.StartAsync(Request() with { GitHubToken = " first " }, token);
+        await starter.StartAsync(Request() with { GitHubToken = "first" }, token);
+        await starter.StartAsync(Request() with { GitHubToken = "second" }, token);
+
+        // Assert: the same token shares the runtime, another one starts a new runtime, and the token is trimmed
+        Assert.Equal(2, sources.Count);
+        Assert.Equal(["first", "second"], options.Select(given => given.GitHubToken ?? string.Empty).ToArray());
+    }
+
+    /// <summary>
     ///     Test that a failed start is not remembered: the next ask starts again and can succeed.
     /// </summary>
     [Fact]

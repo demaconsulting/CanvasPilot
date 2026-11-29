@@ -183,7 +183,7 @@ public sealed class AgentReadiness : IProviderCheck
         // 3: the runtime, which the starter starts or reuses; it is the real check that the CLI runs and is signed in, and
         // the sentence that it gives for a runtime that is not is the answer
         var started = await _starter
-            .StartAsync(new CopilotStartRequest(info.Path, info.Version), cancellationToken)
+            .StartAsync(new CopilotStartRequest(info.Path, info.Version) { GitHubToken = settings.GitHubToken }, cancellationToken)
             .ConfigureAwait(false);
         if (started.Status != CopilotStartStatus.Started)
         {

@@ -1258,6 +1258,10 @@ Shown only while **GitHub Copilot** is chosen:
 - **GitHub Copilot command-line tool path**: The full path of the installed `copilot.exe`. Leave it empty to locate the
   tool automatically. A path that you enter wins over the search, and launcher shims, such as the one that VS Code puts
   on the `PATH`, are ignored by the automatic search (see *Which Copilot CLI Is Used*).
+- **GitHub token**: Optional, for GitHub Copilot only. Leave it empty to use the sign-in that GitHub Copilot finds. If
+  you have several GitHub accounts and the wrong one is used, paste the token of the one you want (for example the
+  output of `gh auth token` while that account is active). The box hides the text, and the token is stored in the
+  settings file.
 - The warning that a high reasoning level on a large model is slow and costly (see *The Reasoning Level*).
 
 Shown only while **Ollama** is chosen:

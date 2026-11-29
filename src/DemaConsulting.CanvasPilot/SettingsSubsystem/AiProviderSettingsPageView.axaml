@@ -162,6 +162,21 @@
                      AutomationProperties.AutomationId="AiCopilotCliPathNote"
                      IsVisible="{Binding IsCopilotSelected}"
                      Text="{x:Static vm:AiProviderSettingsPageViewModel.CopilotCliPathNoteText}" />
+
+          <TextBlock Classes="label"
+                     AutomationProperties.AutomationId="AiGitHubTokenLabel"
+                     Text="GitHub token"
+                     IsVisible="{Binding IsCopilotSelected}" />
+          <TextBox AutomationProperties.AutomationId="AiGitHubTokenTextBox"
+                   AutomationProperties.Name="GitHub token"
+                   IsVisible="{Binding IsCopilotSelected}"
+                   PasswordChar="●"
+                   PlaceholderText="Leave empty to use the sign-in that GitHub Copilot finds"
+                   Text="{Binding GitHubToken}" />
+          <TextBlock Classes="hint"
+                     AutomationProperties.AutomationId="AiGitHubTokenNote"
+                     IsVisible="{Binding IsCopilotSelected}"
+                     Text="To use another GitHub account, paste its token (for example the output of 'gh auth token'). It is stored in the settings file." />
         </StackPanel>
       </Border>
 

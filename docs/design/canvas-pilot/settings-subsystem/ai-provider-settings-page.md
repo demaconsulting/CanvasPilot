@@ -140,6 +140,11 @@ no characters that are invalid in a file path. `CopilotCliPathNoteText` is shown
 of version 1.0.113 or later is used, a path set here wins over the search, and launcher shims are ignored (the rule is
 that of `CopilotCliLocator` of the `Agent` subsystem).
 
+**GitHubToken**: `string` — an optional GitHub token for the Copilot runtime; empty means that the runtime uses the
+sign-in that it finds. It has a masked entry (`AiGitHubTokenTextBox`, with `AiGitHubTokenLabel` and `AiGitHubTokenNote`)
+shown only while GitHub Copilot is selected, is trimmed when applied, and is passed to the runtime as the token of
+`CopilotStartRequest`; a change asks for a new list of models and drops the last connection check.
+
 **UnrestrictedAgentTools**: `bool` — the stored value, `false` by default. It has no control on the page and is applied
 unchanged.
 

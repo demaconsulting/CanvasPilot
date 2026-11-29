@@ -363,6 +363,7 @@ public sealed class AgentProviderFactory : IAgentFactory
                 {
                     DataDirectory = request.CopilotDataDirectory,
                     Logger = request.CopilotLogger,
+                    GitHubToken = settings.GitHubToken,
                 },
                 cancellationToken)
             .ConfigureAwait(false);
