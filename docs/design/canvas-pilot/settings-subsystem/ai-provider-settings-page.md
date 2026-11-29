@@ -176,6 +176,17 @@ connection check reaches the provider without the `Settings` subsystem depending
 yet and returns a `ProviderCheckResult(IsUsable, Message)`: whether the provider can be used and one sentence for the
 user. A provider that cannot be used is a result, not an exception.
 
+**ShowPullModel / CanPullModel / IsPullingModel / PullModelCommand / IProviderModelPuller / ModelPullResult**: the page
+takes a puller as an optional constructor argument (`IProviderModelPuller`, in `IProviderModelPuller.cs`, owned by this
+subsystem and implemented by `OllamaModelPuller` of the `Agent` subsystem, which the composition root passes in).
+`ShowPullModel` is true while a puller is given, Ollama is selected, no listing runs, and the model name is not empty
+and not in the list; the view then shows the Pull model button. The command is available while the address is valid and
+no download runs. It gives the puller the address as typed and the model name, shows "Downloading {model}: {progress}"
+while it runs, shows the sentence of the result, and, when the download succeeded, lists the models again with a
+refresh. `PullAsync(AiProviderSettings, model, IProgress<string>, CancellationToken)` returns a
+`ModelPullResult(Succeeded, Message)`; a failure is a result, not an exception. Closing the page cancels a download that
+runs. The download is only ever started by the user choosing the button.
+
 **CheckConnectionCommand / CheckConnectionResult / IsCheckConnectionOk / IsCheckingConnection**: the page takes the
 check as an optional constructor argument; without it `HasConnectionCheck` is false and the view shows no button. The
 command is available while the entries are valid and no check runs. It applies the entries to the settings that were

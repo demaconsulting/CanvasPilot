@@ -53,6 +53,13 @@
                     IsVisible="{Binding HasModelSource}"
                     IsEnabled="{Binding !IsLoadingModels}"
                     Command="{Binding RefreshModelsCommand}" />
+            <Button AutomationProperties.AutomationId="AiPullModelButton"
+                    Theme="{DynamicResource SecondaryButton}"
+                    Content="Pull model"
+                    ToolTip.Tip="Ask Ollama to download the model named above"
+                    IsVisible="{Binding ShowPullModel}"
+                    IsEnabled="{Binding CanPullModel}"
+                    Command="{Binding PullModelCommand}" />
             <TextBlock Classes="hint"
                        AutomationProperties.AutomationId="AiModelListMessage"
                        VerticalAlignment="Center"

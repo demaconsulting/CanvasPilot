@@ -208,7 +208,9 @@ reviews:
       - "src/**/AgentSubsystem/ModelRequirements.cs"
       - "src/**/AgentSubsystem/OllamaModelCatalogs.cs"
       - "src/**/AgentSubsystem/ProviderModelCatalog.cs"
+      - "src/**/AgentSubsystem/OllamaModelPuller.cs"
       - "test/**/AgentSubsystem/ProviderModelCatalogTests.cs"
+      - "test/**/AgentSubsystem/OllamaModelPullerTests.cs"
 
   - id: CanvasPilot-Agent-AgentToolRegistry
     title: Review of CanvasPilot AgentToolRegistry unit implementation
@@ -1281,6 +1283,7 @@ reviews:
       - "src/**/SettingsSubsystem/AiProviderSettingsPageView.axaml.cs"
       - "src/**/SettingsSubsystem/IProviderCheck.cs"
       - "src/**/SettingsSubsystem/IProviderModelSource.cs"
+      - "src/**/SettingsSubsystem/IProviderModelPuller.cs"
       - "src/**/SettingsSubsystem/ModelChoice.cs"
       - "test/**/SettingsSubsystem/AiProviderSettingsPageTests.cs"
       - "test/**/AiProviderSettingsPageViewTests.cs"

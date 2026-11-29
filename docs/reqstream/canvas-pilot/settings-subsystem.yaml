@@ -166,6 +166,7 @@ sections:
               - CanvasPilot-AiProviderSettingsPage-ExplainEntries
               - CanvasPilot-AiProviderSettingsPage-ListModels
               - CanvasPilot-AiProviderSettingsPage-FallBackToTypingTheModel
+              - CanvasPilot-AiProviderSettingsPage-PullModel
               - CanvasPilot-AiProviderSettingsPage-ChooseReasoningEffort
               - CanvasPilot-AiProviderSettingsPage-ChooseContextSize
               - CanvasPilot-AiProviderSettingsPage-WarnBelowRecommendedContext

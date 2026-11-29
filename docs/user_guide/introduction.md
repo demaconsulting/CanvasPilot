@@ -776,6 +776,11 @@ running; send the message again. If you cancel the dialog, the next message uses
 - **When the list cannot be had.** The page says why next to **Refresh models**, for example that Ollama did not answer
   or that Copilot is not signed in, and the box still takes your typed name. What you saved earlier (the model and the
   reasoning level) is kept, so a server that is down for a minute does not erase a setting.
+- **Pulling an Ollama model.** With Ollama selected, a model name that the server does not list (for example the
+  `gemma4:31b` that the banner says is missing) shows a **Pull model** button next to **Refresh models**. Choose it to
+  have Ollama download the model: the page shows how far the download is, which can take a long time for a large model,
+  and lists the models again when it is done. A failure is shown as a sentence. Nothing is downloaded unless you choose
+  the button.
 
 ### The Reasoning Level
 
