@@ -313,17 +313,30 @@ public static class StyleTools
     private const string ExamplesPrefix = StyleKitSerializer.ExamplesFolderName + "/";
 
     /// <summary>
+    ///     The prefix of the name of an asset that is in a folder named <c>examples</c> inside the assets folder.
+    /// </summary>
+    private const string AssetsPrefix = StyleKitSerializer.AssetsFolderName + "/";
+
+    /// <summary>
     ///     Lists the files of a kit that an assistant can name: its assets, and its examples with the <c>examples/</c> prefix.
     /// </summary>
     /// <param name="entry">The kit.</param>
     /// <returns>The name, the full path, and the size of each file.</returns>
     private static List<(string RelativePath, string FullPath, long Length)> FindKitFiles(StyleKitEntry entry)
     {
-        var files = StyleKitSerializer.FindAssets(entry.FolderPath);
-        foreach (var example in entry.Kit.Examples)
+        // An asset in a folder named examples keeps its assets/ prefix, so that it is not taken for an example
+        var files = StyleKitSerializer.FindAssets(entry.FolderPath)
+            .Select(asset => asset.RelativePath.StartsWith(ExamplesPrefix, StringComparison.OrdinalIgnoreCase) ? (AssetsPrefix + asset.RelativePath, asset.FullPath, asset.Length) : asset)
+            .ToList();
+
+        // The files of the examples folder are the examples, whether or not the catalog has read them yet
+        var examplesFolder = Path.Combine(entry.FolderPath, StyleKitSerializer.ExamplesFolderName);
+        if (entry.FolderPath.Length > 0 && Directory.Exists(examplesFolder))
         {
-            var length = example.FullPath.Length > 0 && File.Exists(example.FullPath) ? new FileInfo(example.FullPath).Length : 0;
-            files.Add((example.RelativePath, example.FullPath, length));
+            foreach (var file in new DirectoryInfo(examplesFolder).EnumerateFiles().Where(file => (file.Attributes & (FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint)) == 0 && !file.Name.StartsWith('.')).OrderBy(file => file.Name, StringComparer.Ordinal).Take(StyleKitSerializer.MaxExamples * 4))
+            {
+                files.Add((ExamplesPrefix + file.Name, file.FullName, file.Length));
+            }
         }
 
         return files;
@@ -355,8 +368,9 @@ public static class StyleTools
     /// <param name="entry">The kit.</param>
     /// <param name="requested">The name as given.</param>
     /// <param name="files">The files of the kit.</param>
+    /// <param name="moving">The name of the file that is being renamed, which leaves its place, or <see langword="null" />.</param>
     /// <returns>An error answer or the full path, with the name that is used and whether it is an example.</returns>
-    private static (string? Error, string FullPath, string Name, bool IsExample) ResolveKitFile(StyleKitEntry entry, string requested, List<(string RelativePath, string FullPath, long Length)> files)
+    private static (string? Error, string FullPath, string Name, bool IsExample) ResolveKitFile(StyleKitEntry entry, string requested, List<(string RelativePath, string FullPath, long Length)> files, string? moving = null)
     {
         var name = NormalizeAssetName(requested);
         var isExample = name.StartsWith(ExamplesPrefix, StringComparison.OrdinalIgnoreCase);
@@ -379,7 +393,13 @@ public static class StyleTools
         string destination;
         try
         {
-            destination = PathHelpers.SafePathCombine(folder, isExample ? name[ExamplesPrefix.Length..] : name);
+            var inside = isExample ? name[ExamplesPrefix.Length..] : name;
+            if (!isExample && name.StartsWith(AssetsPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                inside = name[AssetsPrefix.Length..];
+            }
+
+            destination = PathHelpers.SafePathCombine(folder, inside);
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
         {
@@ -391,7 +411,9 @@ public static class StyleTools
             return ($"Error: the style kit '{entry.Kit.Id}' already has '{Echo(name)}' and it is not replaced. Choose another name.", string.Empty, name, isExample);
         }
 
-        var count = files.Count(file => file.RelativePath.StartsWith(ExamplesPrefix, StringComparison.OrdinalIgnoreCase) == isExample);
+        // A file that is being renamed leaves its place, so it does not count against the limit
+        var count = files.Count(file => file.RelativePath.StartsWith(ExamplesPrefix, StringComparison.OrdinalIgnoreCase) == isExample
+            && !string.Equals(file.RelativePath, moving, StringComparison.OrdinalIgnoreCase));
         var limit = isExample ? StyleKitSerializer.MaxExamples : StyleKitSerializer.MaxAssets;
         if (count >= limit)
         {
@@ -410,8 +432,10 @@ public static class StyleTools
     private static string NormalizeAssetName(string wanted)
     {
         var name = wanted.Trim().Replace('\\', '/');
-        var prefix = StyleKitSerializer.AssetsFolderName + "/";
-        return name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ? name[prefix.Length..] : name;
+        var prefix = AssetsPrefix;
+
+        // A name that would then read as an example keeps the prefix
+        return name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && !name[prefix.Length..].StartsWith(ExamplesPrefix, StringComparison.OrdinalIgnoreCase) ? name[prefix.Length..] : name;
     }
 
     /// <summary>
@@ -492,7 +516,7 @@ public static class StyleTools
 
         var kind = target.IsExample ? "example" : "asset";
         var caption = target.IsExample ? arguments.GetValueOrDefault("caption")?.Trim() : null;
-        if (target.IsExample && SaveExamples(catalog, entry, examples => string.IsNullOrEmpty(caption) ? examples : [.. examples, new StyleExample(target.Name, target.FullPath, caption)]) is { } saveError)
+        if (target.IsExample && SaveExamples(catalog, entry, examples => [.. examples, new StyleExample(target.Name, target.FullPath, string.IsNullOrEmpty(caption) ? null : caption)]) is { } saveError)
         {
             return saveError;
         }
@@ -526,7 +550,7 @@ public static class StyleTools
             return $"Error: the style kit '{entry.Kit.Id}' has no file '{Echo(wanted)}'. Call {AssetToolName} with no arguments to list its files.";
         }
 
-        var target = ResolveKitFile(entry, newName, files);
+        var target = ResolveKitFile(entry, newName, files, match.RelativePath);
         if (target.Error is not null)
         {
             return target.Error;
@@ -562,9 +586,9 @@ public static class StyleTools
     {
         var moved = examples.FirstOrDefault(example => string.Equals(example.RelativePath, oldName, StringComparison.OrdinalIgnoreCase));
         examples.RemoveAll(example => ReferenceEquals(example, moved));
-        if (moved is not null && target.IsExample)
+        if (target.IsExample)
         {
-            examples.Add(moved with { RelativePath = target.Name, FullPath = target.FullPath });
+            examples.Add((moved ?? new StyleExample(target.Name, target.FullPath, null)) with { RelativePath = target.Name, FullPath = target.FullPath });
         }
 
         return examples;

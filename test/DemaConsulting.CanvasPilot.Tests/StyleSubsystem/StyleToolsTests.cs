@@ -518,6 +518,43 @@ public sealed class StyleToolsTests : IDisposable
     }
 
     /// <summary>
+    ///     Validates that examples without a caption count against the limit, that an asset in a folder named <c>examples</c> stays an
+    ///     asset, and that a rename in a full kit does not count the file that is renamed.
+    /// </summary>
+    [Fact]
+    public async Task StyleTools_Asset_Examples_LimitAndNamespacesAreKept()
+    {
+        // Arrange: a kit with a full examples folder, one asset in assets/examples, and a picture in the project
+        var mine = StyleKitPlaces.WriteKit(_places.User, StyleKitPlaces.Kit("mine"));
+        Directory.CreateDirectory(Path.Combine(mine, "examples"));
+        Directory.CreateDirectory(Path.Combine(mine, "assets", "examples"));
+        for (var index = 0; index < StyleKitSerializer.MaxExamples; index++)
+        {
+            await File.WriteAllTextAsync(Path.Combine(mine, "examples", $"e{index:D2}.svg"), WhiteSvg, Ct);
+        }
+
+        await File.WriteAllTextAsync(Path.Combine(mine, "assets", "examples", "note.svg"), WhiteSvg, Ct);
+        await File.WriteAllTextAsync(Path.Combine(_project, "cover.svg"), WhiteSvg, Ct);
+        _places.Catalog = _places.CreateCatalog();
+        await _places.Catalog.RefreshAsync(Ct);
+        var tool = StyleTools.CreateAssetTool(_active, _places.Catalog, () => _project, (_, _, _) => Task.FromResult(true));
+
+        // Act
+        var full = tool.Invoke("{\"action\":\"add\",\"kit\":\"mine\",\"source\":\"cover.svg\",\"asset\":\"examples/extra.svg\"}");
+        var listed = tool.Invoke("{\"kit\":\"mine\"}");
+        var renamed = tool.Invoke("{\"action\":\"rename\",\"kit\":\"mine\",\"asset\":\"examples/e00.svg\",\"newName\":\"examples/first.svg\"}");
+        var copied = tool.Invoke("{\"kit\":\"mine\",\"asset\":\"assets/examples/note.svg\",\"destination\":\"note.svg\"}");
+
+        // Assert
+        Assert.Contains("may have 24 examples", full, StringComparison.Ordinal);
+        Assert.False(File.Exists(Path.Combine(mine, "examples", "extra.svg")));
+        Assert.Contains("- assets/examples/note.svg", listed, StringComparison.Ordinal);
+        Assert.StartsWith("Renamed", renamed, StringComparison.Ordinal);
+        Assert.StartsWith("Copied", copied, StringComparison.Ordinal);
+        Assert.True(File.Exists(Path.Combine(_project, "note.svg")));
+    }
+
+    /// <summary>
     ///     Validates that a kit without assets says so.
     /// </summary>
     [Fact]

@@ -91,6 +91,7 @@ sections:
                   - StyleTools_Asset_KitWithoutAssets_SaysSo
                   - StyleTools_Asset_AddAndRemove_ChangeOnlyKitsOfTheUserAndAskBeforeRemoving
                   - StyleTools_Asset_Examples_AddRenameAndRemove
+                  - StyleTools_Asset_Examples_LimitAndNamespacesAreKept
                   - StyleKitCatalog_Duplicate_KitWithExamples_CopiesEverythingUnderANewId
 
               - id: CanvasPilot-StyleTools-NeverThrowOnBadArguments
