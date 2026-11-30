@@ -301,29 +301,6 @@ public sealed class ProjectExplorerViewTests : IDisposable
     }
 
     /// <summary>
-    ///     Test that a row with a very long name is no wider than the explorer, so that what sits at the right end of the row
-    ///     stays in view and the name is trimmed.
-    /// </summary>
-    [AvaloniaFact]
-    public void ProjectExplorerView_LongName_RowStaysWithinTheExplorer()
-    {
-        // Arrange: a shown explorer with a file whose name is far wider than the window
-        Touch(new string('n', 200) + ".svg");
-        var (window, _) = ShowExplorer(project: true);
-        var tree = SettingsUiHelpers.Find<TreeView>(window, "ProjectExplorerList");
-        var row = Assert.IsType<TreeViewItem>(tree.ContainerFromIndex(0));
-
-        // Act: let the layout settle and measure the row
-        RowHeightOf(row, window);
-        var width = row.GetVisualDescendants().OfType<Border>().First(border => border.Name == "PART_LayoutRoot").Bounds.Width;
-
-        // Assert: the row fits inside the tree
-        Assert.True(width <= tree.Bounds.Width + 0.5, $"The row is {width} wide in a tree that is {tree.Bounds.Width} wide.");
-
-        window.Close();
-    }
-
-    /// <summary>
     ///     Lets the layout settle and reads the height of the row of a tree item.
     /// </summary>
     /// <param name="row">The tree item.</param>

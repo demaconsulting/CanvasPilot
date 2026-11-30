@@ -189,6 +189,38 @@ public sealed class ThumbnailViewTests : IDisposable
     }
 
     /// <summary>
+    ///     Test that a row with a very long name is no wider than the explorer and still shows its thumbnail inside the
+    ///     explorer, so that the thumbnail does not slide off the side and the name is trimmed.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task ProjectExplorerView_LongName_RowStaysWithinTheExplorer()
+    {
+        // Arrange: a shown explorer that makes thumbnails, with a picture whose name is far wider than the window
+        var token = TestContext.Current.CancellationToken;
+        var path = Path.Combine(_folder, new string('n', 150) + ".svg");
+        await File.WriteAllTextAsync(path, RedSvg, token);
+        var explorer = new ProjectExplorerViewModel(new CanvasNetImageSourceFilter(), new NeverRefreshScheduler(), thumbnails: CreateProvider());
+        _disposables.Add(explorer);
+        var window = new Window { Width = 400, Height = 400, Content = new ProjectExplorerView { DataContext = explorer } };
+        window.Show();
+
+        // Act: open the project, wait for the thumbnail, and measure the row and the thumbnail
+        explorer.Open(_folder);
+        await WaitUntilAsync(() => explorer.FindNode(path)!.HasThumbnail, token);
+        window.UpdateLayout();
+        var tree = window.GetVisualDescendants().OfType<TreeView>().First();
+        var row = tree.GetVisualDescendants().OfType<Border>().First(border => border.Name == "PART_LayoutRoot");
+        var boxes = ThumbnailBoxes(window);
+        var right = boxes.Length == 1 ? boxes[0].TranslatePoint(new Point(boxes[0].Bounds.Width, 0), tree)?.X : null;
+
+        // Assert: the row fits the tree, and the one thumbnail ends inside it
+        Assert.True(row.Bounds.Width <= tree.Bounds.Width + 0.5, $"The row is {row.Bounds.Width} wide in a tree that is {tree.Bounds.Width} wide.");
+        Assert.NotNull(right);
+        Assert.True(right <= tree.Bounds.Width + 0.5, $"The thumbnail ends at {right} in a tree that is {tree.Bounds.Width} wide.");
+
+        window.Close();
+    }
+    /// <summary>
     ///     Creates a provider over the real render service and registers it for disposal.
     /// </summary>
     /// <param name="capacity">How many thumbnails the cache holds.</param>
