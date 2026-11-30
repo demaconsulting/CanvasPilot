@@ -203,7 +203,7 @@ public sealed class ImageRenderService : IImageRenderService
         {
             cancellationToken.ThrowIfCancellationRequested();
             fullPath = Path.GetFullPath(filePath);
-            var options = CreateOptions(Path.GetFullPath(projectFolder), settings, cancellationToken);
+            var options = CreateOptions(Path.GetFullPath(projectFolder), settings, cancellationToken, IsDocument(fullPath));
 
             using var viewerImage = _render(fullPath, options);
             var sourceFileHash = HashSourceFile(fullPath);
@@ -230,9 +230,10 @@ public sealed class ImageRenderService : IImageRenderService
     /// <param name="projectFolder">The full path of the folder the file may read from.</param>
     /// <param name="settings">How to draw the file, or <see langword="null" /> to draw it as it is.</param>
     /// <param name="cancellationToken">Cancels the render.</param>
+    /// <param name="document">Whether the file is a document, which is drawn as if printed on paper.</param>
     /// <returns>The options.</returns>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when a setting is outside what CanvasNet draws.</exception>
-    private static ViewerRenderOptions CreateOptions(string projectFolder, RenderSettings? settings, CancellationToken cancellationToken)
+    private static ViewerRenderOptions CreateOptions(string projectFolder, RenderSettings? settings, CancellationToken cancellationToken, bool document = false)
     {
         // The size is checked here with a message that says what is allowed; the viewer would refuse it too, but later
         // and in its own words
@@ -261,9 +262,29 @@ public sealed class ImageRenderService : IImageRenderService
             // The size: both sides fit the picture into a box of that size keeping its ratio, one side scales it
             Width = settings?.Width,
             Height = settings?.Height,
-            Background = ToBackground(settings),
+            Background = document ? ToDocumentBackground(settings) : ToBackground(settings),
             Dpi = settings?.Dpi
         };
+    }
+
+    /// <summary>
+    ///     Tells whether a file is a document that is meant to be seen as if printed on white paper.
+    /// </summary>
+    /// <param name="path">The file.</param>
+    /// <returns><see langword="true" /> for a PDF, Word, Excel, PowerPoint, or Visio file.</returns>
+    private static bool IsDocument(string path)
+    {
+        return Path.GetExtension(path).ToLowerInvariant() is ".pdf" or ".docx" or ".xlsx" or ".pptx" or ".vsdx" or ".vsdm";
+    }
+
+    /// <summary>
+    ///     Chooses the background of a document: white paper, or the color of the settings, never transparent.
+    /// </summary>
+    /// <param name="settings">The settings, or <see langword="null" />.</param>
+    /// <returns>The color to draw the document over.</returns>
+    private static Rgba32 ToDocumentBackground(RenderSettings? settings)
+    {
+        return ToBackground(settings is null ? null : settings with { Transparent = false }) ?? new Rgba32(255, 255, 255, 255);
     }
 
     /// <summary>

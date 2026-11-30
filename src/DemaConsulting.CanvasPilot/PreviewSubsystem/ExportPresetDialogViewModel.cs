@@ -120,7 +120,7 @@ public sealed partial class ExportPresetDialogViewModel : ObservableObject
 
             if (preset.Transparent)
             {
-                text += " The background stays transparent.";
+                text += " The background stays transparent, except that a document is drawn on white.";
             }
             else if (preset.BackgroundHex is { Length: > 0 } background)
             {
