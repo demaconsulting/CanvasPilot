@@ -183,6 +183,17 @@ public sealed class FakeImageRenderService : IImageRenderService
         }
 
         /// <summary>
+        ///     Completes the render with a page of a file that has several pages.
+        /// </summary>
+        /// <param name="page">The page shown, counted from 1.</param>
+        /// <param name="pageCount">The number of pages of the file.</param>
+        public void SucceedPage(int page, int pageCount)
+        {
+            var pixels = new byte[4 * 2 * 4];
+            Completion.SetResult(RenderResult.Success(new RenderedImage(FilePath, "pdf", 4, 2, pixels, null, page: page, pageCount: pageCount)));
+        }
+
+        /// <summary>
         ///     Completes the render with an error.
         /// </summary>
         /// <param name="code">The error code.</param>

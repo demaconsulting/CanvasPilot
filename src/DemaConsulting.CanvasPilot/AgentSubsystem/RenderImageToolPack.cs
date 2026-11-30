@@ -102,18 +102,26 @@ internal sealed class RenderImageToolPack : IToolPack
     private readonly ToolCallLog _log;
 
     /// <summary>
+    ///     The folder that holds what document_extract extracted for this project, or <see langword="null" /> when no
+    ///     document is offered.
+    /// </summary>
+    private readonly string? _documentFolder;
+
+    /// <summary>
     ///     Initializes a new instance of the <see cref="RenderImageToolPack" /> class.
     /// </summary>
     /// <param name="renderService">Draws the files and encodes the pictures.</param>
     /// <param name="activeStyle">Gives the active style kit; <see langword="null" /> when examples of kits are not offered.</param>
     /// <param name="kinds">Tells which files are image sources.</param>
     /// <param name="log">Receives the metadata of every call.</param>
-    internal RenderImageToolPack(IImageRenderService renderService, IActiveStyle? activeStyle, ProjectFileKinds kinds, ToolCallLog log)
+    /// <param name="documentFolder">The folder of the extracted documents, whose images may be drawn; <see langword="null" /> for none.</param>
+    internal RenderImageToolPack(IImageRenderService renderService, IActiveStyle? activeStyle, ProjectFileKinds kinds, ToolCallLog log, string? documentFolder = null)
     {
         _renderService = renderService;
         _activeStyle = activeStyle;
         _kinds = kinds;
         _log = log;
+        _documentFolder = documentFolder;
     }
 
     /// <inheritdoc />
@@ -134,10 +142,11 @@ internal sealed class RenderImageToolPack : IToolPack
         return
         [
             GuardedToolFactory.Create(
-                async ([Description("The image source or picture to draw: a path relative to the project folder, such as 'cover.svg', or the full path of an example image of the style kit, as style_get shows it.")] string path,
+                async ([Description("The image source or picture to draw: a path relative to the project folder, such as 'cover.svg', or the full path of an example image of the style kit, as style_get shows it, or the full path of an image that document_extract extracted.")] string path,
                     [Description("Optional color as #RRGGBB to draw the picture over, which is how transparent parts look to you. Default " + DefaultBackground + " (mid gray), which keeps both light and dark artwork visible; try #FFFFFF or #000000 to check how it looks on those.")] string? background = null,
+                    [Description("Optional page, slide, or sheet of a PDF, PowerPoint, or Visio file, counted from 1. Default 1. The answer says how many pages the file has.")] int? page = null,
                     CancellationToken cancellationToken = default)
-                    => await RenderAsync(policy, path, background, cancellationToken).ConfigureAwait(false),
+                    => await RenderAsync(policy, path, background, page, cancellationToken).ConfigureAwait(false),
                 RenderToolName,
                 "Draws an image source (SVG, Mermaid, Vega-Lite, PlantUML, OpenSCAD, and others) or a picture file of the project and returns the picture, scaled to at most "
                 + MaxEdge.ToString(CultureInfo.InvariantCulture)
@@ -152,13 +161,20 @@ internal sealed class RenderImageToolPack : IToolPack
     /// <param name="policy">The path policy of the project.</param>
     /// <param name="request">The path as the model sent it.</param>
     /// <param name="background">The color to draw over as <c>#RRGGBB</c>, or <see langword="null" /> for the default.</param>
+    /// <param name="page">The page to draw, counted from 1, or <see langword="null" /> for the first.</param>
     /// <param name="cancellationToken">Cancels the render when the turn is stopped.</param>
     /// <returns>The picture with its description, or the reason there is none.</returns>
-    private async Task<object> RenderAsync(PathPolicy policy, string? request, string? background, CancellationToken cancellationToken)
+    private async Task<object> RenderAsync(PathPolicy policy, string? request, string? background, int? page, CancellationToken cancellationToken)
     {
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
+
+            if (page is < 1)
+            {
+                _log.Record(RenderToolName, null, null, ToolCallLog.Refused);
+                return ToolResult.Text("The page must be 1 or more.");
+            }
 
             var color = string.IsNullOrWhiteSpace(background) ? DefaultBackground : background.Trim();
             if (!(color.Length == 7 && color[0] == '#' && color.Skip(1).All(char.IsAsciiHexDigit)))
@@ -175,8 +191,8 @@ internal sealed class RenderImageToolPack : IToolPack
                 return ToolResult.Denied(DenialReason.PathNotPermitted, refusal);
             }
 
-            var (full, relative, root, isKit) = target.Value;
-            var shown = isKit ? $"style kit example '{relative}'" : $"'{relative}'";
+            var (full, relative, root, origin) = target.Value;
+            var shown = origin is null ? $"'{relative}'" : $"{origin} '{relative}'";
             if (!File.Exists(full))
             {
                 _log.Record(RenderToolName, relative, null, ToolCallLog.Refused);
@@ -190,7 +206,7 @@ internal sealed class RenderImageToolPack : IToolPack
             }
 
             // The render is a normal answer whatever its outcome; a stopped turn is the one exception
-            var result = await _renderService.RenderAsync(full, root, new RenderSettings(BackgroundHex: color), cancellationToken).ConfigureAwait(false);
+            var result = await _renderService.RenderAsync(full, root, new RenderSettings(BackgroundHex: color, Page: page), cancellationToken).ConfigureAwait(false);
             if (result.IsCancelled)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -250,6 +266,10 @@ internal sealed class RenderImageToolPack : IToolPack
 
         var text = new StringBuilder();
         text.Append(CultureInfo.InvariantCulture, $"Drawn {shown} ({image.Format}), {image.Width} x {image.Height} pixels.");
+        if (image.PageCount > 1)
+        {
+            text.Append(CultureInfo.InvariantCulture, $" This is page {image.Page} of {image.PageCount}; pass page to see another.");
+        }
         if (!ReferenceEquals(scaled, image))
         {
             text.Append(CultureInfo.InvariantCulture, $" The picture is scaled down to {scaled.Width} x {scaled.Height} pixels for you.");
@@ -284,20 +304,25 @@ internal sealed class RenderImageToolPack : IToolPack
     /// <param name="policy">The path policy of the project.</param>
     /// <param name="request">The path as the model sent it.</param>
     /// <param name="refusal">Receives the reason when no file is found.</param>
-    /// <returns>The file, its short name, the folder the viewer may read from, and whether it is a kit file; or <see langword="null" />.</returns>
-    private (string Full, string Relative, string Root, bool IsKit)? Resolve(PathPolicy policy, string? request, out string refusal)
+    /// <returns>The file, its short name, the folder the viewer may read from, and how it is named when it is outside the project; or <see langword="null" />.</returns>
+    private (string Full, string Relative, string Root, string? Origin)? Resolve(PathPolicy policy, string? request, out string refusal)
     {
         // The project comes first, so a kit that is part of the project is read as the project's own file
         if (ProjectPathGuard.TryResolve(policy, request, false, out var full, out var relative, out var projectRefusal))
         {
             refusal = string.Empty;
-            return (full, relative, policy.WorkingDirectory, false);
+            return (full, relative, policy.WorkingDirectory, null);
         }
 
-        // The example images of the active kit are read-only and are named by their full path, outside the project
-        var kitFolder = _activeStyle?.Active?.FolderPath;
-        if (kitFolder is not null && !string.IsNullOrWhiteSpace(request) && Path.IsPathFullyQualified(request))
+        // The example images of the active kit and the images that document_extract extracted are read-only and are named
+        // by their full path, outside the project
+        foreach (var grant in new[] { _activeStyle?.Active?.FolderPath, _documentFolder })
         {
+            if (grant is null || string.IsNullOrWhiteSpace(request) || !Path.IsPathFullyQualified(request))
+            {
+                continue;
+            }
+
             string candidate;
             try
             {
@@ -309,12 +334,12 @@ internal sealed class RenderImageToolPack : IToolPack
                 return null;
             }
 
-            if (ProjectPathGuard.IsInside(kitFolder, candidate))
+            if (ProjectPathGuard.IsInside(grant, candidate))
             {
-                if (ProjectPathGuard.TryResolveUnder(kitFolder, candidate, out full, out relative, out var kitRefusal))
+                if (ProjectPathGuard.TryResolveUnder(grant, candidate, out full, out relative, out var kitRefusal))
                 {
                     refusal = string.Empty;
-                    return (full, relative, Path.GetFullPath(kitFolder), true);
+                    return (full, relative, Path.GetFullPath(grant), ReferenceEquals(grant, _documentFolder) ? "extracted document image" : "style kit example");
                 }
 
                 refusal = kitRefusal;

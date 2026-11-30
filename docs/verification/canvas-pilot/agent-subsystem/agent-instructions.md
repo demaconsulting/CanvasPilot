@@ -4,15 +4,14 @@
 
 `AgentInstructions` is verified with unit tests in `AgentInstructionsTests.cs` and with one subsystem test in
 `AgentSubsystemTests.cs`. The unit tests use the real parts and no stand-in for them: the real cards of the application
-(`KnowledgeCatalog.Default`), the real role prompt that is embedded in the
-assembly, and the real style kits that come with the program (read from the folder beside the test assembly, the same
-way the `StyleGuidance` tests read them). The size tests are measurements and not estimates: they build the instructions
-for every kit in the folder, with a project whose name and folder have 150 characters each and a list of 100 files with
-names of more than 150 characters, which is the largest input that the unit accepts, and compare the number of
-characters with the budget of the tier. The tool text is measured on the functions that `AgentToolRegistry` builds from
-the real description of the drawing knowledge tool, the two real style tools (with stand-ins for the services that they
-read), and the four real project tools: the sum of the name, the description, and the JSON Schema of each of the seven
-tools.
+(`KnowledgeCatalog.Default`), the real role prompt that is embedded in the assembly, and the real style kits that come
+with the program (read from the folder beside the test assembly, the same way the `StyleGuidance` tests read them). The
+size tests are measurements and not estimates: they build the instructions for every kit in the folder, with a project
+whose name and folder have 150 characters each and a list of 100 files with names of more than 150 characters, which is
+the largest input that the unit accepts, and compare the number of characters with the budget of the tier. The tool text
+is measured on the functions that `AgentToolRegistry` builds from the real description of the drawing knowledge tool,
+the two real style tools (with stand-ins for the services that they read), and the four real project tools and the two
+document tools: the sum of the name, the description, and the JSON Schema of each of the ten tools.
 
 The tests of the parts call `Build` for a kit and a few files and look at the text for each part in its order; the facts
 tests use files with line breaks, with names that are too long, with a blank name, and with backslashes. The subsystem
@@ -28,7 +27,7 @@ project folder in the subsystem test, which they delete. No network, display, or
 
 - All unit tests pass with zero failures.
 - The role prompt that comes with the application has at most 3,000 characters and says: draw with CanvasNet in the open
-  project; use only the tools given, and names the seven tools; ask for a card before using a format that is not known;
+  project; use only the tools given, and names the ten tools; ask for a card before using a format that is not known;
   call `style_get` before drawing and `style_check` after; look at the picture with `render_image` after every change;
   example images of a style can be looked at with `render_image` only; use paths relative to the project folder and
   never invent a file; read a file with `project_read` before replacing it; `project_write` overwrites at once with no
@@ -49,7 +48,7 @@ project folder in the subsystem test, which they delete. No network, display, or
 - A project without a kit, and one that names a kit that cannot be found, each get their own sentence at the end.
 - The same input gives the same text; a missing facts object and a tier that is not defined are refused.
 - For every kit that comes with the program, and the largest project, the full text has at most 20,000 characters and
-  the compact text at most 11,000; the words and schemas of the seven tools together have at most 7,000. The sizes
+  the compact text at most 11,000; the words and schemas of the ten tools together have at most 9,000. The sizes
   measured when the unit was made were 18,025 to 18,180 characters (full), 6,380 to 6,538 (compact), and 4,527 (tools),
   so the limits leave room of about 1,800, 4,400, and 2,500 characters.
 - The tool names in the role prompt are the names of the tools of the registry, no more and no fewer.
@@ -58,7 +57,7 @@ project folder in the subsystem test, which they delete. No network, display, or
 
 **AgentInstructions_RolePrompt_Embedded_IsWithinBudgetAndStatesTheRules**: The embedded role prompt has between 500 and
 3,000 characters, no carriage return, and each of the sentences of the rules above by its key words and each of the
-seven tool names. This scenario is tested by `AgentInstructions_RolePrompt_Embedded_IsWithinBudgetAndStatesTheRules`.
+ten tool names. This scenario is tested by `AgentInstructions_RolePrompt_Embedded_IsWithinBudgetAndStatesTheRules`.
 
 **AgentInstructions_Constructor_RolePromptAndPrompts_AreCheckedAndUsed**: A given prompt is trimmed and has its line
 breaks made the same; a prompt of exactly 3,000 characters is used and one of 3,001, an empty one, and a white space one
@@ -107,10 +106,10 @@ kits are measured. This scenario is tested by
 compact text and 11,000 characters. This scenario is tested by
 `AgentInstructions_Build_CompactTier_EveryBuiltInKitAndLongestFileList_FitsElevenThousandCharacters`.
 
-**AgentInstructions_ToolSchemas_AllToolsOfTheCopilot_FitSevenThousandCharacters**: The registry builds seven tools from
+**AgentInstructions_ToolSchemas_AllToolsOfTheCopilot_FitNineThousandCharacters**: The registry builds ten tools from
 the real descriptions and the project tools, and the sum of the lengths of their names, descriptions, and JSON Schemas
-is at most 7,000 characters. This scenario is tested by
-`AgentInstructions_ToolSchemas_AllToolsOfTheCopilot_FitSevenThousandCharacters`.
+is at most 9,000 characters. This scenario is tested by
+`AgentInstructions_ToolSchemas_AllToolsOfTheCopilot_FitNineThousandCharacters`.
 
 **AgentSubsystem_InstructTheCopilot_ProjectWithKit_InstructionsNameExactlyTheToolsThatAreOffered**: The subsystem
 scenario that is described in the verification of the Agent subsystem. This scenario is tested by

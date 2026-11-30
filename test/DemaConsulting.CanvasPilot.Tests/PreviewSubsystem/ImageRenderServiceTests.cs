@@ -733,6 +733,29 @@ public sealed class ImageRenderServiceTests : IDisposable
     }
 
     /// <summary>
+    ///     Test that the page of the settings reaches the viewer, and is 1 without settings.
+    /// </summary>
+    [Fact]
+    public async Task ImageRenderService_RenderAsync_Page_ReachesTheViewer()
+    {
+        // Arrange: a drawing function that records the options it receives and then stops
+        var received = new List<ViewerRenderOptions>();
+        var service = new ImageRenderService((_, options) =>
+        {
+            received.Add(options);
+            throw new InvalidOperationException("stop");
+        });
+        var file = Path.Combine(Project, "deck.pptx");
+
+        // Act: render with no settings and with page 4
+        await service.RenderAsync(file, Project, null, TestContext.Current.CancellationToken);
+        await service.RenderAsync(file, Project, new RenderSettings(Page: 4), TestContext.Current.CancellationToken);
+
+        // Assert: pages 1 and 4
+        Assert.Equal([1, 4], received.Select(o => o.Page));
+    }
+
+    /// <summary>
     ///     Test that encoding with a resolution writes the physical size chunk into the file, that the file still decodes
     ///     to the same pixels, and that encoding without a resolution writes no such chunk.
     /// </summary>

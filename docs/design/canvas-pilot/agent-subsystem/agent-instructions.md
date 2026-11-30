@@ -41,8 +41,8 @@ copilot can still ask for with `style_get` and the section `examples`.
 **Sizes are measured limits.** The budgets are constants of the unit and each is checked by a test that builds the text
 from the real parts: the instructions of the full tier are at most 20,000 characters (about 5,000 tokens) and those of
 the compact tier at most 11,000 (about 3,000 tokens), for every style kit that comes with the program and for the
-longest list of the longest names; the words and schemas of all seven tools of the copilot together (the name, the
-description, and the JSON Schema of each, as the registry builds them) are at most 7,000 characters. The role prompt
+longest list of the longest names; the words and schemas of all ten tools of the copilot together (the name, the
+description, and the JSON Schema of each, as the registry builds them) are at most 9,000 characters. The role prompt
 itself is at most 3,000 characters, which the constructor checks. When the unit was made, the full tier was 18,025 to
 18,180 characters, the compact tier 6,380 to 6,538, the role prompt 1,738, and the tools 4,527. The remaining room is
 meant for a card that is added later, for which the index has its own limit of 13,000 characters
@@ -73,7 +73,7 @@ the kit that applies (`StyleKitEntry`, or `null`), and `ActiveStyleId` is the id
 and optionally a role prompt, which is by default the embedded resource (read once, line breaks made `\n`, trimmed). A
 role prompt that is empty or longer than 3,000 characters is an `ArgumentException`. The constants are
 `FullTierMinimumContextTokens` (16,384), `RolePromptBudgetCharacters` (3,000), `FullBudgetCharacters` (20,000),
-`CompactBudgetCharacters` (11,000), `ToolSchemaBudgetCharacters` (7,000), the number and character limits of the file
+`CompactBudgetCharacters` (11,000), `ToolSchemaBudgetCharacters` (9,000), the number and character limits of the file
 list, and `MaxLineCharacters` (120).
 
 #### Key Methods

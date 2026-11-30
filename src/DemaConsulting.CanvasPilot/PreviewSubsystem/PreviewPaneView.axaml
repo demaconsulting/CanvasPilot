@@ -262,6 +262,50 @@
         </StackPanel>
       </Border>
 
+      <!-- The page pill, for a file with pages (PDF, PowerPoint, Visio): the page that is shown, and the way to the others -->
+      <Border Name="PagePill"
+              AutomationProperties.AutomationId="PreviewPagePill"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Bottom"
+              Margin="16"
+              Padding="4"
+              Height="36"
+              CornerRadius="{DynamicResource CpRadiusPill}"
+              Background="{DynamicResource CpSurfaceOverlay}"
+              BorderBrush="{DynamicResource CpBorderSubtle}"
+              BorderThickness="1"
+              BoxShadow="{DynamicResource CpShadowFloating}"
+              IsVisible="{Binding HasPages}">
+        <StackPanel Orientation="Horizontal" Spacing="2">
+          <Button Name="PreviousPageButton"
+                  Theme="{DynamicResource IconButton}"
+                  AutomationProperties.AutomationId="PreviewPreviousPage"
+                  AutomationProperties.Name="Previous page"
+                  ToolTip.Tip="Previous page"
+                  IsEnabled="{Binding IsPreviousPagePossible}"
+                  Command="{Binding PreviousPageCommand}">
+            <PathIcon Classes="icon" Data="{DynamicResource CpIconChevronLeft}" />
+          </Button>
+          <TextBlock Name="PageLabel"
+                     AutomationProperties.AutomationId="PreviewPageLabel"
+                     MinWidth="72"
+                     VerticalAlignment="Center"
+                     TextAlignment="Center"
+                     FontSize="{DynamicResource CpFontSmall}"
+                     Foreground="{DynamicResource CpTextPrimary}"
+                     Text="{Binding PageText}" />
+          <Button Name="NextPageButton"
+                  Theme="{DynamicResource IconButton}"
+                  AutomationProperties.AutomationId="PreviewNextPage"
+                  AutomationProperties.Name="Next page"
+                  ToolTip.Tip="Next page"
+                  IsEnabled="{Binding IsNextPagePossible}"
+                  Command="{Binding NextPageCommand}">
+            <PathIcon Classes="icon" Data="{DynamicResource CpIconChevronRight}" />
+          </Button>
+        </StackPanel>
+      </Border>
+
       <!-- Notes of the render: a drawer over the bottom left of the stage, closed to a warning chip, and raised above the
            zoom pill (16 px margin, 36 px high, 8 px gap) so that the two never overlap on a narrow stage. The status line of
            the picture is in the status bar of the main window, which follows this pane. -->

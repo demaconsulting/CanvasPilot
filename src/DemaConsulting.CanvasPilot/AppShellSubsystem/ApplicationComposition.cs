@@ -504,7 +504,8 @@ public sealed class ApplicationComposition : IDisposable
             readiness = new AgentReadiness(locator, starter, ollamaProbe, catalogs);
             modelSource = new ProviderModelCatalog(locator, starter, catalogs);
             modelPuller = new OllamaModelPuller();
-            var projectTools = new ProjectTools(renderer, styleSelection, logger: logger);
+            var historyFolder = historyRoot ?? AgentService.GetHistoryDirectory(localDataRoot);
+            var projectTools = new ProjectTools(renderer, styleSelection, logger: logger, historyRoot: historyFolder);
             var registry = new AgentToolRegistry(
                 KnowledgeTools.CreateAll(KnowledgeCatalog.Default),
                 styleTools,
@@ -516,7 +517,6 @@ public sealed class ApplicationComposition : IDisposable
                 owned.Add(new AsyncOwner(ownedStarter));
             }
 
-            var historyFolder = historyRoot ?? AgentService.GetHistoryDirectory(localDataRoot);
             agent = new AgentService(
                 projects,
                 settings,

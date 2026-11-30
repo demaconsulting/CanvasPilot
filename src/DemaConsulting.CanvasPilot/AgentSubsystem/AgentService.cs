@@ -1067,7 +1067,7 @@ public sealed class AgentService : IAgentService
         var facts = new AgentProjectFacts(project.Name, project.FolderPath, files, _activeStyle?.Active, _activeStyle?.ActiveId);
         var tier = AgentInstructions.ChooseTier(settings.Provider, settings.ContextWindowTokens);
         var instructions = _instructions.Build(facts, tier);
-        var tools = _registry.CreateTools(new AgentToolContext(project.FolderPath), NoOptionalPacks);
+        var tools = _registry.CreateTools(new AgentToolContext(project.FolderPath, project.FilePath), NoOptionalPacks);
 
         var request = new AgentCreationRequest(settings, tools, instructions, project.FolderPath)
         {

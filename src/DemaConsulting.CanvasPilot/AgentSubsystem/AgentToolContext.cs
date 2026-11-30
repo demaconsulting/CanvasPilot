@@ -29,4 +29,8 @@ namespace DemaConsulting.CanvasPilot.AgentSubsystem;
 ///     The full path of the folder of the open project, which is the working directory of the copilot and the only
 ///     place its tools may read or write.
 /// </param>
-public sealed record AgentToolContext(string ProjectFolder);
+/// <param name="ProjectFile">
+///     The full path of the project file, which tells where the data of the session is kept (the chat history and the
+///     documents that were read), or <see langword="null" /> when it is not known.
+/// </param>
+public sealed record AgentToolContext(string ProjectFolder, string? ProjectFile = null);

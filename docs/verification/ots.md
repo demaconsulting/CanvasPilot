@@ -1,11 +1,12 @@
 # OTS Verification
 
 This section provides verification evidence for all Off-The-Shelf (OTS) software items used by CanvasPilot: the runtime
-libraries Avalonia, AvaloniaEdit, CommunityToolkit.Mvvm, CanvasNet, HelpCards, and Speech; the AI copilot libraries
-AgentKit, Microsoft.Copilot.SDK, the Microsoft Agent Framework, Microsoft.Extensions.AI, and OllamaSharp; the WiX
-Toolset that builds the installer package; the xUnit test framework; and the build, documentation, and analysis tools
-BuildMark, FileAssert, Pandoc, ReqStream, ReviewMark, SarifMark, SonarMark, SysML2Tools, VersionMark, and WeasyPrint.
-The per-item files under `docs/verification/ots/` cover the verification evidence for each individual OTS item.
+libraries Avalonia, AvaloniaEdit, CommunityToolkit.Mvvm, CanvasNet, HelpCards, DocDown, and Speech; the AI copilot
+libraries AgentKit, Microsoft.Copilot.SDK, the Microsoft Agent Framework, Microsoft.Extensions.AI, and OllamaSharp; the
+WiX Toolset that builds the installer package; the xUnit test framework; and the build, documentation, and analysis
+tools BuildMark, FileAssert, Pandoc, ReqStream, ReviewMark, SarifMark, SonarMark, SysML2Tools, VersionMark, and
+WeasyPrint. The per-item files under `docs/verification/ots/` cover the verification evidence for each individual OTS
+item.
 
 ## Verification Strategy
 
@@ -58,6 +59,7 @@ The following OTS items have verification evidence in this section:
 - Copilot SDK (*copilot-sdk.md*) — runtime client of the GitHub Copilot CLI, driven by AgentKit and not started in this
   version
 - HelpCards (*helpcards.md*) — runtime library of the help cards of the drawing assistant
+- DocDown (*docdown.md*) — runtime libraries that read PDF and Office documents for the copilot
 - Extensions AI (*extensions-ai.md*) — runtime tools, messages, pictures, and chat clients of the AI copilot
 - FileAssert (*fileassert.md*) — document assertion tool
 - OllamaSharp (*ollamasharp.md*) — runtime client of the Ollama server

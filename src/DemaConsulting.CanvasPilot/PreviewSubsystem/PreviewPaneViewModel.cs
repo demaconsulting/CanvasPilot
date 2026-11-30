@@ -135,7 +135,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IRenderedIm
     ///     The shown picture.
     /// </summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasImage), nameof(ShowPlaceholder), nameof(StatusText), nameof(ImageSizeText), nameof(FormatText))]
+    [NotifyPropertyChangedFor(nameof(HasImage), nameof(ShowPlaceholder), nameof(StatusText), nameof(ImageSizeText), nameof(FormatText), nameof(PageCount), nameof(HasPages), nameof(PageText), nameof(IsNextPagePossible))]
     private RenderedImage? _image;
 
     /// <summary>
@@ -239,6 +239,13 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IRenderedIm
     private string? _currentFile;
 
     /// <summary>
+    ///     The page, slide, or sheet of the file that is shown or is being drawn, counted from 1. It is 1 for every file
+    ///     that has no pages, and returns to 1 when another file is selected.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PageText), nameof(IsPreviousPagePossible), nameof(IsNextPagePossible))]
+    private int _page = 1;
+    /// <summary>
     ///     Initializes a new instance of the <see cref="PreviewPaneViewModel" /> class. It starts rendering as soon
     ///     as the explorer has a selected file.
     /// </summary>
@@ -336,6 +343,64 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IRenderedIm
     ///     Gets a value indicating whether a zoom step below the one in effect exists.
     /// </summary>
     public bool IsZoomOutPossible => EffectiveZoomPercent > ZoomSteps[0];
+
+    /// <summary>
+    ///     Gets the number of pages, slides, or sheets of the shown file; 1 when the file has none or nothing is shown.
+    /// </summary>
+    public int PageCount => Image?.PageCount ?? 1;
+
+    /// <summary>
+    ///     Gets a value indicating whether the shown file has more than one page, so the page controls are offered.
+    /// </summary>
+    public bool HasPages => PageCount > 1;
+
+    /// <summary>
+    ///     Gets the words for the page that is shown, such as "Page 2 / 12".
+    /// </summary>
+    public string PageText => $"Page {Page} / {PageCount}";
+
+    /// <summary>
+    ///     Gets a value indicating whether a page before the one that is shown exists.
+    /// </summary>
+    public bool IsPreviousPagePossible => Page > 1;
+
+    /// <summary>
+    ///     Gets a value indicating whether a page after the one that is shown exists.
+    /// </summary>
+    public bool IsNextPagePossible => Page < PageCount;
+
+    /// <summary>
+    ///     Shows the page before the one that is shown, when there is one.
+    /// </summary>
+    [RelayCommand]
+    public void PreviousPage()
+    {
+        ShowPage(Page - 1);
+    }
+
+    /// <summary>
+    ///     Shows the page after the one that is shown, when there is one.
+    /// </summary>
+    [RelayCommand]
+    public void NextPage()
+    {
+        ShowPage(Page + 1);
+    }
+
+    /// <summary>
+    ///     Draws another page of the shown file, keeping the current picture on the stage until the new one is ready.
+    /// </summary>
+    /// <param name="page">The page, counted from 1; a page that does not exist changes nothing.</param>
+    private void ShowPage(int page)
+    {
+        if (page < 1 || page > PageCount || page == Page)
+        {
+            return;
+        }
+
+        Page = page;
+        StartRender(keepCurrent: true);
+    }
 
     /// <summary>
     ///     Gets a value indicating whether a picture is shown.
@@ -687,11 +752,12 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IRenderedIm
         if (!keepCurrent || !string.Equals(CurrentFile, file, StringComparison.Ordinal))
         {
             ClearResult();
+            Page = 1;
         }
 
         CurrentFile = file;
         IsBusy = true;
-        _renderCompletion = Task.WhenAll(_renderCompletion, RunRenderAsync(generation, file, folder, token));
+        _renderCompletion = Task.WhenAll(_renderCompletion, RunRenderAsync(generation, file, folder, Page, token));
     }
 
     /// <summary>
@@ -722,15 +788,16 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IRenderedIm
     /// <param name="generation">The generation of this render.</param>
     /// <param name="file">The file to render.</param>
     /// <param name="folder">The project folder.</param>
+    /// <param name="page">The page to draw, counted from 1.</param>
     /// <param name="token">Cancels this render.</param>
     /// <returns>A task that completes when the result was applied or discarded.</returns>
-    private async Task RunRenderAsync(int generation, string file, string folder, CancellationToken token)
+    private async Task RunRenderAsync(int generation, string file, string folder, int page, CancellationToken token)
     {
         RenderResult result;
         var started = Stopwatch.GetTimestamp();
         try
         {
-            result = await _renderer.RenderAsync(file, folder, new RenderSettings(Transparent: true), token);
+            result = await _renderer.RenderAsync(file, folder, new RenderSettings(Transparent: true, Page: page), token);
         }
         catch (OperationCanceledException)
         {
@@ -774,6 +841,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IRenderedIm
             ReplaceDiagnostics(image.Diagnostics);
             Error = null;
             RenderMilliseconds = elapsedMilliseconds;
+            Page = image.Page;
             Image = image;
         }
         else

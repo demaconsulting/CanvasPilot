@@ -91,7 +91,7 @@ public sealed class AgentInstructions
     /// <summary>
     ///     The most characters that the names, words, and schemas of all the tools of the copilot have together.
     /// </summary>
-    public const int ToolSchemaBudgetCharacters = 7_000;
+    public const int ToolSchemaBudgetCharacters = 9_000;
 
     /// <summary>
     ///     The most files that the full tier lists.

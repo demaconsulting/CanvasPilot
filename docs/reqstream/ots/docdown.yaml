@@ -1,0 +1,35 @@
+---
+# DocDown OTS Software Requirements
+#
+# Requirements for the DemaConsulting.DocDown libraries (Pdf and Office), which read a PDF or Microsoft Office document
+# into a folder of text, tables, and pictures, as used by CanvasPilot at run time. The libraries are a runtime dependency,
+# so each requirement is a child of the requirement of the unit that uses the feature (ProjectTools) and is not a root
+# requirement.
+
+sections:
+  - title: OTS Software Requirements
+    sections:
+      - title: DocDown Requirements
+        requirements:
+          - id: CanvasPilot-OTS-DocDown-ExtractDocument
+            title: >-
+              DocDown shall read a Word document into a folder with a summary and the text as Markdown, and shall replace
+              an earlier extraction that is in the same folder when it is asked to overwrite.
+            justification: |
+              The copilot works from the text and pictures of the documents of the user. The application gives each
+              document a folder of its own and reads the document again after it changed, so it relies on the folder
+              holding the current extraction and nothing of an older one.
+            tags: [ots]
+            tests:
+              - DocDown_Extract_WordDocument_ProducesSummaryAndText
+
+          - id: CanvasPilot-OTS-DocDown-ReportUnreadable
+            title: >-
+              DocDown shall report a file that is not a readable document as unreadable with an explanation, and shall not
+              throw.
+            justification: |
+              A user may name any file. The copilot corrects itself from an answer and not from an exception, so the
+              application needs the outcome and the explanation to tell it.
+            tags: [ots]
+            tests:
+              - DocDown_Extract_BrokenDocument_IsReportedUnreadableWithoutThrowing

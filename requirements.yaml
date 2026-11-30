@@ -107,6 +107,7 @@ includes:
   - docs/reqstream/ots/avalonia-edit.yaml
   - docs/reqstream/ots/communitytoolkit-mvvm.yaml
   - docs/reqstream/ots/helpcards.yaml
+  - docs/reqstream/ots/docdown.yaml
   - docs/reqstream/ots/canvasnet.yaml
   - docs/reqstream/ots/speech.yaml
   - docs/reqstream/ots/agentkit.yaml

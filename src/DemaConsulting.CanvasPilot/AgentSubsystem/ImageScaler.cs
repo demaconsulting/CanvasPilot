@@ -86,7 +86,9 @@ internal static class ImageScaler
             height,
             pixels,
             image.Diagnostics,
-            image.SourceFileHash);
+            image.SourceFileHash,
+            page: image.Page,
+            pageCount: image.PageCount);
     }
 
     /// <summary>

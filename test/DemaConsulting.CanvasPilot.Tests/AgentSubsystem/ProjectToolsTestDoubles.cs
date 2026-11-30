@@ -225,6 +225,12 @@ public abstract class ProjectToolsTestBase : IDisposable
     protected string Project => Path.Combine(_root, "project");
 
     /// <summary>
+    ///     Gets the project file that the tools are built for, which lets the document tools find their folder; none by
+    ///     default.
+    /// </summary>
+    protected virtual string? ProjectFile => null;
+
+    /// <summary>
     ///     Gets the object that makes and removes the links of a test.
     /// </summary>
     protected TestLinks Links { get; } = new();
@@ -319,7 +325,7 @@ public abstract class ProjectToolsTestBase : IDisposable
     protected AIFunction Tool(string name, ProjectTools? tools = null)
     {
         var builder = new ToolPackBuilder(AgentToolRegistry.CreatePolicy(Project));
-        foreach (var pack in (tools ?? Tools).CreatePacks(new AgentToolContext(Project)))
+        foreach (var pack in (tools ?? Tools).CreatePacks(new AgentToolContext(Project, ProjectFile)))
         {
             builder.Add(pack);
         }

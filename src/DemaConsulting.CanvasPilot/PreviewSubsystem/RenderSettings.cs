@@ -42,12 +42,14 @@ namespace DemaConsulting.CanvasPilot.PreviewSubsystem;
 /// <param name="Transparent"><see langword="true" /> to keep transparency (the margin and transparent parts stay transparent); the background is then ignored.</param>
 /// <param name="BackgroundHex">The color, <c>#RRGGBB</c>, that the picture is flattened over, or <see langword="null" /> to leave transparent parts as they are.</param>
 /// <param name="Dpi">The resolution, greater than 0 and at most 2400, that the natural page of a PDF, PowerPoint, or Visio file is sized at; every other kind ignores it. <see langword="null" /> means 96.</param>
+/// <param name="Page">The page of a PDF, the slide of a PowerPoint file, or the page of a Visio file to draw, counted from 1; every other kind ignores it. <see langword="null" /> means the first.</param>
 public sealed record RenderSettings(
     int? Width = null,
     int? Height = null,
     bool Transparent = false,
     string? BackgroundHex = null,
-    double? Dpi = null)
+    double? Dpi = null,
+    int? Page = null)
 {
     /// <summary>
     ///     The largest width, height, or page resolution that is accepted for a size, in pixels (the largest surface
@@ -69,5 +71,5 @@ public sealed record RenderSettings(
     /// <summary>
     ///     Gets a value indicating whether these settings change nothing about how the file is drawn.
     /// </summary>
-    public bool IsAsRendered => Width is null && Height is null && !Transparent && BackgroundHex is null && Dpi is null;
+    public bool IsAsRendered => Width is null && Height is null && !Transparent && BackgroundHex is null && Dpi is null && Page is null;
 }

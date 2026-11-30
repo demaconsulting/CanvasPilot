@@ -243,8 +243,14 @@ public sealed class ImageRenderService : IImageRenderService
             throw new ArgumentOutOfRangeException(nameof(settings), dpi, $"The resolution must be greater than 0 and at most {RenderSettings.MaxDpi} dots per inch.");
         }
 
+        if (settings?.Page is < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(settings), settings.Page, "The page must be 1 or more.");
+        }
+
         return new ViewerRenderOptions
         {
+            Page = settings?.Page ?? 1,
             FileAccess = FileAccessPolicy.UnderRoots(projectFolder),
             CancellationToken = cancellationToken,
 
@@ -341,7 +347,9 @@ public sealed class ImageRenderService : IImageRenderService
             sourceFileHash,
             positions,
             viewerImage.PositionsTruncated,
-            anchors);
+            anchors,
+            viewerImage.Page,
+            viewerImage.PageCount);
     }
 
     /// <summary>

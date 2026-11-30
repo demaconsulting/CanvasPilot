@@ -128,6 +128,8 @@ public sealed class RenderedImage
     /// <param name="positions">The elements of a diagram or chart with where they were drawn; <see langword="null" /> for none.</param>
     /// <param name="positionsTruncated">Whether the renderer left out elements because there were too many.</param>
     /// <param name="anchors">The anchors of a model with where they appear; <see langword="null" /> for none.</param>
+    /// <param name="page">The page, slide, or sheet that was drawn, counted from 1; 1 for a file without pages.</param>
+    /// <param name="pageCount">The number of pages of the file; 1 for a file without pages.</param>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when the width or height is less than 1.</exception>
     /// <exception cref="ArgumentException">Thrown when the pixel data is not the size the dimensions require.</exception>
     public RenderedImage(
@@ -140,7 +142,9 @@ public sealed class RenderedImage
         string? sourceFileHash = null,
         IReadOnlyList<RenderPosition>? positions = null,
         bool positionsTruncated = false,
-        IReadOnlyList<RenderAnchor>? anchors = null)
+        IReadOnlyList<RenderAnchor>? anchors = null,
+        int page = 1,
+        int pageCount = 1)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sourcePath);
         ArgumentNullException.ThrowIfNull(format);
@@ -163,6 +167,8 @@ public sealed class RenderedImage
         Positions = positions is null ? [] : positions.ToArray();
         PositionsTruncated = positionsTruncated;
         Anchors = anchors is null ? [] : anchors.ToArray();
+        Page = Math.Max(page, 1);
+        PageCount = Math.Max(pageCount, Page);
         ContentHash = ComputeContentHash(width, height, rgbaPixels.Span);
     }
 
@@ -227,10 +233,20 @@ public sealed class RenderedImage
     public IReadOnlyList<RenderAnchor> Anchors { get; }
 
     /// <summary>
+    ///     Gets the page, slide, or sheet that was drawn, counted from 1; 1 for a file without pages.
+    /// </summary>
+    public int Page { get; }
+
+    /// <summary>
+    ///     Gets the number of pages, slides, or sheets of the file; 1 for a file without pages.
+    /// </summary>
+    public int PageCount { get; }
+
+    /// <summary>
     ///     Gets the identity of this exact picture: the path of the source file and the fingerprint of the pixels.
     ///     Pictures with equal keys are the same picture of the same file.
     /// </summary>
-    public string SnapshotKey => $"{SourcePath}#{ContentHash}";
+    public string SnapshotKey => $"{SourcePath}#{Page}#{ContentHash}";
 
     /// <summary>
     ///     Computes the fingerprint of a picture.

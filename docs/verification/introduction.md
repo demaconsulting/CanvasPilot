@@ -133,6 +133,7 @@ This document covers the verification design for the following software items:
 - **BuildMark** — build-notes documentation tool
 - **CanvasNet** — image source rendering library
 - **HelpCards** — help card library of the drawing assistant
+- **DocDown** — libraries that read PDF and Office documents for the copilot
 - **CommunityToolkit.Mvvm** — view model source generators
 - **FileAssert** — document assertion tool
 - **Pandoc** — Markdown-to-HTML conversion tool
@@ -191,7 +192,7 @@ test/
 
 Headless user-interface tests for the views live in `test/DemaConsulting.CanvasPilot.UiTests/` and are referenced by the
 unit verification documents of the items that own the views. The tests of the runtime OTS libraries (Avalonia,
-AvaloniaEdit, CommunityToolkit.Mvvm, CanvasNet, HelpCards, and Speech) live in `test/OtsSoftwareTests/` and are
+AvaloniaEdit, CommunityToolkit.Mvvm, CanvasNet, HelpCards, DocDown, and Speech) live in `test/OtsSoftwareTests/` and are
 referenced by the OTS verification documents.
 
 ## Verification Layers
