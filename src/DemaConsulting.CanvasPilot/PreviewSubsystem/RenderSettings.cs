@@ -39,8 +39,8 @@ namespace DemaConsulting.CanvasPilot.PreviewSubsystem;
 /// </remarks>
 /// <param name="Width">The width in pixels, 1 to 8192, or <see langword="null" /> for the natural width or the one that keeps the ratio.</param>
 /// <param name="Height">The height in pixels, 1 to 8192, or <see langword="null" /> for the natural height or the one that keeps the ratio.</param>
-/// <param name="Transparent"><see langword="true" /> to keep transparency (the margin and transparent parts stay transparent); the background is then ignored.</param>
-/// <param name="BackgroundHex">The color, <c>#RRGGBB</c>, that the picture is flattened over, or <see langword="null" /> to leave transparent parts as they are.</param>
+/// <param name="Transparent"><see langword="true" /> to keep transparency (the margin and transparent parts stay transparent); the background is then ignored. A document (PDF, Word, Excel, PowerPoint, or Visio file) is never transparent: it is drawn on white.</param>
+/// <param name="BackgroundHex">The color, <c>#RRGGBB</c>, that the picture is flattened over, or <see langword="null" /> to leave transparent parts as they are (a document is then drawn on white).</param>
 /// <param name="Dpi">The resolution, greater than 0 and at most 2400, that the natural page of a PDF, PowerPoint, or Visio file is sized at; every other kind ignores it. <see langword="null" /> means 96.</param>
 /// <param name="Page">The page of a PDF, the slide of a PowerPoint file, or the page of a Visio file to draw, counted from 1; every other kind ignores it. <see langword="null" /> means the first.</param>
 public sealed record RenderSettings(

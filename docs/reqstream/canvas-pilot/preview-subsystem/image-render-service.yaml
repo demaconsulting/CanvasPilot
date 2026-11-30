@@ -153,7 +153,8 @@ sections:
                   The ImageRenderService shall, when asked for a width, a height, or both, return a picture of exactly that
                   size, fitted inside the box with its aspect ratio kept and never stretched, shall fill the margin and the
                   transparent parts with a color that is asked for or leave them transparent when transparency is asked for,
-                  shall draw a document page at a resolution that is asked for, shall give the same picture as before when
+                  except that a document (PDF, Word, Excel, PowerPoint, or Visio file) is drawn on white or on the color that is
+                  asked for and is never transparent, shall draw a document page at a resolution that is asked for, shall give the same picture as before when
                   nothing is asked for, and shall return a size that is not allowed, a color that is not a color, or a
                   resolution that is not allowed as an error result that says what is allowed.
                 justification: |

@@ -57,7 +57,7 @@ public enum ExportPresetOrigin
 /// <param name="Width">The width in pixels, or <see langword="null" /> for the natural width or the one that keeps the ratio.</param>
 /// <param name="Height">The height in pixels, or <see langword="null" /> for the natural height or the one that keeps the ratio.</param>
 /// <param name="Dpi">The resolution in dots per inch that is written into the file, or <see langword="null" /> for none.</param>
-/// <param name="Transparent"><see langword="true" /> to keep the margin and the transparent parts transparent.</param>
+/// <param name="Transparent"><see langword="true" /> to keep the margin and the transparent parts transparent; a document (PDF, Word, Excel, PowerPoint, or Visio file) is drawn on white instead.</param>
 /// <param name="BackgroundHex">The color, <c>#RRGGBB</c>, that the picture is flattened over, or <see langword="null" /> for none.</param>
 /// <param name="Origin">Where the preset comes from.</param>
 public sealed record ExportPreset(

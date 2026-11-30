@@ -736,8 +736,14 @@ public sealed class ImageRenderServiceTests : IDisposable
     ///     Test that a document is drawn on white paper, never transparent, unless a color is asked for, and that a
     ///     picture keeps its transparency.
     /// </summary>
-    [Fact]
-    public async Task ImageRenderService_RenderAsync_Document_IsDrawnOnWhitePaper()
+    [Theory]
+    [InlineData("a.pdf")]
+    [InlineData("a.docx")]
+    [InlineData("a.xlsx")]
+    [InlineData("a.PPTX")]
+    [InlineData("a.vsdx")]
+    [InlineData("a.vsdm")]
+    public async Task ImageRenderService_RenderAsync_Document_IsDrawnOnWhitePaper(string name)
     {
         // Arrange: a drawing function that records the options it receives and then stops
         var received = new List<ViewerRenderOptions>();
@@ -746,11 +752,12 @@ public sealed class ImageRenderServiceTests : IDisposable
             received.Add(options);
             throw new InvalidOperationException("stop");
         });
+        var file = Path.Combine(Project, name);
 
-        // Act: a PDF with no settings, as transparent, and with a color; and an SVG with no settings
-        await service.RenderAsync(Path.Combine(Project, "a.pdf"), Project, null, TestContext.Current.CancellationToken);
-        await service.RenderAsync(Path.Combine(Project, "a.PPTX"), Project, new RenderSettings(Transparent: true), TestContext.Current.CancellationToken);
-        await service.RenderAsync(Path.Combine(Project, "a.pdf"), Project, new RenderSettings(BackgroundHex: "#0A1022"), TestContext.Current.CancellationToken);
+        // Act: the document with no settings, as transparent, and with a color; and an SVG with no settings
+        await service.RenderAsync(file, Project, null, TestContext.Current.CancellationToken);
+        await service.RenderAsync(file, Project, new RenderSettings(Transparent: true), TestContext.Current.CancellationToken);
+        await service.RenderAsync(file, Project, new RenderSettings(BackgroundHex: "#0A1022"), TestContext.Current.CancellationToken);
         await service.RenderAsync(Path.Combine(Project, "a.svg"), Project, null, TestContext.Current.CancellationToken);
 
         // Assert: white, white, the color, and no background for the picture

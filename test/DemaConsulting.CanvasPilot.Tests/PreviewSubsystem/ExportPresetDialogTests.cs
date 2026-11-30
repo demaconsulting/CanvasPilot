@@ -123,7 +123,7 @@ public sealed class ExportPresetDialogTests
         Assert.Equal("Result: the picture as it is shown, with its own size and background.", texts[0]);
         Assert.Equal("Result: 1920 x 1080 px, the picture fitted inside with its proportions kept. The background is #FFFFFF.", texts[1]);
         Assert.Equal("Result: 800 px wide, as high as the picture needs. The background is #102030.", texts[2]);
-        Assert.Equal("Result: 256 px high, as wide as the picture needs. The background stays transparent.", texts[3]);
+        Assert.Equal("Result: 256 px high, as wide as the picture needs. The background stays transparent, except that a document is drawn on white.", texts[3]);
         Assert.Contains(nameof(ExportPresetDialogViewModel.ResultText), changes);
         Assert.Contains(nameof(ExportPresetDialogViewModel.SelectedPreset), changes);
     }
