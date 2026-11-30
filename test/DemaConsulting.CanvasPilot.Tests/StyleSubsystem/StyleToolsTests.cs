@@ -461,7 +461,7 @@ public sealed class StyleToolsTests : IDisposable
 
         // Assert
         Assert.StartsWith("Added 'logo.svg'", added, StringComparison.Ordinal);
-        Assert.Contains("already has an asset", again, StringComparison.Ordinal);
+        Assert.Contains("already has 'brand/logo.svg'", again, StringComparison.Ordinal);
         Assert.Contains("cannot be changed", shipped, StringComparison.Ordinal);
         Assert.StartsWith("Error:", outside, StringComparison.Ordinal);
         Assert.Contains("did not confirm", declined, StringComparison.Ordinal);
@@ -470,6 +470,88 @@ public sealed class StyleToolsTests : IDisposable
         Assert.False(File.Exists(Path.Combine(mine, "assets", "brand", "logo.svg")));
         Assert.StartsWith("Error:", noAsking, StringComparison.Ordinal);
         Assert.False(Directory.Exists(Path.Combine(_places.BuiltIn, "shipped", "assets")));
+    }
+
+    /// <summary>
+    ///     Validates that <c>style_asset</c> manages the examples of a kit as well: an added file under <c>examples/</c> is an
+    ///     example with its caption, a rename keeps the caption and may move a file between assets and examples, and a
+    ///     removal drops the example.
+    /// </summary>
+    [Fact]
+    public async Task StyleTools_Asset_Examples_AddRenameAndRemove()
+    {
+        // Arrange: a kit of the user and a picture in the project
+        var mine = StyleKitPlaces.WriteKit(_places.User, StyleKitPlaces.Kit("mine"));
+        await File.WriteAllTextAsync(Path.Combine(_project, "cover.svg"), WhiteSvg, Ct);
+        _places.Catalog = _places.CreateCatalog();
+        await _places.Catalog.RefreshAsync(Ct);
+        var tool = StyleTools.CreateAssetTool(_active, _places.Catalog, () => _project, (_, _, _) => Task.FromResult(true));
+        IReadOnlyList<StyleExample> Examples() => _places.Catalog.Resolve("mine")!.Kit.Examples;
+
+        // Act
+        var added = tool.Invoke("{\"action\":\"add\",\"kit\":\"mine\",\"source\":\"cover.svg\",\"asset\":\"examples/cover.svg\",\"caption\":\"The cover\"}");
+        var afterAdd = Examples().Select(example => (example.RelativePath, example.Caption)).ToList();
+        var listed = tool.Invoke("{\"kit\":\"mine\"}");
+        var renamed = tool.Invoke("{\"action\":\"rename\",\"kit\":\"mine\",\"asset\":\"examples/cover.svg\",\"newName\":\"examples/title.svg\"}");
+        var afterRename = Examples().Select(example => (example.RelativePath, example.Caption)).ToList();
+        var moved = tool.Invoke("{\"action\":\"rename\",\"kit\":\"mine\",\"asset\":\"examples/title.svg\",\"newName\":\"brand/title.svg\"}");
+        var afterMove = Examples().Count;
+        var assetExists = File.Exists(Path.Combine(mine, "assets", "brand", "title.svg"));
+        var promoted = tool.Invoke("{\"action\":\"rename\",\"kit\":\"mine\",\"asset\":\"brand/title.svg\",\"newName\":\"examples/final.svg\"}");
+        var removed = tool.Invoke("{\"action\":\"remove\",\"kit\":\"mine\",\"asset\":\"examples/final.svg\"}");
+        var nested = tool.Invoke("{\"action\":\"add\",\"kit\":\"mine\",\"source\":\"cover.svg\",\"asset\":\"examples/sub/cover.svg\"}");
+
+        // Assert
+        Assert.StartsWith("Added 'cover.svg'", added, StringComparison.Ordinal);
+        Assert.Equal([("examples/cover.svg", (string?)"The cover")], afterAdd);
+        Assert.Contains("- examples/cover.svg", listed, StringComparison.Ordinal);
+        Assert.StartsWith("Renamed", renamed, StringComparison.Ordinal);
+        Assert.Equal([("examples/title.svg", (string?)"The cover")], afterRename);
+        Assert.StartsWith("Renamed", moved, StringComparison.Ordinal);
+        Assert.Equal(0, afterMove);
+        Assert.True(assetExists);
+        Assert.StartsWith("Renamed", promoted, StringComparison.Ordinal);
+        Assert.StartsWith("Removed", removed, StringComparison.Ordinal);
+        Assert.Empty(Examples());
+        Assert.False(File.Exists(Path.Combine(mine, "examples", "final.svg")));
+        Assert.StartsWith("Error:", nested, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Validates that examples without a caption count against the limit, that an asset in a folder named <c>examples</c> stays an
+    ///     asset, and that a rename in a full kit does not count the file that is renamed.
+    /// </summary>
+    [Fact]
+    public async Task StyleTools_Asset_Examples_LimitAndNamespacesAreKept()
+    {
+        // Arrange: a kit with a full examples folder, one asset in assets/examples, and a picture in the project
+        var mine = StyleKitPlaces.WriteKit(_places.User, StyleKitPlaces.Kit("mine"));
+        Directory.CreateDirectory(Path.Combine(mine, "examples"));
+        Directory.CreateDirectory(Path.Combine(mine, "assets", "examples"));
+        for (var index = 0; index < StyleKitSerializer.MaxExamples; index++)
+        {
+            await File.WriteAllTextAsync(Path.Combine(mine, "examples", $"e{index:D2}.svg"), WhiteSvg, Ct);
+        }
+
+        await File.WriteAllTextAsync(Path.Combine(mine, "assets", "examples", "note.svg"), WhiteSvg, Ct);
+        await File.WriteAllTextAsync(Path.Combine(_project, "cover.svg"), WhiteSvg, Ct);
+        _places.Catalog = _places.CreateCatalog();
+        await _places.Catalog.RefreshAsync(Ct);
+        var tool = StyleTools.CreateAssetTool(_active, _places.Catalog, () => _project, (_, _, _) => Task.FromResult(true));
+
+        // Act
+        var full = tool.Invoke("{\"action\":\"add\",\"kit\":\"mine\",\"source\":\"cover.svg\",\"asset\":\"examples/extra.svg\"}");
+        var listed = tool.Invoke("{\"kit\":\"mine\"}");
+        var renamed = tool.Invoke("{\"action\":\"rename\",\"kit\":\"mine\",\"asset\":\"examples/e00.svg\",\"newName\":\"examples/first.svg\"}");
+        var copied = tool.Invoke("{\"kit\":\"mine\",\"asset\":\"assets/examples/note.svg\",\"destination\":\"note.svg\"}");
+
+        // Assert
+        Assert.Contains("may have 24 examples", full, StringComparison.Ordinal);
+        Assert.False(File.Exists(Path.Combine(mine, "examples", "extra.svg")));
+        Assert.Contains("- assets/examples/note.svg", listed, StringComparison.Ordinal);
+        Assert.StartsWith("Renamed", renamed, StringComparison.Ordinal);
+        Assert.StartsWith("Copied", copied, StringComparison.Ordinal);
+        Assert.True(File.Exists(Path.Combine(_project, "note.svg")));
     }
 
     /// <summary>

@@ -449,8 +449,14 @@ public sealed partial class StyleKitEditorViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(paths);
 
+        var before = Examples.Count;
         var added = AddFiles(paths, Examples, "an example", int.MaxValue, out var message);
         ExampleMessage = message;
+        foreach (var row in Examples.Skip(before))
+        {
+            StartPreview(row);
+        }
+
         return added;
     }
 
@@ -481,7 +487,7 @@ public sealed partial class StyleKitEditorViewModel : ObservableObject
     }
 
     /// <summary>
-    ///     Makes the previews of the assets drawn by a function, and draws those of the assets that the kit has.
+    ///     Makes the previews of the assets and examples drawn by a function, and draws those of the files that the kit has.
     /// </summary>
     /// <param name="source">Takes the full path of a file and the folder it may read other files from, and gives its small picture.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="source" /> is <see langword="null" />.</exception>
@@ -490,7 +496,7 @@ public sealed partial class StyleKitEditorViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(source);
 
         _previewSource = source;
-        foreach (var row in Assets)
+        foreach (var row in Assets.Concat(Examples))
         {
             StartPreview(row);
         }

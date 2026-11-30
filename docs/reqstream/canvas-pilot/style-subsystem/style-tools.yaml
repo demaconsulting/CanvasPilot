@@ -77,7 +77,9 @@ sections:
                   destination that leaves the project, an asset that the kit does not have, and a project that is not open,
                   with a message that says what is wrong. The tool shall also add a file of the project to the assets of a kit
                   of the user or of the project without replacing an asset, shall refuse to change a kit that comes with the
-                  program or is shared, and shall remove an asset only after the user confirms.
+                  program or is shared, and shall remove an asset only after the user confirms. The tool shall treat a name that
+                  starts with examples/ as an example of the kit, which it lists, adds with an optional caption, and removes,
+                  and shall rename an asset or an example, keeping the caption and allowing a move between the two.
                 justification: |
                   A company keeps its logos and icons with its style, and a drawing must use the real file and not a copy that
                   an assistant draws again. The assistant has no other way to read the folder of a kit, so the tool lists the
@@ -88,6 +90,8 @@ sections:
                   - StyleTools_Asset_ListsAndCopiesIntoTheProject
                   - StyleTools_Asset_KitWithoutAssets_SaysSo
                   - StyleTools_Asset_AddAndRemove_ChangeOnlyKitsOfTheUserAndAskBeforeRemoving
+                  - StyleTools_Asset_Examples_AddRenameAndRemove
+                  - StyleTools_Asset_Examples_LimitAndNamespacesAreKept
                   - StyleKitCatalog_Duplicate_KitWithExamples_CopiesEverythingUnderANewId
 
               - id: CanvasPilot-StyleTools-NeverThrowOnBadArguments

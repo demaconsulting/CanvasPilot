@@ -15,9 +15,10 @@ has no state and no user interface.
 #### Data Model
 
 - `GetToolName` is `style_get`, `CheckToolName` is `style_check`, and `AssetToolName` is `style_asset`.
-- `style_asset` takes the optional strings `kit`, `asset` (a path from the list), `destination` (relative to the
-  project folder; default the file name of the asset), `action` (`copy`, `add`, or `remove`), and `source` (for `add`, a
-  file of the project); the schema is an object that allows no other property.
+- `style_asset` takes the optional strings `kit`, `asset` (a path from the list), `destination` (relative to the project
+  folder; default the file name of the asset), `action` (`copy`, `add`, `rename`, or `remove`), `source` (for `add`, a
+  file of the project), `newName` (for `rename`), and `caption` (for `add` of an example); the schema is an object that
+  allows no other property.
 - `style_get` takes the optional strings `kit` (the id of a kit) and `section` (one of `palette`, `fonts`, `mermaid`,
   `vegaLite`, `notes`, `presets`, `examples`); the schema is an object that allows no other property.
 - `style_check` takes the optional string `path` (relative to the project folder, or a full path inside it) and the
@@ -47,9 +48,13 @@ the destination is joined with `PathHelpers.SafePathCombine`, may not be in the 
 replaced), and the nearest existing folder on its way may not be a link that leads out of the project. With `action`
 `add` it copies the project file `source` into the `assets` folder of a kit of the user or of the project (never one
 that comes with the program or is shared), under `asset` or the file name, refusing an existing asset, a name that
-starts with a dot in any part, a file larger than 16 MiB, a file outside the project, and a kit that has 200 assets.
-With `remove` it asks the user through the function it was given (refused when there is none) and deletes the file only
-when the user confirms. A missing project, kit, or asset is answered with a message.
+starts with a dot in any part, a file larger than 16 MiB, a file outside the project, and a kit that has 200 assets. The
+examples of a kit are listed and named with the prefix `examples/` (one file directly in the `examples` folder, at most
+24): `add`, `rename` (which keeps the caption and may move a file between the assets and the examples), and `remove` act
+on that folder, and then the kit is saved again (`IStyleKitCatalog.Save`) so that the caption list and the catalog are
+current. With `rename` the new name may not exist and nothing is replaced. With `remove` it asks the user through the
+function it was given (refused when there is none) and deletes the file only when the user confirms. A missing project,
+kit, or asset is answered with a message.
 
 **style_check**: The steps, each ending the call with a message when it fails:
 

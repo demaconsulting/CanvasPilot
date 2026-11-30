@@ -75,20 +75,21 @@ public static class StyleTools
     ///     What <c>style_asset</c> is for and how to call it.
     /// </summary>
     internal const string AssetToolDescription =
-        "Lists the assets of a style kit, which are files such as company logos and icons, copies one into the open project "
-        + "so a drawing can use it, or adds one to the kit or removes one from it. With no arguments it lists the assets of the kit of the project (kit names another kit by id). "
-        + "With asset (a path from the list) it copies that file into the project folder, to destination (a path relative to the "
-        + "project folder; default: the file name). A file that is already there is never replaced. "
-        + "action add puts the project file source (a path relative to the project folder) into a kit of the user or of the project, "
-        + "named asset (default: its file name); action remove deletes asset from such a kit after the user confirms. "
-        + "Use add or remove only when the user asked to change the assets of a kit.";
+        "Manages the files of a style kit: assets (logos, icons) and examples (pictures of the style in use, named examples/x). "
+        + "With no arguments it lists both for the kit of the project (kit names another kit by id). "
+        + "With asset (a listed name) it copies that file into the project, to destination (relative to the project folder; "
+        + "default: the file name), never replacing a file. "
+        + "action add puts the project file source into a kit of the user or of the project, named asset (default: its file name; "
+        + "examples/name makes it an example, with an optional caption); action rename gives asset the name newName, which may "
+        + "move it between assets and examples; action remove deletes asset after the user confirms. "
+        + "Use add, rename, or remove only when the user asked.";
 
     /// <summary>
     ///     The JSON Schema of the arguments of <c>style_asset</c>.
     /// </summary>
     internal const string AssetParametersSchema =
         """
-        {"type":"object","properties":{"kit":{"type":"string","description":"Id of a style kit, to use its assets instead of those of the kit of the project."},"asset":{"type":"string","description":"The asset to copy, add, or remove, as listed. Leave out to list the assets."},"destination":{"type":"string","description":"Where to copy it, relative to the project folder. Default: the file name of the asset."},"action":{"type":"string","enum":["copy","add","remove"],"description":"copy (default when asset is given) copies an asset into the project; add puts the project file source into the kit; remove deletes an asset from the kit."},"source":{"type":"string","description":"For add: the file of the project to add, relative to the project folder."}},"additionalProperties":false}
+        {"type":"object","properties":{"kit":{"type":"string","description":"Id of another style kit."},"asset":{"type":"string","description":"The listed file to copy, rename, or remove, or the name to add it as."},"destination":{"type":"string","description":"For copy: where, relative to the project folder."},"action":{"type":"string","enum":["copy","add","rename","remove"],"description":"Default copy."},"source":{"type":"string","description":"For add: the project file, relative to the project folder."},"newName":{"type":"string","description":"For rename: the new name."},"caption":{"type":"string","description":"For add of an example: what it shows."}},"additionalProperties":false}
         """;
 
     /// <summary>
@@ -226,13 +227,13 @@ public static class StyleTools
     {
         try
         {
-            if (!TryReadObject(argumentsJson, AssetToolName, "kit, asset, destination, action, or source", out var root, out var error))
+            if (!TryReadObject(argumentsJson, AssetToolName, "kit, asset, destination, action, source, newName, or caption", out var root, out var error))
             {
                 return error;
             }
 
             var arguments = new Dictionary<string, string>(StringComparer.Ordinal);
-            if (root is { } properties && !TryReadStrings(properties, ["kit", "asset", "destination", "action", "source"], AssetToolName, arguments, out error))
+            if (root is { } properties && !TryReadStrings(properties, ["kit", "asset", "destination", "action", "source", "newName", "caption"], AssetToolName, arguments, out error))
             {
                 return error;
             }
@@ -244,27 +245,32 @@ public static class StyleTools
             }
 
             var action = arguments.GetValueOrDefault("action")?.Trim().ToLowerInvariant();
+            var assets = FindKitFiles(entry);
             if (action is "add")
             {
-                return AddAsset(entry, arguments, projectFolder());
+                return AddAsset(entry, catalog, arguments, assets, projectFolder());
             }
 
-            var assets = StyleKitSerializer.FindAssets(entry.FolderPath);
+            if (action is "rename")
+            {
+                return RenameAsset(entry, catalog, arguments, assets);
+            }
+
             if (action is "remove")
             {
-                return RemoveAsset(entry, arguments.GetValueOrDefault("asset"), assets, confirm);
+                return RemoveAsset(entry, catalog, arguments.GetValueOrDefault("asset"), assets, confirm);
             }
 
             if (action is not (null or "copy" or "list"))
             {
-                return $"Error: action must be copy, add, or remove, not '{Echo(action)}'.";
+                return $"Error: action must be copy, add, rename, or remove, not '{Echo(action)}'.";
             }
 
             if (!arguments.TryGetValue("asset", out var wanted))
             {
                 return assets.Count == 0
-                    ? $"The style kit '{entry.Kit.Id}' has no assets. Add one with {AssetToolName} and action add, or the user can add files in the Style Kits window."
-                    : $"Assets of the style kit '{entry.Kit.Id}' ({assets.Count}); copy one with {AssetToolName} and asset:\n"
+                    ? $"The style kit '{entry.Kit.Id}' has no assets or examples. Add one with {AssetToolName} and action add, or the user can add files in the Style Kits window."
+                    : $"Files of the style kit '{entry.Kit.Id}' ({assets.Count}), the examples start with {ExamplesPrefix}; copy one with {AssetToolName} and asset:\n"
                       + string.Concat(assets.Select(asset => $"- {asset.RelativePath} ({Math.Max(1, asset.Length / 1024)} KB)\n"));
             }
 
@@ -302,6 +308,123 @@ public static class StyleTools
     }
 
     /// <summary>
+    ///     The prefix of the name of an example in the list of files of a kit.
+    /// </summary>
+    private const string ExamplesPrefix = StyleKitSerializer.ExamplesFolderName + "/";
+
+    /// <summary>
+    ///     The prefix of the name of an asset that is in a folder named <c>examples</c> inside the assets folder.
+    /// </summary>
+    private const string AssetsPrefix = StyleKitSerializer.AssetsFolderName + "/";
+
+    /// <summary>
+    ///     Lists the files of a kit that an assistant can name: its assets, and its examples with the <c>examples/</c> prefix.
+    /// </summary>
+    /// <param name="entry">The kit.</param>
+    /// <returns>The name, the full path, and the size of each file.</returns>
+    private static List<(string RelativePath, string FullPath, long Length)> FindKitFiles(StyleKitEntry entry)
+    {
+        // An asset in a folder named examples keeps its assets/ prefix, so that it is not taken for an example
+        var files = StyleKitSerializer.FindAssets(entry.FolderPath)
+            .Select(asset => asset.RelativePath.StartsWith(ExamplesPrefix, StringComparison.OrdinalIgnoreCase) ? (AssetsPrefix + asset.RelativePath, asset.FullPath, asset.Length) : asset)
+            .ToList();
+
+        // The files of the examples folder are the examples, whether or not the catalog has read them yet
+        var examplesFolder = Path.Combine(entry.FolderPath, StyleKitSerializer.ExamplesFolderName);
+        if (entry.FolderPath.Length > 0 && Directory.Exists(examplesFolder))
+        {
+            foreach (var file in new DirectoryInfo(examplesFolder).EnumerateFiles().Where(file => (file.Attributes & (FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint)) == 0 && !file.Name.StartsWith('.')).OrderBy(file => file.Name, StringComparer.Ordinal).Take(StyleKitSerializer.MaxExamples * 4))
+            {
+                files.Add((ExamplesPrefix + file.Name, file.FullName, file.Length));
+            }
+        }
+
+        return files;
+    }
+
+    /// <summary>
+    ///     Writes the kit again with a changed list of examples, which also makes the catalog read the folder again.
+    /// </summary>
+    /// <param name="catalog">The catalog that holds the kit.</param>
+    /// <param name="entry">The kit.</param>
+    /// <param name="change">Gives the new list of examples from the old one.</param>
+    /// <returns>An error answer, or <see langword="null" /> when the kit was saved.</returns>
+    private static string? SaveExamples(IStyleKitCatalog catalog, StyleKitEntry entry, Func<List<StyleExample>, List<StyleExample>> change)
+    {
+        try
+        {
+            catalog.Save(entry.Kit with { Examples = change([.. entry.Kit.Examples]) }, entry.Location);
+            return null;
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            return $"Error: the file was changed, but the style kit could not be saved: {ex.Message}";
+        }
+    }
+
+    /// <summary>
+    ///     Works out where a new name for an asset or an example leads, and checks that nothing is there already.
+    /// </summary>
+    /// <param name="entry">The kit.</param>
+    /// <param name="requested">The name as given.</param>
+    /// <param name="files">The files of the kit.</param>
+    /// <param name="moving">The name of the file that is being renamed, which leaves its place, or <see langword="null" />.</param>
+    /// <returns>An error answer or the full path, with the name that is used and whether it is an example.</returns>
+    private static (string? Error, string FullPath, string Name, bool IsExample) ResolveKitFile(StyleKitEntry entry, string requested, List<(string RelativePath, string FullPath, long Length)> files, string? moving = null)
+    {
+        var name = NormalizeAssetName(requested);
+        var isExample = name.StartsWith(ExamplesPrefix, StringComparison.OrdinalIgnoreCase);
+        if (isExample)
+        {
+            name = ExamplesPrefix + name[ExamplesPrefix.Length..];
+        }
+
+        if (name.Length == 0 || name.Split('/').Any(part => part.Length == 0 || part.StartsWith('.')))
+        {
+            return ($"Error: '{Echo(name)}' is not a name for an asset or an example. Use a file name, with folders if needed, that does not start with a dot.", string.Empty, name, isExample);
+        }
+
+        if (isExample && StyleKitSerializer.ExamplePathProblem(name) is { } problem)
+        {
+            return ($"Error: the name '{Echo(name)}' {problem}.", string.Empty, name, isExample);
+        }
+
+        var folder = Path.Combine(entry.FolderPath, isExample ? StyleKitSerializer.ExamplesFolderName : StyleKitSerializer.AssetsFolderName);
+        string destination;
+        try
+        {
+            var inside = isExample ? name[ExamplesPrefix.Length..] : name;
+            if (!isExample && name.StartsWith(AssetsPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                inside = name[AssetsPrefix.Length..];
+            }
+
+            destination = PathHelpers.SafePathCombine(folder, inside);
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return ($"Error: '{Echo(name)}' is not a name for an asset or an example.", string.Empty, name, isExample);
+        }
+
+        if (File.Exists(destination) || Directory.Exists(destination) || files.Any(file => string.Equals(file.RelativePath, name, StringComparison.OrdinalIgnoreCase)))
+        {
+            return ($"Error: the style kit '{entry.Kit.Id}' already has '{Echo(name)}' and it is not replaced. Choose another name.", string.Empty, name, isExample);
+        }
+
+        // A file that is being renamed leaves its place, so it does not count against the limit
+        var count = files.Count(file => file.RelativePath.StartsWith(ExamplesPrefix, StringComparison.OrdinalIgnoreCase) == isExample
+            && !string.Equals(file.RelativePath, moving, StringComparison.OrdinalIgnoreCase));
+        var limit = isExample ? StyleKitSerializer.MaxExamples : StyleKitSerializer.MaxAssets;
+        if (count >= limit)
+        {
+            var kind = isExample ? "examples" : "assets";
+            return ($"Error: a kit may have {limit} {kind}, and this one has that many.", string.Empty, name, isExample);
+        }
+
+        return (null, destination, name, isExample);
+    }
+
+    /// <summary>
     ///     Makes the name of an asset use forward slashes and leaves out the <c>assets/</c> prefix.
     /// </summary>
     /// <param name="wanted">The name as given.</param>
@@ -309,8 +432,10 @@ public static class StyleTools
     private static string NormalizeAssetName(string wanted)
     {
         var name = wanted.Trim().Replace('\\', '/');
-        var prefix = StyleKitSerializer.AssetsFolderName + "/";
-        return name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ? name[prefix.Length..] : name;
+        var prefix = AssetsPrefix;
+
+        // A name that would then read as an example keeps the prefix
+        return name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && !name[prefix.Length..].StartsWith(ExamplesPrefix, StringComparison.OrdinalIgnoreCase) ? name[prefix.Length..] : name;
     }
 
     /// <summary>
@@ -329,10 +454,12 @@ public static class StyleTools
     ///     Puts a file of the project into the assets of a kit, without replacing an asset.
     /// </summary>
     /// <param name="entry">The kit.</param>
+    /// <param name="catalog">The catalog that holds the kit.</param>
     /// <param name="arguments">The arguments of the call.</param>
+    /// <param name="files">The files of the kit.</param>
     /// <param name="projectFolder">The folder of the open project, or <see langword="null" />.</param>
     /// <returns>The answer.</returns>
-    private static string AddAsset(StyleKitEntry entry, Dictionary<string, string> arguments, string? projectFolder)
+    private static string AddAsset(StyleKitEntry entry, IStyleKitCatalog catalog, Dictionary<string, string> arguments, List<(string RelativePath, string FullPath, long Length)> files, string? projectFolder)
     {
         if (WhyAssetsAreFixed(entry) is { } fixedReason)
         {
@@ -371,56 +498,112 @@ public static class StyleTools
             return $"Error: '{Echo(source)}' is larger than {StyleKitSerializer.MaxExampleBytes / (1024 * 1024)} MiB, which is the limit of an asset.";
         }
 
-        var name = NormalizeAssetName(arguments.GetValueOrDefault("asset") ?? Path.GetFileName(full));
-        if (name.Length == 0 || name.Split('/').Any(part => part.Length == 0 || part.StartsWith('.')))
+        var target = ResolveKitFile(entry, arguments.GetValueOrDefault("asset") ?? Path.GetFileName(full), files);
+        if (target.Error is not null)
         {
-            return $"Error: '{Echo(name)}' is not a name for an asset. Use a file name, with folders if needed, that does not start with a dot.";
-        }
-
-        var assetsFolder = Path.Combine(entry.FolderPath, StyleKitSerializer.AssetsFolderName);
-        string destination;
-        try
-        {
-            destination = PathHelpers.SafePathCombine(assetsFolder, name);
-        }
-        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
-        {
-            return $"Error: '{Echo(name)}' is not a name for an asset.";
-        }
-
-        var existing = StyleKitSerializer.FindAssets(entry.FolderPath);
-        if (File.Exists(destination) || Directory.Exists(destination) || existing.Any(asset => string.Equals(asset.RelativePath, name, StringComparison.OrdinalIgnoreCase)))
-        {
-            return $"Error: the style kit '{entry.Kit.Id}' already has an asset '{Echo(name)}' and it is not replaced. Choose another name with asset.";
-        }
-
-        if (existing.Count >= StyleKitSerializer.MaxAssets)
-        {
-            return $"Error: a kit may have {StyleKitSerializer.MaxAssets} assets, and this one has that many.";
+            return target.Error;
         }
 
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-            File.Copy(full, destination, overwrite: false);
+            Directory.CreateDirectory(Path.GetDirectoryName(target.FullPath)!);
+            File.Copy(full, target.FullPath, overwrite: false);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return $"Error: the asset could not be added: {ex.Message}";
+            return $"Error: the file could not be added: {ex.Message}";
         }
 
-        return $"Added '{Path.GetRelativePath(root, full).Replace('\\', '/')}' to the style kit '{entry.Kit.Id}' as the asset '{name}'.";
+        var kind = target.IsExample ? "example" : "asset";
+        var caption = target.IsExample ? arguments.GetValueOrDefault("caption")?.Trim() : null;
+        if (target.IsExample && SaveExamples(catalog, entry, examples => [.. examples, new StyleExample(target.Name, target.FullPath, string.IsNullOrEmpty(caption) ? null : caption)]) is { } saveError)
+        {
+            return saveError;
+        }
+
+        return $"Added '{Path.GetRelativePath(root, full).Replace('\\', '/')}' to the style kit '{entry.Kit.Id}' as the {kind} '{target.Name}'.";
+    }
+
+    /// <summary>
+    ///     Gives an asset or an example of a kit another name, which may move it between the assets and the examples.
+    /// </summary>
+    /// <param name="entry">The kit.</param>
+    /// <param name="catalog">The catalog that holds the kit.</param>
+    /// <param name="arguments">The arguments of the call.</param>
+    /// <param name="files">The files of the kit.</param>
+    /// <returns>The answer.</returns>
+    private static string RenameAsset(StyleKitEntry entry, IStyleKitCatalog catalog, Dictionary<string, string> arguments, List<(string RelativePath, string FullPath, long Length)> files)
+    {
+        if (WhyAssetsAreFixed(entry) is { } fixedReason)
+        {
+            return fixedReason;
+        }
+
+        if (!arguments.TryGetValue("asset", out var wanted) || !arguments.TryGetValue("newName", out var newName))
+        {
+            return "Error: action rename needs asset, the name to change, and newName, the name to give it.";
+        }
+
+        var match = FindAsset(files, wanted);
+        if (match.FullPath is null)
+        {
+            return $"Error: the style kit '{entry.Kit.Id}' has no file '{Echo(wanted)}'. Call {AssetToolName} with no arguments to list its files.";
+        }
+
+        var target = ResolveKitFile(entry, newName, files, match.RelativePath);
+        if (target.Error is not null)
+        {
+            return target.Error;
+        }
+
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(target.FullPath)!);
+            File.Move(match.FullPath, target.FullPath, overwrite: false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return $"Error: the file could not be renamed: {ex.Message}";
+        }
+
+        var wasExample = match.RelativePath.StartsWith(ExamplesPrefix, StringComparison.OrdinalIgnoreCase);
+        if ((wasExample || target.IsExample) && SaveExamples(catalog, entry, examples => MoveExample(examples, match.RelativePath, target)) is { } saveError)
+        {
+            return saveError;
+        }
+
+        return $"Renamed '{match.RelativePath}' of the style kit '{entry.Kit.Id}' to '{target.Name}'.";
+    }
+
+    /// <summary>
+    ///     Changes the list of examples for a file that was renamed, keeping its caption.
+    /// </summary>
+    /// <param name="examples">The examples of the kit.</param>
+    /// <param name="oldName">The name that the file had.</param>
+    /// <param name="target">Where the file is now.</param>
+    /// <returns>The new list.</returns>
+    private static List<StyleExample> MoveExample(List<StyleExample> examples, string oldName, (string? Error, string FullPath, string Name, bool IsExample) target)
+    {
+        var moved = examples.FirstOrDefault(example => string.Equals(example.RelativePath, oldName, StringComparison.OrdinalIgnoreCase));
+        examples.RemoveAll(example => ReferenceEquals(example, moved));
+        if (target.IsExample)
+        {
+            examples.Add((moved ?? new StyleExample(target.Name, target.FullPath, null)) with { RelativePath = target.Name, FullPath = target.FullPath });
+        }
+
+        return examples;
     }
 
     /// <summary>
     ///     Deletes an asset of a kit after the user confirms.
     /// </summary>
     /// <param name="entry">The kit.</param>
+    /// <param name="catalog">The catalog that holds the kit.</param>
     /// <param name="wanted">The name of the asset, or <see langword="null" />.</param>
     /// <param name="assets">The assets of the kit.</param>
     /// <param name="confirm">Asks the user to confirm, or <see langword="null" />.</param>
     /// <returns>The answer.</returns>
-    private static string RemoveAsset(StyleKitEntry entry, string? wanted, List<(string RelativePath, string FullPath, long Length)> assets, Func<string, string, string, Task<bool>>? confirm)
+    private static string RemoveAsset(StyleKitEntry entry, IStyleKitCatalog catalog, string? wanted, List<(string RelativePath, string FullPath, long Length)> assets, Func<string, string, string, Task<bool>>? confirm)
     {
         if (WhyAssetsAreFixed(entry) is { } fixedReason)
         {
@@ -456,6 +639,12 @@ public static class StyleTools
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             return $"Error: the asset could not be removed: {ex.Message}";
+        }
+
+        if (match.RelativePath.StartsWith(ExamplesPrefix, StringComparison.OrdinalIgnoreCase)
+            && SaveExamples(catalog, entry, examples => [.. examples.Where(example => !string.Equals(example.RelativePath, match.RelativePath, StringComparison.OrdinalIgnoreCase))]) is { } saveError)
+        {
+            return saveError;
         }
 
         return $"Removed the asset '{match.RelativePath}' from the style kit '{entry.Kit.Id}'.";
