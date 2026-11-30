@@ -246,7 +246,7 @@ public sealed class RenderedImage
     ///     Gets the identity of this exact picture: the path of the source file and the fingerprint of the pixels.
     ///     Pictures with equal keys are the same picture of the same file.
     /// </summary>
-    public string SnapshotKey => $"{SourcePath}#{ContentHash}";
+    public string SnapshotKey => $"{SourcePath}#{Page}#{ContentHash}";
 
     /// <summary>
     ///     Computes the fingerprint of a picture.

@@ -157,8 +157,10 @@ cancellation while the turn goes on is an answer.
 **Where the documents live.** The copilot cannot read a PDF or an Office file as text, so `document_extract` reads it
 with DocDown into a folder of its own. The folder is `{history folder}\{key of the project}\documents\{name}-{hash}`
 (the history folder of the chat of the project, so the files live as long as the chat and are deleted with it when the
-history is cleared). A stamp file beside the folder holds the size and the time of change of the document; while it
-matches, the earlier extraction is used and the document is not read again. An extraction of a document that is later
+history is cleared). The hash ignores the case of the path only on a file system that does. A stamp file beside the
+folder holds the size and the time of change of the document and the number of characters of its text; while the first
+two match, the earlier extraction is used and the document is not read again, and a window of the text is read without
+loading the rest. One caller at a time extracts or reads a given folder. An extraction of a document that is later
 deleted stays until the history is cleared.
 
 **document_extract(path, offset?)**: The document is a file of the project with the extension `.pdf`, `.docx`, `.xlsx`,

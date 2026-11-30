@@ -128,7 +128,7 @@ public sealed class PreviewSubsystemTests : IDisposable
         Assert.NotNull(diagramImage);
         Assert.Equal(diagram, diagramImage.SourcePath);
         Assert.Equal(64, diagramImage.SourceFileHash?.Length);
-        Assert.Equal($"{diagram}#{diagramImage.ContentHash}", diagramImage.SnapshotKey);
+        Assert.Equal($"{diagram}#1#{diagramImage.ContentHash}", diagramImage.SnapshotKey);
         var nodes = diagramImage.Positions.Where(position => position.Kind == "node").ToList();
         Assert.Equal(["Start", "End"], nodes.Select(node => node.Text));
         Assert.All(nodes, node => Assert.True(node.Box!.Value.X + node.Box.Value.Width <= diagramImage.Width));

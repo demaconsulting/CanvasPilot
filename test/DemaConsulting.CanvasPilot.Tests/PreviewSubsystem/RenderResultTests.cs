@@ -124,6 +124,21 @@ public sealed class RenderResultTests
     }
 
     /// <summary>
+    ///     Test that two pages that look the same have different snapshot keys.
+    /// </summary>
+    [Fact]
+    public void RenderedImage_SnapshotKey_IdenticalPagesDiffer()
+    {
+        // Arrange: the same pixels on two pages of one file
+        var pixels = new byte[] { 1, 2, 3, 4 };
+        var first = new RenderedImage("c:\\p\\a.pdf", "pdf", 1, 1, pixels, null, page: 1, pageCount: 2);
+        var second = new RenderedImage("c:\\p\\a.pdf", "pdf", 1, 1, pixels, null, page: 2, pageCount: 2);
+
+        // Act / Assert: the keys differ
+        Assert.NotEqual(first.SnapshotKey, second.SnapshotKey);
+    }
+
+    /// <summary>
     ///     Test that the pixel fingerprint is a SHA-256 hash in lower case hexadecimal that depends on the pixels and
     ///     on the size, not on the notes or the path.
     /// </summary>

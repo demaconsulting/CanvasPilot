@@ -89,6 +89,25 @@ public sealed class DocumentToolTests : ProjectToolsTestBase
     }
 
     /// <summary>
+    ///     Test that callers reading the same document at once cause one extraction at a time and one in all.
+    /// </summary>
+    [Fact]
+    public async Task DocumentExtractTool_Extract_ConcurrentCalls_ExtractOnceAtATime()
+    {
+        // Arrange: a document and a slow extractor
+        Put(Path.Combine(Project, "deck.pptx"), "x");
+        _extractor.Delay = TimeSpan.FromMilliseconds(100);
+
+        // Act: eight simultaneous reads
+        var answers = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Call(_tools, "document_extract", ("path", "deck.pptx"))));
+
+        // Assert: no two extractions overlapped, one was made, and everybody got the text
+        Assert.Equal(1, _extractor.MaxConcurrent);
+        Assert.Equal(1, _extractor.Calls);
+        Assert.All(answers, a => Assert.Contains("SUMMARY-OF-DOCUMENT", ToolAnswers.Text(a), StringComparison.Ordinal));
+    }
+
+    /// <summary>
     ///     Test that a path that leaves the project, a file that is not there, and a file that is not a document are refused
     ///     without reading anything.
     /// </summary>
@@ -194,6 +213,18 @@ public sealed class DocumentToolTests : ProjectToolsTestBase
         /// </summary>
         internal int Calls { get; private set; }
 
+        /// <summary>
+        ///     Gets or sets how long an extraction takes.
+        /// </summary>
+        internal TimeSpan Delay { get; set; }
+
+        /// <summary>
+        ///     Gets the most extractions that ran at the same time.
+        /// </summary>
+        internal int MaxConcurrent { get; private set; }
+
+        private int _running;
+
         /// <inheritdoc />
         public IReadOnlyList<string> Extensions { get; } = [".pdf", ".docx", ".xlsx", ".pptx", ".vsdx", ".vsdm"];
 
@@ -201,6 +232,14 @@ public sealed class DocumentToolTests : ProjectToolsTestBase
         public async Task<DocumentExtraction> ExtractAsync(string documentPath, string folder, CancellationToken cancellationToken = default)
         {
             Calls++;
+            var running = Interlocked.Increment(ref _running);
+            MaxConcurrent = Math.Max(MaxConcurrent, running);
+            if (Delay > TimeSpan.Zero)
+            {
+                await Task.Delay(Delay, cancellationToken);
+            }
+
+            Interlocked.Decrement(ref _running);
             Directory.CreateDirectory(Path.Combine(folder, "images"));
             await File.WriteAllTextAsync(Path.Combine(folder, "summary.txt"), "SUMMARY-OF-DOCUMENT", cancellationToken);
             await File.WriteAllTextAsync(Path.Combine(folder, "content.md"), Content, cancellationToken);

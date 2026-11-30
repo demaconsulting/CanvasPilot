@@ -18,6 +18,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Globalization;
 using System.Security.Cryptography;
@@ -92,6 +93,11 @@ internal sealed class DocumentToolPack : IToolPack
     ///     The most characters of the summary and of the comments that one answer holds.
     /// </summary>
     private const int MaxSideChars = 4_000;
+
+    /// <summary>
+    ///     The locks that let one caller at a time extract and read the folder of a document, by folder.
+    /// </summary>
+    private static readonly ConcurrentDictionary<string, SemaphoreSlim> Gates = new(StringComparer.Ordinal);
 
     /// <summary>
     ///     Reads the documents.
@@ -215,14 +221,27 @@ internal sealed class DocumentToolPack : IToolPack
             }
 
             var folder = FolderOf(relative);
-            var failure = await EnsureExtractedAsync(full, folder, info, cancellationToken).ConfigureAwait(false);
-            if (failure is not null)
+
+            // One caller at a time per extraction, so that nobody reads a folder that another is replacing
+            var gate = Gates.GetOrAdd(folder, _ => new SemaphoreSlim(1, 1));
+            await gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+            string answer;
+            try
             {
-                _log.Record(ExtractToolName, relative, null, ToolCallLog.Failed);
-                return ToolResult.Text($"'{relative}' could not be read. {failure}");
+                var (failure, characters) = await EnsureExtractedAsync(full, folder, info, cancellationToken).ConfigureAwait(false);
+                if (failure is not null)
+                {
+                    _log.Record(ExtractToolName, relative, null, ToolCallLog.Failed);
+                    return ToolResult.Text($"'{relative}' could not be read. {failure}");
+                }
+
+                answer = await DescribeAsync(relative, folder, offset, characters, cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                gate.Release();
             }
 
-            var answer = await DescribeAsync(relative, folder, offset, cancellationToken).ConfigureAwait(false);
             _log.Record(ExtractToolName, relative, answer.Length, ToolCallLog.Done);
             return ToolResult.Text(answer);
         }
@@ -245,16 +264,19 @@ internal sealed class DocumentToolPack : IToolPack
     /// <param name="folder">The folder of the document.</param>
     /// <param name="info">The size and time of change of the document.</param>
     /// <param name="cancellationToken">Cancels the extraction.</param>
-    /// <returns>The reason the document could not be read, or <see langword="null" /> when the folder is ready.</returns>
-    private async Task<string?> EnsureExtractedAsync(string full, string folder, FileInfo info, CancellationToken cancellationToken)
+    /// <returns>The reason the document could not be read, or <see langword="null" /> when the folder is ready, and the number of characters of the text.</returns>
+    private async Task<(string? Failure, long Characters)> EnsureExtractedAsync(string full, string folder, FileInfo info, CancellationToken cancellationToken)
     {
         // The stamp lies beside the folder, because the extraction replaces everything inside it
         var stamp = folder + ".stamp";
         var current = string.Create(CultureInfo.InvariantCulture, $"{info.Length}|{info.LastWriteTimeUtc.Ticks}");
-        if (File.Exists(stamp) && File.Exists(Path.Combine(folder, "summary.txt"))
-            && await File.ReadAllTextAsync(stamp, cancellationToken).ConfigureAwait(false) == current)
+        if (File.Exists(stamp) && File.Exists(Path.Combine(folder, "summary.txt")))
         {
-            return null;
+            var parts = (await File.ReadAllTextAsync(stamp, cancellationToken).ConfigureAwait(false)).Split('|');
+            if (parts.Length == 3 && $"{parts[0]}|{parts[1]}" == current && long.TryParse(parts[2], CultureInfo.InvariantCulture, out var known))
+            {
+                return (null, known);
+            }
         }
 
         Directory.CreateDirectory(_documentFolder);
@@ -262,11 +284,13 @@ internal sealed class DocumentToolPack : IToolPack
         var result = await _extractor.ExtractAsync(full, folder, cancellationToken).ConfigureAwait(false);
         if (!result.Succeeded)
         {
-            return result.Failure ?? "The document could not be read.";
+            return (result.Failure ?? "The document could not be read.", 0);
         }
 
-        await File.WriteAllTextAsync(stamp, current, cancellationToken).ConfigureAwait(false);
-        return null;
+        // The length is counted once, so that paging through the text never has to read all of it
+        var characters = await CountCharactersAsync(Path.Combine(folder, "content.md"), cancellationToken).ConfigureAwait(false);
+        await File.WriteAllTextAsync(stamp, string.Create(CultureInfo.InvariantCulture, $"{current}|{characters}"), cancellationToken).ConfigureAwait(false);
+        return (null, characters);
     }
 
     /// <summary>
@@ -275,9 +299,10 @@ internal sealed class DocumentToolPack : IToolPack
     /// <param name="relative">The path of the document, for the text.</param>
     /// <param name="folder">The folder of the extraction.</param>
     /// <param name="offset">The number of characters of the text to skip.</param>
+    /// <param name="characters">The number of characters of the text.</param>
     /// <param name="cancellationToken">Cancels the read.</param>
     /// <returns>The answer.</returns>
-    private static async Task<string> DescribeAsync(string relative, string folder, int offset, CancellationToken cancellationToken)
+    private static async Task<string> DescribeAsync(string relative, string folder, int offset, long characters, CancellationToken cancellationToken)
     {
         var text = new StringBuilder();
         text.Append(CultureInfo.InvariantCulture, $"Read '{relative}'.");
@@ -288,21 +313,21 @@ internal sealed class DocumentToolPack : IToolPack
             text.Append("\n\nSummary:\n").Append(Truncate(summary, MaxSideChars));
         }
 
-        var content = await ReadAsync(Path.Combine(folder, "content.md"), cancellationToken).ConfigureAwait(false);
-        if (string.IsNullOrWhiteSpace(content))
+        var window = characters == 0 ? string.Empty : await ReadWindowAsync(Path.Combine(folder, "content.md"), offset, (int)Math.Min(MaxContentChars, characters), cancellationToken).ConfigureAwait(false);
+        if (characters == 0 || (offset == 0 && characters <= MaxContentChars && string.IsNullOrWhiteSpace(window)))
         {
             text.Append("\n\nThe document has no text.");
         }
-        else if (offset >= content.Length)
+        else if (offset >= characters)
         {
-            text.Append(CultureInfo.InvariantCulture, $"\n\nThe text has {content.Length:N0} characters, so there is nothing at offset {offset:N0}.");
+            text.Append(CultureInfo.InvariantCulture, $"\n\nThe text has {characters:N0} characters, so there is nothing at offset {offset:N0}.");
         }
         else
         {
-            var length = Math.Min(MaxContentChars, content.Length - offset);
-            text.Append(CultureInfo.InvariantCulture, $"\n\nText, characters {offset:N0} to {offset + length:N0} of {content.Length:N0}:\n");
-            text.Append(content, offset, length);
-            if (offset + length < content.Length)
+            var length = window.Length;
+            text.Append(CultureInfo.InvariantCulture, $"\n\nText, characters {offset:N0} to {offset + length:N0} of {characters:N0}:\n");
+            text.Append(window);
+            if (offset + length < characters)
             {
                 text.Append(CultureInfo.InvariantCulture, $"\n\n(More text follows: call again with offset {offset + length}.)");
             }
@@ -477,9 +502,75 @@ internal sealed class DocumentToolPack : IToolPack
     /// <returns>The full path of the folder.</returns>
     private string FolderOf(string relative)
     {
-        var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(relative.ToLowerInvariant())))[..12];
+        // Two spellings that differ in case are one document only on a file system that ignores case
+        var key = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? relative.ToLowerInvariant() : relative;
+        var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(key)))[..12];
         var stem = new string(Path.GetFileNameWithoutExtension(relative).Where(char.IsAsciiLetterOrDigit).Take(24).ToArray());
         return Path.Combine(_documentFolder, string.IsNullOrEmpty(stem) ? hash : $"{stem}-{hash}");
+    }
+
+    /// <summary>
+    ///     Counts the characters of a text file without keeping the text.
+    /// </summary>
+    /// <param name="path">The file.</param>
+    /// <param name="cancellationToken">Cancels the read.</param>
+    /// <returns>The number of characters, or 0 when there is no such file.</returns>
+    private static async Task<long> CountCharactersAsync(string path, CancellationToken cancellationToken)
+    {
+        if (!File.Exists(path))
+        {
+            return 0;
+        }
+
+        using var reader = new StreamReader(path, Encoding.UTF8);
+        var buffer = new char[8192];
+        long total = 0;
+        int read;
+        while ((read = await reader.ReadAsync(buffer.AsMemory(), cancellationToken).ConfigureAwait(false)) > 0)
+        {
+            total += read;
+        }
+
+        return total;
+    }
+
+    /// <summary>
+    ///     Reads one window of a text file, without keeping the rest.
+    /// </summary>
+    /// <param name="path">The file.</param>
+    /// <param name="offset">The number of characters to skip.</param>
+    /// <param name="length">The most characters to read.</param>
+    /// <param name="cancellationToken">Cancels the read.</param>
+    /// <returns>The characters, fewer when the file ends first.</returns>
+    private static async Task<string> ReadWindowAsync(string path, int offset, int length, CancellationToken cancellationToken)
+    {
+        using var reader = new StreamReader(path, Encoding.UTF8);
+        var buffer = new char[8192];
+        var skipped = 0;
+        while (skipped < offset)
+        {
+            var skip = await reader.ReadAsync(buffer.AsMemory(0, Math.Min(buffer.Length, offset - skipped)), cancellationToken).ConfigureAwait(false);
+            if (skip == 0)
+            {
+                return string.Empty;
+            }
+
+            skipped += skip;
+        }
+
+        var window = new StringBuilder();
+        while (window.Length < length)
+        {
+            var read = await reader.ReadAsync(buffer.AsMemory(0, Math.Min(buffer.Length, length - window.Length)), cancellationToken).ConfigureAwait(false);
+            if (read == 0)
+            {
+                break;
+            }
+
+            window.Append(buffer, 0, read);
+        }
+
+        return window.ToString();
     }
 
     /// <summary>
