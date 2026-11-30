@@ -317,6 +317,10 @@ and each change of the setting is reported once. This scenario is tested by
 comfortable rows setting is turned on, and is 26 high again when it is turned off. This scenario is tested by
 `ProjectExplorerView_ComfortableRows_RowsAre32HighInsteadOf26`.
 
+**ProjectExplorerView_LongName_RowStaysWithinTheExplorer**: A file with a very long name gives a row that is no wider
+than the tree, so that the thumbnail at the right end of the row stays in view. This scenario is tested by
+`ProjectExplorerView_LongName_RowStaysWithinTheExplorer`.
+
 **Accessibility_Windows_ControlsHaveNamesTooltipsFocusAndSize**: In the workspace of an open project, which holds the
 explorer, in both theme variants, the tree has a name and every button without text has a name, a tooltip, keyboard
 focus, and a size of at least 28 by 28. This scenario is tested by
