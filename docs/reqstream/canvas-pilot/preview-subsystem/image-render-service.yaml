@@ -168,6 +168,7 @@ sections:
                   - ImageRenderService_RenderAsync_MermaidVegaLiteAndRasterIntoBox_AreExactlyThatSize
                   - ImageRenderService_RenderAsync_InvalidSettings_ReturnsInvalidSettingsError
                   - ImageRenderService_RenderAsync_Settings_ReachTheViewerAsOptions
+                  - ImageRenderService_RenderAsync_Document_IsDrawnOnWhitePaper
 
               - id: CanvasPilot-ImageRenderService-WritePngResolution
                 title: >-

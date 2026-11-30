@@ -108,7 +108,9 @@ ignored by every other kind. Transparency wins over a color, so a preset that sa
 both sides the viewer fits the picture inside the box with its ratio kept and the result is exactly the box; with one
 side it scales keeping the ratio; a vector file is drawn at the size, not resampled, and a raster is resampled by the
 viewer. `null` settings and `RenderSettings.AsRendered` set none of these options, so the render is the one without
-settings. The values are checked before the file is read: a size outside 1 to 8192, a background that is not a color,
+settings. A document (PDF, Word, Excel, PowerPoint, or Visio file) is meant to be seen as if printed on paper, so it is
+drawn over white, or over the `BackgroundHex` when one is given, and `Transparent` does not apply to it. The values are
+checked before the file is read: a size outside 1 to 8192, a background that is not a color,
 and a resolution outside 0 to 2400 are the error `invalid-settings` with a hint that says what is allowed, because an
 `ArgumentOutOfRangeException` is the one exception that is mapped to that code. The positions and anchors of a picture
 that was drawn at a size are in the pixels of that size.

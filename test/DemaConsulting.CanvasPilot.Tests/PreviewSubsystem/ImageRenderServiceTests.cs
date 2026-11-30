@@ -733,6 +733,35 @@ public sealed class ImageRenderServiceTests : IDisposable
     }
 
     /// <summary>
+    ///     Test that a document is drawn on white paper, never transparent, unless a color is asked for, and that a
+    ///     picture keeps its transparency.
+    /// </summary>
+    [Fact]
+    public async Task ImageRenderService_RenderAsync_Document_IsDrawnOnWhitePaper()
+    {
+        // Arrange: a drawing function that records the options it receives and then stops
+        var received = new List<ViewerRenderOptions>();
+        var service = new ImageRenderService((_, options) =>
+        {
+            received.Add(options);
+            throw new InvalidOperationException("stop");
+        });
+
+        // Act: a PDF with no settings, as transparent, and with a color; and an SVG with no settings
+        await service.RenderAsync(Path.Combine(Project, "a.pdf"), Project, null, TestContext.Current.CancellationToken);
+        await service.RenderAsync(Path.Combine(Project, "a.PPTX"), Project, new RenderSettings(Transparent: true), TestContext.Current.CancellationToken);
+        await service.RenderAsync(Path.Combine(Project, "a.pdf"), Project, new RenderSettings(BackgroundHex: "#0A1022"), TestContext.Current.CancellationToken);
+        await service.RenderAsync(Path.Combine(Project, "a.svg"), Project, null, TestContext.Current.CancellationToken);
+
+        // Assert: white, white, the color, and no background for the picture
+        Assert.Equal((255, 255, 255, 255), ((int)received[0].Background!.Value.R, (int)received[0].Background!.Value.G, (int)received[0].Background!.Value.B, (int)received[0].Background!.Value.A));
+        Assert.Equal(255, received[1].Background!.Value.A);
+        Assert.Equal(255, received[1].Background!.Value.R);
+        Assert.Equal(10, received[2].Background!.Value.R);
+        Assert.Null(received[3].Background);
+    }
+
+    /// <summary>
     ///     Test that the page of the settings reaches the viewer, and is 1 without settings.
     /// </summary>
     [Fact]
