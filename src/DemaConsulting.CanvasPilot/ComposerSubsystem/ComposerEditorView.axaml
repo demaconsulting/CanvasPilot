@@ -8,19 +8,35 @@
   <Grid RowDefinitions="Auto,*,Auto">
 
     <!-- The words recognized so far while the talk button or key is held -->
-    <Border Grid.Row="0"
+    <Border Name="DictationStrip"
+            Grid.Row="0"
             Margin="0,0,0,6"
             Padding="8,4"
             CornerRadius="{DynamicResource CpRadiusInput}"
             Background="{DynamicResource CpAccentTint}"
             IsVisible="{Binding IsDictating}">
-      <TextBlock Name="PartialText"
-                 AutomationProperties.AutomationId="ComposerPartialText"
-                 FontSize="{DynamicResource CpFontSmall}"
-                 Foreground="{DynamicResource CpTextPrimary}"
-                 FontStyle="Italic"
-                 TextWrapping="Wrap"
-                 Text="{Binding LivePartialText}" />
+      <StackPanel Spacing="4">
+        <ScrollViewer Name="PartialScroll"
+                      MaxHeight="120"
+                      HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto">
+          <TextBlock Name="PartialText"
+                     AutomationProperties.AutomationId="ComposerPartialText"
+                     FontSize="{DynamicResource CpFontSmall}"
+                     Foreground="{DynamicResource CpTextPrimary}"
+                     FontStyle="Italic"
+                     TextWrapping="Wrap"
+                     Text="{Binding DictationText}" />
+        </ScrollViewer>
+
+        <!-- Shows that the speech engine is warming up, which can take a while the first time -->
+        <ProgressBar Name="WarmUpBar"
+                     AutomationProperties.AutomationId="ComposerWarmUp"
+                     AutomationProperties.Name="Getting ready to listen"
+                     IsIndeterminate="True"
+                     Height="3"
+                     IsVisible="{Binding IsDictationStarting}" />
+      </StackPanel>
     </Border>
 
     <!-- The message: text, dictated text, and chips in one editing surface, which has no background and no border of its

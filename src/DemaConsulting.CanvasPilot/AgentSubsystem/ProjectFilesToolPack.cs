@@ -143,14 +143,14 @@ internal sealed class ProjectFilesToolPack : IToolPack
                     => List(policy, folder),
                 ListToolName,
                 "Lists the files of the project, with their relative paths, sizes, and whether CanvasNet can draw them (image source). Lists at most "
-                + MaxListedFiles.ToString(CultureInfo.InvariantCulture) + " files; give a folder to see more.").AsGuarded(policy.Limits),
+                + MaxListedFiles.ToString(CultureInfo.InvariantCulture) + " files; give a folder to see more." + AnywhereNote(policy)).AsGuarded(policy.Limits),
             GuardedToolFactory.Create(
                 ([Description("The path of the file, relative to the project folder, such as 'cover.svg'.")] string path)
                     => Read(policy, path),
                 ReadToolName,
                 "Reads a text file of the project as UTF-8 text: an image source such as SVG, Mermaid, or Vega-Lite, or a .csv, .json, or .txt file. Files over "
                 + (policy.Limits.MaxReadBytes / 1024).ToString(CultureInfo.InvariantCulture)
-                + " KiB are refused. To see a picture, use render_image.").AsGuarded(policy.Limits),
+                + " KiB are refused. To see a picture, use render_image." + AnywhereNote(policy)).AsGuarded(policy.Limits),
             GuardedToolFactory.Create(
                 ([Description("The path of the file, relative to the project folder, such as 'cover.svg' or 'data/sales.csv'. Folders are created as needed.")] string path,
                     [Description("The complete new text of the file, which replaces the old text if the file exists.")] string content)
@@ -161,6 +161,15 @@ internal sealed class ProjectFilesToolPack : IToolPack
                 + (MaxWriteBytes / 1024).ToString(CultureInfo.InvariantCulture) + " KiB. Files in the styles folder (style kits) cannot be written, and neither can names that start with a dot (such as .vscode).").AsGuarded(policy.Limits),
         ];
     }
+
+    /// <summary>
+    ///     Says, for the description of a tool that reads, that a full path outside the project may be read, when the user
+    ///     allows it.
+    /// </summary>
+    /// <param name="policy">The path policy of the project.</param>
+    /// <returns>A sentence that starts with a space, or an empty string.</returns>
+    private static string AnywhereNote(PathPolicy policy) =>
+        policy.Grants.Count > 1 ? " The user allows reading anywhere on the computer, so a full path outside the project is also accepted (reading only)." : string.Empty;
 
     /// <summary>
     ///     Lists the files of the project, or of one folder of it.

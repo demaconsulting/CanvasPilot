@@ -107,6 +107,13 @@ internal static partial class ProjectPathGuard
             return false;
         }
 
+        // A grant to read anywhere lets the policy accept a path outside the project; it is read as it is, without the
+        // checks that keep the project's own links and names apart
+        if (!forWrite && !IsInside(policy.WorkingDirectory, Path.GetFullPath(resolved ?? string.Empty)))
+        {
+            return ValidateOutside(Path.GetFullPath(resolved ?? string.Empty), out fullPath, out relativePath, out refusal);
+        }
+
         if (!Validate(policy.WorkingDirectory, resolved ?? string.Empty, out fullPath, out relativePath, out refusal))
         {
             return false;
@@ -266,6 +273,44 @@ internal static partial class ProjectPathGuard
         }
 
         return null;
+    }
+
+    /// <summary>
+    ///     Checks a full path outside the project that the policy accepted because the user allows reading anywhere: it
+    ///     must be on a local drive, and no name of it may mean something else than it seems to.
+    /// </summary>
+    /// <param name="candidate">The full path to check.</param>
+    /// <param name="fullPath">Receives the full path when the result is <see langword="true" />.</param>
+    /// <param name="relativePath">Receives the full path with forward slashes, which is how the file is named in answers, when the result is <see langword="true" />.</param>
+    /// <param name="refusal">Receives the reason when the result is <see langword="false" />.</param>
+    /// <returns><see langword="true" /> when the path may be read.</returns>
+    private static bool ValidateOutside(string candidate, out string fullPath, out string relativePath, out string refusal)
+    {
+        fullPath = string.Empty;
+        relativePath = string.Empty;
+
+        // Network shares and device paths (\\server\share, \\.\C:) are not local files
+        if (candidate.StartsWith(@"\\", StringComparison.Ordinal) || candidate.StartsWith("//", StringComparison.Ordinal))
+        {
+            refusal = "Network and device paths cannot be read.";
+            return false;
+        }
+
+        var root = Path.GetPathRoot(candidate) ?? string.Empty;
+        foreach (var segment in candidate[root.Length..].Split(['/', '\\'], StringSplitOptions.RemoveEmptyEntries))
+        {
+            var reason = CheckName(segment);
+            if (reason is not null)
+            {
+                refusal = reason;
+                return false;
+            }
+        }
+
+        fullPath = candidate;
+        relativePath = candidate.Replace('\\', '/');
+        refusal = string.Empty;
+        return true;
     }
 
     /// <summary>

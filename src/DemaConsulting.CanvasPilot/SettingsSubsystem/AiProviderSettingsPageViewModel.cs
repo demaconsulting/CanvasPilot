@@ -348,6 +348,12 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
     private bool _unrestrictedAgentTools;
 
     /// <summary>
+    ///     Whether the copilot may read files anywhere on this computer.
+    /// </summary>
+    [ObservableProperty]
+    private bool _readAnywhere;
+
+    /// <summary>
     ///     Copilot command-line tool path text as typed.
     /// </summary>
     [ObservableProperty]
@@ -601,6 +607,7 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
             ContextWindowText = ai.ContextWindowTokens.ToString(CultureInfo.InvariantCulture);
             OllamaEndpoint = ai.OllamaEndpoint;
             UnrestrictedAgentTools = ai.UnrestrictedAgentTools;
+            ReadAnywhere = ai.ReadAnywhere;
             CopilotCliPath = ai.CopilotCliPath;
             GitHubToken = ai.GitHubToken;
             UpdateModelPresentation(reconcile: false);
@@ -643,6 +650,7 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
                 ContextTier = _tierId,
                 OllamaEndpoint = endpoint,
                 UnrestrictedAgentTools = UnrestrictedAgentTools,
+                ReadAnywhere = ReadAnywhere,
                 CopilotCliPath = cliPath,
                 GitHubToken = GitHubToken.Trim(),
             },

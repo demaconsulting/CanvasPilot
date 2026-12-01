@@ -999,7 +999,7 @@ public sealed class ComposerEditorViewTests
         // Arrange: an editor of an open project
         using var harness = new ComposerHarness();
         var status = harness.View.FindControl<TextBlock>("StatusLine")!;
-        var partial = harness.View.FindControl<TextBlock>("PartialText")!;
+        var partial = harness.View.FindControl<Border>("DictationStrip")!;
 
         // Act: drop a file that does not exist, which the message reports as left out
         harness.ViewModel.HandleDrop(new DroppedContent { Paths = [Path.Combine(harness.Folder, "missing.txt")] });

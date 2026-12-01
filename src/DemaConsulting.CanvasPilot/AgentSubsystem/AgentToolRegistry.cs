@@ -176,9 +176,10 @@ public sealed class AgentToolRegistry
     /// </remarks>
     /// <param name="projectFolder">The full path of the project folder.</param>
     /// <param name="limits">The ceilings for the tools; <see langword="null" /> for the defaults of the AI library.</param>
+    /// <param name="readAnywhere">Whether reading is also allowed anywhere on the computer (writing never is).</param>
     /// <returns>The policy.</returns>
     /// <exception cref="ArgumentException">Thrown when the folder is empty or is not a full path.</exception>
-    public static PathPolicy CreatePolicy(string projectFolder, ToolLimits? limits = null)
+    public static PathPolicy CreatePolicy(string projectFolder, ToolLimits? limits = null, bool readAnywhere = false)
     {
         // A relative or empty folder would anchor the tools to whatever the current directory happens to be
         if (string.IsNullOrWhiteSpace(projectFolder) || !Path.IsPathFullyQualified(projectFolder))
@@ -189,7 +190,14 @@ public sealed class AgentToolRegistry
         // The folder is granted without a trailing separator, and its own data folder and project files are denied
         var folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(projectFolder));
         var grant = PathRule.ReadWrite(folder, [ProjectDocument.DataFolderName, ProjectFilePattern]);
-        return new PathPolicy(folder, [grant], limits ?? ToolLimits.Default);
+        if (!readAnywhere)
+        {
+            return new PathPolicy(folder, [grant], limits ?? ToolLimits.Default);
+        }
+
+        // The user opted in: everything else may be read, and nothing but the project may be written
+        var everywhere = PathRule.Unrestricted(AccessLevel.ReadOnly, [ProjectDocument.DataFolderName, ProjectFilePattern]);
+        return new PathPolicy(folder, [grant, everywhere], limits ?? ToolLimits.Default);
     }
 
     /// <summary>
@@ -219,7 +227,7 @@ public sealed class AgentToolRegistry
         }
 
         // The policy comes first, because every pack is given the same one
-        var policy = CreatePolicy(context.ProjectFolder, _limits);
+        var policy = CreatePolicy(context.ProjectFolder, _limits, context.ReadAnywhere);
 
         // The packs, in order: the built-in packs, then the packs of the project, then the optional ones by identifier
         var packs = new List<IToolPack>

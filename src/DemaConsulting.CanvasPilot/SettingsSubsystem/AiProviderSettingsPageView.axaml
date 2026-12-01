@@ -187,6 +187,20 @@
         </StackPanel>
       </Border>
 
+      <!-- What the copilot may read -->
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="sectionTitle" Text="Files the copilot may read" />
+          <CheckBox AutomationProperties.AutomationId="AiReadAnywhereCheckBox"
+                    AutomationProperties.Name="Let the copilot read files anywhere on this computer"
+                    Content="Let the copilot read files anywhere on this computer"
+                    IsChecked="{Binding ReadAnywhere}" />
+          <TextBlock Classes="hint"
+                     AutomationProperties.AutomationId="AiReadAnywhereNote"
+                     Text="Off: the copilot reads only the project and the style kit in use. On: it can also list and read any file you can, such as a document in another folder, and what it reads is sent to the AI provider. It never writes outside the project." />
+        </StackPanel>
+      </Border>
+
       <!-- Whether the provider can be used -->
       <Border Classes="card"
               IsVisible="{Binding HasConnectionCheck}">

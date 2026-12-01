@@ -311,7 +311,9 @@ internal sealed class RenderImageToolPack : IToolPack
         if (ProjectPathGuard.TryResolve(policy, request, false, out var full, out var relative, out var projectRefusal))
         {
             refusal = string.Empty;
-            return (full, relative, policy.WorkingDirectory, null);
+            return ProjectPathGuard.IsInside(policy.WorkingDirectory, full)
+                ? (full, relative, policy.WorkingDirectory, null)
+                : (full, relative, Path.GetDirectoryName(full) ?? policy.WorkingDirectory, "file outside the project");
         }
 
         // The example images of the active kit and the images that document_extract extracted are read-only and are named

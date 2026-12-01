@@ -92,6 +92,16 @@ public sealed partial class ChatPanelView : UserControl
     private bool _holding;
 
     /// <summary>
+    ///     The composer whose dictation the panel follows, or <see langword="null" /> before there is one.
+    /// </summary>
+    private ComposerViewModel? _composer;
+
+    /// <summary>
+    ///     Where dictation was when the composer last changed.
+    /// </summary>
+    private DictationState _lastDictationState;
+
+    /// <summary>
     ///     Initializes a new instance of the <see cref="ChatPanelView" /> class.
     /// </summary>
     public ChatPanelView()
@@ -159,6 +169,19 @@ public sealed partial class ChatPanelView : UserControl
         {
             _spokenReplies.PropertyChanged += OnSpokenRepliesChanged;
         }
+        // After dictation the message gets the keyboard focus, so that Enter sends it
+        if (_composer is not null)
+        {
+            _composer.PropertyChanged -= OnComposerChanged;
+        }
+
+        _composer = _viewModel?.Composer;
+        if (_composer is not null)
+        {
+            _lastDictationState = _composer.DictationState;
+            _composer.PropertyChanged += OnComposerChanged;
+        }
+
         if (_viewModel is not null)
         {
             _viewModel.Transcript.CollectionChanged += OnTranscriptChanged;
@@ -326,6 +349,34 @@ public sealed partial class ChatPanelView : UserControl
         if (_viewModel is not null)
         {
             _ = _viewModel.EndPushToTalkAsync();
+        }
+    }
+
+    /// <summary>
+    ///     Puts the keyboard focus in the message when dictation has finished and added its words, so that the user can
+    ///     press Enter to send them or keep editing. A dictation that was cancelled or given up does not move the focus.
+    /// </summary>
+    /// <param name="sender">The composer.</param>
+    /// <param name="e">The event data.</param>
+    private void OnComposerChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(ComposerViewModel.DictationState) || _composer is null)
+        {
+            return;
+        }
+
+        var previous = _lastDictationState;
+        _lastDictationState = _composer.DictationState;
+        if (previous == DictationState.Finishing && _lastDictationState == DictationState.Idle)
+        {
+            // The words are added just after the state changes, so the focus moves after that
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                if (_composer is { HasContent: true })
+                {
+                    ComposerView.FocusEditor();
+                }
+            });
         }
     }
 
