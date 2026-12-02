@@ -271,7 +271,7 @@ public sealed class ProjectToolsSupportTests : ProjectToolsTestBase
         // Act
         var policy = AgentToolRegistry.CreatePolicy(
             Project,
-            pathRules: [new PathAccessRule("relative\\folder", true), new PathAccessRule(" ")]);
+            pathRules: [new PathAccessRule("relative\\folder", true), new PathAccessRule(" "), new PathAccessRule(Path.Combine(Project, "inside"))]);
 
         // Assert
         Assert.Single(policy.Grants);

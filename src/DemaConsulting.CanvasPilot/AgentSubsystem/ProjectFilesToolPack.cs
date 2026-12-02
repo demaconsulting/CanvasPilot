@@ -228,7 +228,7 @@ internal sealed class ProjectFilesToolPack : IToolPack
             // Collect the files in a fixed order, and stop at the ceiling so that a large project cannot flood the answer
             var found = new List<(string Path, long Size, bool IsImage)>();
             var visited = 0;
-            var truncated = Collect(new DirectoryInfo(start), prefix, found, ref visited);
+            var truncated = Collect(policy, new DirectoryInfo(start), prefix, found, ref visited);
 
             _log.Record(ListToolName, prefix.TrimEnd('/'), found.Count, ToolCallLog.Done);
             return ToolResult.Text(Describe(prefix, found, truncated));
@@ -487,12 +487,13 @@ internal sealed class ProjectFilesToolPack : IToolPack
     ///     Collects the files below a folder in a fixed order, files before folders, without following links and without the
     ///     files that belong to the application.
     /// </summary>
+    /// <param name="policy">The path policy; names that it does not allow for reading are not listed.</param>
     /// <param name="folder">The folder to look into.</param>
     /// <param name="prefix">The path of the folder below the project folder, with a trailing slash, or empty.</param>
     /// <param name="found">Receives the files.</param>
     /// <param name="visited">The number of folders looked into so far; updated.</param>
     /// <returns><see langword="true" /> when the collection stopped at a ceiling before it had seen everything.</returns>
-    private bool Collect(DirectoryInfo folder, string prefix, List<(string Path, long Size, bool IsImage)> found, ref int visited)
+    private bool Collect(PathPolicy policy, DirectoryInfo folder, string prefix, List<(string Path, long Size, bool IsImage)> found, ref int visited)
     {
         if (++visited > MaxVisitedFolders)
         {
@@ -510,7 +511,9 @@ internal sealed class ProjectFilesToolPack : IToolPack
             return false;
         }
 
-        var visible = items.Where(IsVisible).OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        var visible = items
+            .Where(item => IsVisible(item) && policy.TryResolveRead(item.FullName, out _, out _))
+            .OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase).ToList();
 
         // Files of the folder first, so the top of a project is never pushed out by the depth of a subfolder
         foreach (var file in visible.OfType<FileInfo>())
@@ -525,7 +528,7 @@ internal sealed class ProjectFilesToolPack : IToolPack
 
         foreach (var directory in visible.OfType<DirectoryInfo>())
         {
-            if (Collect(directory, prefix + directory.Name + "/", found, ref visited))
+            if (Collect(policy, directory, prefix + directory.Name + "/", found, ref visited))
             {
                 return true;
             }

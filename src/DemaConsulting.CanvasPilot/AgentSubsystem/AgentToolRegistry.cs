@@ -218,6 +218,15 @@ public sealed class AgentToolRegistry
             }
 
             var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(rule.Folder));
+
+            // The project grant already covers a folder inside the project, and a second grant could not narrow it
+            if (root.Equals(folder, StringComparison.OrdinalIgnoreCase)
+                || root.StartsWith(folder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+                || root.StartsWith(folder + Path.AltDirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
             string[] deny =
             [
                 ProjectDocument.DataFolderName, ProjectFilePattern, .. CredentialPatterns, .. always,

@@ -340,12 +340,11 @@ internal static partial class ProjectPathGuard
                 return false;
             }
 
-            // Writing through a link inside an allowed folder must not leave the folders allowed for writing; links
-            // above the allowed folder, such as /var on macOS, are part of how the folder is reached
-            if (forWrite && target is not null && policy.TryResolveWrite(walked, out _, out _)
-                && !policy.TryResolveWrite(target, out _, out _))
+            // Reading or writing through a link inside an allowed folder must not leave the folders allowed for that use;
+            // links above the allowed folder, such as /var on macOS, are part of how the folder is reached
+            if (target is not null && Allowed(policy, walked, forWrite) && !Allowed(policy, target, forWrite))
             {
-                refusal = "The path passes through a link that leads out of the folders where writing is allowed.";
+                refusal = "The path passes through a link that leads out of the folders where it is allowed.";
                 return false;
             }
 
@@ -362,6 +361,18 @@ internal static partial class ProjectPathGuard
         relativePath = candidate.Replace('\\', '/');
         refusal = string.Empty;
         return true;
+    }
+
+    /// <summary>
+    ///     Tells whether the policy allows a path for reading or writing.
+    /// </summary>
+    /// <param name="policy">The policy.</param>
+    /// <param name="path">The full path.</param>
+    /// <param name="forWrite">Whether the path is written.</param>
+    /// <returns><see langword="true" /> when the policy allows it.</returns>
+    private static bool Allowed(PathPolicy policy, string path, bool forWrite)
+    {
+        return forWrite ? policy.TryResolveWrite(path, out _, out _) : policy.TryResolveRead(path, out _, out _);
     }
 
     /// <summary>
