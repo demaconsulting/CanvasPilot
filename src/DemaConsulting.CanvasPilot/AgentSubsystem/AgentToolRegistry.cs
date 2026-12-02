@@ -167,6 +167,15 @@ public sealed class AgentToolRegistry
     public IReadOnlyDictionary<string, OptionalPackEntry> OptionalPacks => _optionalPacks;
 
     /// <summary>
+    ///     Gets the file and folder names that hold credentials; they are never readable, even when reading anywhere is allowed.
+    /// </summary>
+    public static IReadOnlyList<string> CredentialPatterns { get; } =
+    [
+        ".ssh", ".aws", ".azure", ".gnupg", ".kube", ".docker", ".git-credentials", ".netrc", ".npmrc", ".pypirc",
+        ".env", ".env.*", "*.pem", "*.key", "*.pfx", "*.p12", "*.ppk", "*.kdbx", "id_rsa*", "id_ed25519*", "id_ecdsa*"
+    ];
+
+    /// <summary>
     ///     Creates the path policy that confines the tools to a project folder: the folder is the working directory and the
     ///     one grant, for reading and writing, with the application's data folder and the project files denied.
     /// </summary>
@@ -196,7 +205,9 @@ public sealed class AgentToolRegistry
         }
 
         // The user opted in: everything else may be read, and nothing but the project may be written
-        var everywhere = PathRule.Unrestricted(AccessLevel.ReadOnly, [ProjectDocument.DataFolderName, ProjectFilePattern]);
+        var everywhere = PathRule.Unrestricted(
+            AccessLevel.ReadOnly,
+            [ProjectDocument.DataFolderName, ProjectFilePattern, .. CredentialPatterns]);
         return new PathPolicy(folder, [grant, everywhere], limits ?? ToolLimits.Default);
     }
 

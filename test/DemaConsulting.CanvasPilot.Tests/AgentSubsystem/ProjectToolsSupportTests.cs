@@ -162,6 +162,9 @@ public sealed class ProjectToolsSupportTests : ProjectToolsTestBase
         var read = ProjectPathGuard.TryResolve(open, outside, false, out var full, out var relative, out _);
         var written = ProjectPathGuard.TryResolve(open, outside, true, out _, out _, out _);
         var network = ProjectPathGuard.TryResolve(open, @"\\server\share\a.txt", false, out _, out _, out _);
+        var secret = Path.Combine(Root, ".ssh", "id_rsa");
+        var secretRead = ProjectPathGuard.TryResolve(open, secret, false, out _, out _, out _);
+        var keyRead = ProjectPathGuard.TryResolve(open, Path.Combine(Root, "server.pem"), false, out _, out _, out _);
         var inside = ProjectPathGuard.TryResolve(open, "b.svg", false, out _, out var insideRelative, out _);
 
         // Assert
@@ -171,6 +174,8 @@ public sealed class ProjectToolsSupportTests : ProjectToolsTestBase
         Assert.Equal(outside.Replace('\\', '/'), relative);
         Assert.False(written);
         Assert.False(network);
+        Assert.False(secretRead);
+        Assert.False(keyRead);
         Assert.True(inside);
         Assert.Equal("b.svg", insideRelative);
     }
