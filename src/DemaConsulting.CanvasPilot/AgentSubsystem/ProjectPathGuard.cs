@@ -340,8 +340,10 @@ internal static partial class ProjectPathGuard
                 return false;
             }
 
-            // Writing through a link must not leave the folders that the user allowed for writing
-            if (forWrite && target is not null && !policy.TryResolveWrite(target, out _, out _))
+            // Writing through a link inside an allowed folder must not leave the folders allowed for writing; links
+            // above the allowed folder, such as /var on macOS, are part of how the folder is reached
+            if (forWrite && target is not null && policy.TryResolveWrite(walked, out _, out _)
+                && !policy.TryResolveWrite(target, out _, out _))
             {
                 refusal = "The path passes through a link that leads out of the folders where writing is allowed.";
                 return false;
