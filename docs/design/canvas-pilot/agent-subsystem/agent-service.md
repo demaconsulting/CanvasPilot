@@ -255,6 +255,12 @@ their own lines under the same rule. The Copilot runtime writes through `Runtime
 category, the event number, and the type of an exception and never calls the formatter, so the message is never built. A
 log that cannot be written never fails a turn.
 
+#### Reading Anywhere
+
+The setting `ReadAnywhere` is part of the signature of the conversation, next to the provider and the model, and is
+passed on in the `AgentToolContext`. A change therefore replaces the conversation, so that the tools of the next turn
+are built with the new path policy.
+
 #### Error Handling
 
 A provider that cannot be used, a project that is not open, a data folder inside the project, and a second request while

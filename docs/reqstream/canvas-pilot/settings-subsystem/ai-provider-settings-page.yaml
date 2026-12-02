@@ -300,3 +300,14 @@ sections:
                 tests:
                   - AiProviderSettingsPageViewModel_Lists_EntriesReadAsTheirLabels
                   - AiProviderSettingsPageView_Lists_AnnounceTheShownWordsOfTheChosenEntry
+
+              - id: CanvasPilot-AiProviderSettingsPage-OfferReadAnywhere
+                title: >-
+                  The AiProviderSettingsPage shall offer one check box, off by default, for letting the copilot read files
+                  anywhere on the computer, with a note that says that it only reads, that what it reads is sent to the
+                  provider, and that credential files are never read, and shall load and apply the choice.
+                justification: |
+                  Reading outside the project sends files to a provider, so the user must choose it knowingly, and a
+                  choice that is shown but not applied would be worse than none.
+                tests:
+                  - AiProviderSettingsPageView_UnrestrictedAgentTools_IsNotOffered

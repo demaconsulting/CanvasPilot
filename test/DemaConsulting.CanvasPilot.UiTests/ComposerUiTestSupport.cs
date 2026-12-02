@@ -54,6 +54,37 @@ internal sealed class IdleDictationService : IDictationService
 }
 
 /// <summary>
+///     A dictation service for UI tests whose engine is still warming up until the test lets it go, so that a test can
+///     look at the composer while it is starting.
+/// </summary>
+internal sealed class WarmingUpDictationService : IDictationService
+{
+    /// <summary>
+    ///     Completes when the test lets the engine go.
+    /// </summary>
+    private readonly TaskCompletionSource _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    /// <summary>
+    ///     Lets the engine be ready.
+    /// </summary>
+    public void Release() => _ready.TrySetResult();
+
+    /// <inheritdoc />
+    public DictationAvailability CheckAvailability() => DictationAvailability.Ready;
+
+    /// <inheritdoc />
+    public Task<DictationAvailability> PrepareAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(DictationAvailability.Ready);
+
+    /// <inheritdoc />
+    public async Task<DictationStart> BeginAsync(CancellationToken cancellationToken = default)
+    {
+        await _ready.Task.WaitAsync(cancellationToken);
+        return new DictationStart(null, DictationAvailability.Ready);
+    }
+}
+
+/// <summary>
 ///     A message builder for UI tests that builds a message with a text as its payload.
 /// </summary>
 internal sealed class SimpleMessageBuilder : IMessageBuilder
@@ -136,13 +167,14 @@ internal sealed class ComposerHarness : IDisposable
     /// </summary>
     /// <param name="openProject"><see langword="true" /> to open the project, which makes the message editable.</param>
     /// <param name="builder">The builder of sent messages, or <see langword="null" /> for one that builds at once.</param>
-    public ComposerHarness(bool openProject = true, IMessageBuilder? builder = null)
+    /// <param name="dictation">The dictation service, or <see langword="null" /> for one that never listens.</param>
+    public ComposerHarness(bool openProject = true, IMessageBuilder? builder = null, IDictationService? dictation = null)
     {
         Folder = Directory.CreateTempSubdirectory("canvaspilot-ui-composer-").FullName;
         Project = Path.Combine(Folder, "project");
         Directory.CreateDirectory(Project);
         Marks = new MarkRegistry();
-        ViewModel = new ComposerViewModel(builder ?? new SimpleMessageBuilder(), Marks, new IdleDictationService());
+        ViewModel = new ComposerViewModel(builder ?? new SimpleMessageBuilder(), Marks, dictation ?? new IdleDictationService());
         View = new ComposerEditorView { DataContext = ViewModel };
         Window = new Window { Width = 520, Height = 320, Content = View };
         Window.Show();

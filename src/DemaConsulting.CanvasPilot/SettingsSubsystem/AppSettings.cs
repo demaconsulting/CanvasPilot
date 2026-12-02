@@ -117,6 +117,12 @@ public sealed record AiProviderSettings
     public bool UnrestrictedAgentTools { get; init; }
 
     /// <summary>
+    ///     Gets a value indicating whether the copilot may read files anywhere on this computer, not only in the project
+    ///     (and the style kit it uses). Off by default. Writing stays inside the project.
+    /// </summary>
+    public bool ReadAnywhere { get; init; }
+
+    /// <summary>
     ///     Gets the path of the Copilot command-line tool, or an empty string to locate it automatically.
     /// </summary>
     public string CopilotCliPath { get; init; } = string.Empty;

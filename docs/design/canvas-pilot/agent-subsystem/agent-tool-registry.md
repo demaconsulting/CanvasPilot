@@ -93,6 +93,14 @@ these and reports them as a failure of the turn.
 **DescriptorToolPack(prefix, descriptions)**: Checks at construction that every description can be used, that every name
 follows the naming rule of the library (`ToolName.Validate`), starts with `{prefix}_`, and is used once.
 
+#### Reading Anywhere
+
+`CreatePolicy` takes a `readAnywhere` flag. When it is set, a second, read-only grant without a location limit is added
+beside the project grant, so the copilot may read, but never write, outside the project. That grant denies the data
+folder, the project files, and the names in `CredentialPatterns` (`.ssh`, `.aws`, `.env`, `*.pem`, `*.key`, and the
+like), so credentials stay out of reach whatever the user allows. `CreateTools` passes the flag from the
+`AgentToolContext`.
+
 #### Error Handling
 
 Building the tools can fail, and the failure is an exception with a message that names the cause, because a wrong set of

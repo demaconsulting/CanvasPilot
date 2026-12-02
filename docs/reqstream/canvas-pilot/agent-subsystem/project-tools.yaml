@@ -33,7 +33,8 @@ sections:
               - id: CanvasPilot-ProjectTools-ConfinePaths
                 title: >-
                   The ProjectTools shall let a tool use a path only when the path policy of the project permits it and the
-                  path is inside the project folder, and shall refuse, with a sentence and without an exception, a path that
+                  path is inside the project folder, unless the user has allowed reading anywhere (off by default), which
+                  lets a tool read, and never write, a local file outside the project; and shall refuse, with a sentence and without an exception, a path that
                   is empty, climbs out with .., is a full path outside the project, is a network path, is relative to a
                   drive, or names a folder beside the project that begins like it, for reading, writing, listing, and
                   drawing.
@@ -53,7 +54,8 @@ sections:
                   - RenderImageTool_Render_MissingPath_IsAnAnswer
                   - ProjectPathGuard_IsInside_FolderBesideWithTheSamePrefix_IsOutside
                   - ProjectPathGuard_TryResolveUnder_PathsOutsideTheFolder_AreRefused
-
+                  - ProjectPathGuard_TryResolve_ReadAnywhere_AllowsReadingOutsideOnly
+                  - ProjectPathGuard_TryResolve_ReadAnywhere_LinkToCredentialFile_IsRefused
               - id: CanvasPilot-ProjectTools-RefuseDisguisedNames
                 title: >-
                   The ProjectTools shall refuse a name in a path that means something other than the file it seems to name:

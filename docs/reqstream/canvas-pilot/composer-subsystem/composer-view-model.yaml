@@ -255,3 +255,14 @@ sections:
                   - ComposerViewModel_RequestMarkNoteEdit_ChipInEditableMessage_RaisesRequestWithoutAStep
                   - ComposerViewModel_RequestMarkNoteEdit_NoChipNoProjectOrSending_IsRefused
                   - ComposerViewModel_RequestMarkNoteEditAtCaret_ChipBesideCaret_RequestsThatMark
+
+              - id: CanvasPilot-ComposerViewModel-ProvideDictationText
+                title: >-
+                  The ComposerViewModel shall give the sentence for the dictation strip, which asks to keep holding while
+                  the engine starts, says that it listens until words arrive, and then gives the live words, and shall
+                  tell its observers when it or the starting state changes.
+                justification: |
+                  The strip is empty without a sentence while the engine warms up, and the person cannot tell whether to
+                  speak; deciding the sentence in the view model keeps it testable without a display.
+                tests:
+                  - ComposerViewModel_DictationText_Listening_SaysListeningThenShowsWords

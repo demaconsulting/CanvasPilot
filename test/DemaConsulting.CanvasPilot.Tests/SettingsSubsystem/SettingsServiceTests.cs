@@ -116,6 +116,7 @@ public sealed class SettingsServiceTests : IDisposable
         Assert.Equal(original.Version, loaded.Version);
         Assert.Equal(original.RecentProjects, loaded.RecentProjects);
         Assert.Equal(original.AiProvider, loaded.AiProvider);
+        Assert.True(loaded.AiProvider.ReadAnywhere);
         Assert.Equal("mic", loaded.Speech.CaptureDevice);
         Assert.Equal("speaker", loaded.Speech.PlaybackDevice);
         Assert.Equal("stt-1", loaded.Speech.SttModelId);
@@ -176,6 +177,7 @@ public sealed class SettingsServiceTests : IDisposable
         Assert.Equal(new AiProviderSettings(), loaded.AiProvider);
         Assert.Empty(loaded.RecentProjects);
         Assert.False(loaded.AiProvider.UnrestrictedAgentTools);
+        Assert.False(loaded.AiProvider.ReadAnywhere);
         Assert.Equal(AiProviderSettings.DefaultContextWindowTokens, loaded.AiProvider.ContextWindowTokens);
         Assert.Equal(32768, loaded.AiProvider.ContextWindowTokens);
         Assert.Same(loaded, service.Current);
@@ -1015,6 +1017,7 @@ public sealed class SettingsServiceTests : IDisposable
                 ReasoningEffort = "high",
                 OllamaEndpoint = "http://example.test:11434",
                 UnrestrictedAgentTools = true,
+                ReadAnywhere = true,
                 CopilotCliPath = "C:\\Tools\\copilot.exe",
             },
             Speech = new SpeechSettings

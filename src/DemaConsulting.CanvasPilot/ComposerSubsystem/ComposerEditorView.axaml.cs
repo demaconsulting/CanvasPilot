@@ -692,6 +692,12 @@ public sealed partial class ComposerEditorView : UserControl
     /// <param name="e">The event data.</param>
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        // The words heard so far grow at the end, so the line that shows them follows the end
+        if (e.PropertyName == nameof(ComposerViewModel.DictationText))
+        {
+            Avalonia.Threading.Dispatcher.UIThread.Post(PartialScroll.ScrollToEnd, Avalonia.Threading.DispatcherPriority.Background);
+        }
+
         if (_viewModel is { } viewModel && Editor.IsReadOnly == viewModel.CanEdit)
         {
             Editor.IsReadOnly = !viewModel.CanEdit;
@@ -847,6 +853,7 @@ public sealed partial class ComposerEditorView : UserControl
 
             Editor.TextArea.ClearSelection();
             Editor.CaretOffset = Math.Clamp(viewModel.CaretOffset, 0, Editor.Document.TextLength);
+            Editor.TextArea.Caret.BringCaretToView();
         }
         finally
         {

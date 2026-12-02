@@ -220,3 +220,10 @@ tested by `SettingsService_SaveLoad_RecentProjectPicture_RoundTrips`.
 a path that leaves the folder, a rooted path, a blank path, and a picture of a project that is not listed; only the
 relative picture of the listed project is kept. This scenario is tested by
 `SettingsService_Load_RecentProjectPicture_KeepsOnlyListedProjectsAndRelativePaths`.
+
+**SettingsService_SaveLoad_AllSettings_RoundTrips**: Settings with a value in every field, including the choice to read
+anywhere, are saved and loaded by a new service; every value is the same. This scenario is tested by
+`SettingsService_SaveLoad_AllSettings_RoundTrips`.
+
+**SettingsService_Load_MissingFile_ReturnsDefaults**: A folder without a settings file gives the defaults, in which the
+choice to read anywhere is off. This scenario is tested by `SettingsService_Load_MissingFile_ReturnsDefaults`.

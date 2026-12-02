@@ -242,6 +242,7 @@ public sealed partial class ComposerViewModel : ObservableObject, IUndoRedoTarge
     ///     The words recognized so far while the talk button is held.
     /// </summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DictationText))]
     private string _livePartialText = string.Empty;
 
     /// <summary>
@@ -255,6 +256,8 @@ public sealed partial class ComposerViewModel : ObservableObject, IUndoRedoTarge
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsDictating))]
+    [NotifyPropertyChangedFor(nameof(IsDictationStarting))]
+    [NotifyPropertyChangedFor(nameof(DictationText))]
     private DictationState _dictationState;
 
     /// <summary>
@@ -408,6 +411,23 @@ public sealed partial class ComposerViewModel : ObservableObject, IUndoRedoTarge
     ///     Gets a value indicating whether dictation is going on in any phase.
     /// </summary>
     public bool IsDictating => DictationState != DictationState.Idle;
+
+    /// <summary>
+    ///     Gets a value indicating whether the talk button or key is held while listening is still getting ready, which
+    ///     is the warm-up of the speech engine.
+    /// </summary>
+    public bool IsDictationStarting => DictationState == DictationState.Starting;
+
+    /// <summary>
+    ///     Gets what the dictation line shows: that listening is getting ready, that it is listening and has heard
+    ///     nothing yet, or the words recognized so far.
+    /// </summary>
+    public string DictationText => DictationState switch
+    {
+        DictationState.Starting => "Getting ready... keep holding the talk key, and speak when this changes to Listening",
+        DictationState.Listening when LivePartialText.Length == 0 => "Listening... speak now",
+        _ => LivePartialText,
+    };
 
     /// <summary>
     ///     Gets the caret, which is also the start of the selection. New text, dictated words, and chips go here.

@@ -145,6 +145,71 @@ public sealed class ProjectToolsSupportTests : ProjectToolsTestBase
     }
 
     /// <summary>
+    ///     Test that a file outside the project is refused for reading until the user allows reading anywhere, that it is
+    ///     then read by its full path, and that writing outside the project and reading a network path stay refused.
+    /// </summary>
+    [Fact]
+    public void ProjectPathGuard_TryResolve_ReadAnywhere_AllowsReadingOutsideOnly()
+    {
+        // Arrange
+        var outside = Path.Combine(Root, "outside.txt");
+        Put(outside, "x");
+        var closed = AgentToolRegistry.CreatePolicy(Project);
+        var open = AgentToolRegistry.CreatePolicy(Project, readAnywhere: true);
+
+        // Act
+        var refused = ProjectPathGuard.TryResolve(closed, outside, false, out _, out _, out _);
+        var read = ProjectPathGuard.TryResolve(open, outside, false, out var full, out var relative, out _);
+        var written = ProjectPathGuard.TryResolve(open, outside, true, out _, out _, out _);
+        var network = ProjectPathGuard.TryResolve(open, @"\\server\share\a.txt", false, out _, out _, out _);
+        var secret = Path.Combine(Root, ".ssh", "id_rsa");
+        var secretRead = ProjectPathGuard.TryResolve(open, secret, false, out _, out _, out _);
+        var keyRead = ProjectPathGuard.TryResolve(open, Path.Combine(Root, "server.pem"), false, out _, out _, out _);
+        var inside = ProjectPathGuard.TryResolve(open, "b.svg", false, out _, out var insideRelative, out _);
+
+        // Assert
+        Assert.False(refused);
+        Assert.True(read);
+        Assert.Equal(outside, full);
+        Assert.Equal(outside.Replace('\\', '/'), relative);
+        Assert.False(written);
+        Assert.True(!OperatingSystem.IsWindows() || !network);
+        Assert.False(secretRead);
+        Assert.False(keyRead);
+        Assert.True(inside);
+        Assert.Equal("b.svg", insideRelative);
+    }
+
+    /// <summary>
+    ///     Test that a link outside the project that leads to a file holding credentials is refused when reading anywhere.
+    /// </summary>
+    [Fact]
+    public void ProjectPathGuard_TryResolve_ReadAnywhere_LinkToCredentialFile_IsRefused()
+    {
+        // Arrange: a link with an innocent name to a key file
+        var key = Path.Combine(Root, "server.pem");
+        Put(key, "k");
+        var link = Path.Combine(Root, "notes.txt");
+        try
+        {
+            File.CreateSymbolicLink(link, key);
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
+        {
+            Assert.Skip("This account may not create links.");
+        }
+
+        var open = AgentToolRegistry.CreatePolicy(Project, readAnywhere: true);
+
+        // Act
+        var read = ProjectPathGuard.TryResolve(open, link, false, out _, out _, out var refusal);
+
+        // Assert
+        Assert.False(read);
+        Assert.Contains("credentials", refusal, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     ///     Test that a picture that fits is returned as it is, that a larger one is scaled with its proportions kept and at
     ///     least one pixel on the short side, and that the notes and the source are kept.
     /// </summary>

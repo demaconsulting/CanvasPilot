@@ -184,3 +184,8 @@ a description without words, without a function, or without a name are refused. 
 
 **DescriptorToolPack_CreateTools_NullPolicy_IsRefused**: Asking for the tools without a policy is refused. This scenario
 is tested by `DescriptorToolPack_CreateTools_NullPolicy_IsRefused`.
+
+**AgentToolRegistry_CreatePolicy_ReadAnywhere_AddsAReadOnlyGrantThatDeniesCredentials**: The policy made with the choice
+to read anywhere has the project grant, which writes, and one read-only grant without a location that denies every
+credential name. This scenario is tested by
+`AgentToolRegistry_CreatePolicy_ReadAnywhere_AddsAReadOnlyGrantThatDeniesCredentials`.

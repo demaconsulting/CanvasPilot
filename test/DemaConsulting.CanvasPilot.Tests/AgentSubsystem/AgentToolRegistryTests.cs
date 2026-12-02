@@ -95,6 +95,24 @@ public sealed class AgentToolRegistryTests : IDisposable
     }
 
     /// <summary>
+    ///     Test that the policy that reads anywhere adds one read-only grant without a location that denies the credential
+    ///     names, and that the project grant stays the only one that writes.
+    /// </summary>
+    [Fact]
+    public void AgentToolRegistry_CreatePolicy_ReadAnywhere_AddsAReadOnlyGrantThatDeniesCredentials()
+    {
+        // Act: make the policy that reads anywhere
+        var policy = AgentToolRegistry.CreatePolicy(Project, readAnywhere: true);
+
+        // Assert: two grants, the second read-only with the credential names denied
+        Assert.Equal(2, policy.Grants.Count);
+        Assert.Equal(AccessLevel.ReadWrite, policy.Grants[0].Access);
+        Assert.Equal(AccessLevel.ReadOnly, policy.Grants[1].Access);
+        Assert.Null(policy.Grants[1].Root);
+        Assert.All(AgentToolRegistry.CredentialPatterns, pattern => Assert.Contains(pattern, policy.Grants[1].DenyPatterns));
+    }
+
+    /// <summary>
     ///     Test that the policy permits reading and writing a file in the project and below it, and writing a new file
     ///     there.
     /// </summary>

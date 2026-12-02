@@ -252,6 +252,12 @@ string otherwise. The property `EffortCostWarning` applies it only while GitHub 
 
 **OnClosed**: Removes the answer, cancels the check and the listing that still run.
 
+#### Reading Anywhere Choice
+
+A check box in the card "Files the copilot may read" loads and applies `AiProviderSettings.ReadAnywhere`. It is off by
+default, and its note says that reading is limited to reading, that what is read goes to the AI provider, and that
+credential files are never read.
+
 #### Error Handling
 
 Invalid entries are reported through the error properties and `IsValid`, never by exception, so the dialog can disable

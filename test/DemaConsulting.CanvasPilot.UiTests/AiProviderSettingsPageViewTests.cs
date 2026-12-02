@@ -105,10 +105,18 @@ public sealed class AiProviderSettingsPageViewTests
         var checkBoxes = window.GetVisualDescendants().OfType<CheckBox>().ToList();
         var texts = window.GetVisualDescendants().OfType<TextBlock>().Select(block => block.Text ?? string.Empty).ToList();
 
-        // Assert: nothing to check, nothing about unrestricted tools, and the value is still applied unchanged
-        Assert.Empty(checkBoxes);
+        // Assert: the one check box is the one for reading anywhere, nothing about unrestricted tools, and the value is still applied unchanged
+        Assert.Equal("AiReadAnywhereCheckBox", Avalonia.Automation.AutomationProperties.GetAutomationId(Assert.Single(checkBoxes)));
         Assert.DoesNotContain(texts, text => text.Contains("unrestricted", StringComparison.OrdinalIgnoreCase));
         Assert.True(viewModel.Apply(new AppSettings()).AiProvider.UnrestrictedAgentTools);
+
+        // The choice to read anywhere is loaded and applied, and a click on the check box changes it
+        viewModel.Load(new AppSettings { AiProvider = new AiProviderSettings { ReadAnywhere = true } });
+        Assert.True(viewModel.Apply(new AppSettings()).AiProvider.ReadAnywhere);
+        var box = Assert.Single(checkBoxes);
+        Assert.True(box.IsChecked);
+        box.IsChecked = false;
+        Assert.False(viewModel.Apply(new AppSettings()).AiProvider.ReadAnywhere);
 
         window.Close();
     }

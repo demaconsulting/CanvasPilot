@@ -356,6 +356,12 @@ result by the identity of the mark (also a missing picture), and returns it. For
 finds the mark in the registry and has `IMarkImageComposer.Compose` cut the area, for an entry it takes the cut-out from
 the payload by the mark's number.
 
+#### Focus After Dictation
+
+When the dictation of the composer goes from `Finishing` to `Idle` and the message has content, the panel moves the
+focus to the editing control after the dictated block has been added. Enter then sends the message through the same key
+handling as for typed text.
+
 #### Error Handling
 
 Programming errors throw: null arguments (`ArgumentNullException`). Everything that depends on the machine or the user

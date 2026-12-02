@@ -107,6 +107,13 @@ internal static partial class ProjectPathGuard
             return false;
         }
 
+        // A grant to read anywhere lets the policy accept a path outside the project; it is read as it is, without the
+        // checks that keep the project's own links and names apart
+        if (!forWrite && !IsInside(policy.WorkingDirectory, Path.GetFullPath(resolved ?? string.Empty)))
+        {
+            return ValidateOutside(Path.GetFullPath(resolved ?? string.Empty), out fullPath, out relativePath, out refusal);
+        }
+
         if (!Validate(policy.WorkingDirectory, resolved ?? string.Empty, out fullPath, out relativePath, out refusal))
         {
             return false;
@@ -266,6 +273,89 @@ internal static partial class ProjectPathGuard
         }
 
         return null;
+    }
+
+    /// <summary>
+    ///     Checks a full path outside the project that the policy accepted because the user allows reading anywhere: it
+    ///     must be on a local drive, and no name of it may mean something else than it seems to.
+    /// </summary>
+    /// <param name="candidate">The full path to check.</param>
+    /// <param name="fullPath">Receives the full path when the result is <see langword="true" />.</param>
+    /// <param name="relativePath">Receives the full path with forward slashes, which is how the file is named in answers, when the result is <see langword="true" />.</param>
+    /// <param name="refusal">Receives the reason when the result is <see langword="false" />.</param>
+    /// <returns><see langword="true" /> when the path may be read.</returns>
+    private static bool ValidateOutside(string candidate, out string fullPath, out string relativePath, out string refusal)
+    {
+        fullPath = string.Empty;
+        relativePath = string.Empty;
+
+        // Network shares and device paths (\\server\share, \\.\C:) are not local files
+        if (candidate.StartsWith(@"\\", StringComparison.Ordinal) || candidate.StartsWith("//", StringComparison.Ordinal))
+        {
+            refusal = "Network and device paths cannot be read.";
+            return false;
+        }
+
+        var root = Path.GetPathRoot(candidate) ?? string.Empty;
+        foreach (var segment in candidate[root.Length..].Split(['/', '\\'], StringSplitOptions.RemoveEmptyEntries))
+        {
+            var reason = CheckName(segment);
+            if (reason is not null)
+            {
+                refusal = reason;
+                return false;
+            }
+        }
+
+        // A link met on the way may lead to a credential file that its own name does not show
+        var walked = root;
+        foreach (var segment in candidate[root.Length..].Split(['/', '\\'], StringSplitOptions.RemoveEmptyEntries))
+        {
+            walked = Path.Combine(walked, segment);
+            var target = LinkTargetOf(walked);
+            var targetParts = target?[(Path.GetPathRoot(target) ?? string.Empty).Length..]
+                .Split(['/', '\\'], StringSplitOptions.RemoveEmptyEntries) ?? [];
+            if (targetParts.Any(part => CheckName(part) is not null))
+            {
+                refusal = "The path leads to a protected file.";
+                return false;
+            }
+
+            if (target is not null && AgentToolRegistry.CredentialPatterns.Any(
+                    pattern => targetParts.Any(
+                        part => System.IO.Enumeration.FileSystemName.MatchesSimpleExpression(pattern, part, true))))
+            {
+                refusal = "The path leads to a file that holds credentials.";
+                return false;
+            }
+        }
+
+        fullPath = candidate;
+        relativePath = candidate.Replace('\\', '/');
+        refusal = string.Empty;
+        return true;
+    }
+
+    /// <summary>
+    ///     Gets the final full path a link leads to.
+    /// </summary>
+    /// <param name="path">The full path to look at.</param>
+    /// <returns>The full path of the final target; <see langword="null" /> when the path is not a link or does not exist.</returns>
+    private static string? LinkTargetOf(string path)
+    {
+        try
+        {
+            FileSystemInfo info = Directory.Exists(path) ? new DirectoryInfo(path) : new FileInfo(path);
+            return info.LinkTarget is null ? null : info.ResolveLinkTarget(true)?.FullName;
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return null;
+        }
     }
 
     /// <summary>

@@ -359,3 +359,8 @@ one and does not ask for listening. This scenario is tested by
 **ComposerViewModel_Constructor_MissingArguments_ThrowArgumentNullException**: A missing builder, registry, dictation
 service, text, or content is refused. This scenario is tested by
 `ComposerViewModel_Constructor_MissingArguments_ThrowArgumentNullException`.
+
+**ComposerViewModel_DictationText_Listening_SaysListeningThenShowsWords**: Before the talk control is pressed the strip
+text is empty; while listening with no words it says that it listens; after words are reported it is the words; the
+starting flag is off, and the change of the text is announced. This scenario is tested by
+`ComposerViewModel_DictationText_Listening_SaysListeningThenShowsWords`.

@@ -222,6 +222,7 @@ public sealed class AgentServiceTests
     [InlineData("reasoning", true)]
     [InlineData("tier", true)]
     [InlineData("unrestricted", false)]
+    [InlineData("reading-anywhere", true)]
     [InlineData("same", false)]
     public async Task AgentService_SettingsChanged_ByKind_RebuildsOnlyForTheSettingsThatDecideTheAgent(string change, bool rebuilds)
     {
@@ -242,6 +243,7 @@ public sealed class AgentServiceTests
             "reasoning" => settings with { ReasoningEffort = "high" },
             "tier" => settings with { ContextTier = "long_context" },
             "unrestricted" => settings with { UnrestrictedAgentTools = true },
+            "reading-anywhere" => settings with { ReadAnywhere = true },
             _ => settings,
         });
         if (rebuilds)

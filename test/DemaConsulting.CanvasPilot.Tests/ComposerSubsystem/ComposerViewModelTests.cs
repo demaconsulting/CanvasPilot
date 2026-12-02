@@ -1760,6 +1760,30 @@ public sealed class ComposerViewModelTests : IDisposable
     }
 
     /// <summary>
+    ///     Test that the text of the dictation strip says that the composer is listening until words arrive, then shows the
+    ///     words, and that the warm-up flag is not set once listening.
+    /// </summary>
+    [Fact]
+    public async Task ComposerViewModel_DictationText_Listening_SaysListeningThenShowsWords()
+    {
+        // Arrange: the changes of the strip text are collected
+        var changed = new List<string?>();
+        _vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        Assert.Equal(string.Empty, _vm.DictationText);
+
+        // Act: press, then the recognizer reports words
+        await _vm.BeginPushToTalkAsync();
+        var listening = _vm.DictationText;
+        _dictation.Session.Say("hello there");
+
+        // Assert: the strip asked for speech, then showed the words, and the warm-up is over
+        Assert.Contains("Listening", listening, StringComparison.Ordinal);
+        Assert.Equal("hello there", _vm.DictationText);
+        Assert.False(_vm.IsDictationStarting);
+        Assert.Contains(nameof(ComposerViewModel.DictationText), changed);
+    }
+
+    /// <summary>
     ///     Test that without a project dictation says so and does not listen.
     /// </summary>
     [Fact]
