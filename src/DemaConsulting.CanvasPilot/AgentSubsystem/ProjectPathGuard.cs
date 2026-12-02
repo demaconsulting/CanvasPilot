@@ -313,8 +313,16 @@ internal static partial class ProjectPathGuard
         {
             walked = Path.Combine(walked, segment);
             var target = LinkTargetOf(walked);
+            var targetParts = target?[(Path.GetPathRoot(target) ?? string.Empty).Length..]
+                .Split(['/', '\\'], StringSplitOptions.RemoveEmptyEntries) ?? [];
+            if (targetParts.Any(part => CheckName(part) is not null))
+            {
+                refusal = "The path leads to a protected file.";
+                return false;
+            }
+
             if (target is not null && AgentToolRegistry.CredentialPatterns.Any(
-                    pattern => target.Split(['/', '\\'], StringSplitOptions.RemoveEmptyEntries).Any(
+                    pattern => targetParts.Any(
                         part => System.IO.Enumeration.FileSystemName.MatchesSimpleExpression(pattern, part, true))))
             {
                 refusal = "The path leads to a file that holds credentials.";

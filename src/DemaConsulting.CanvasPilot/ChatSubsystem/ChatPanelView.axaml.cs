@@ -370,9 +370,10 @@ public sealed partial class ChatPanelView : UserControl
         if (previous == DictationState.Finishing && _lastDictationState == DictationState.Idle)
         {
             // The words are added just after the state changes, so the focus moves after that
+            var transitioned = _composer;
             Avalonia.Threading.Dispatcher.UIThread.Post(() =>
             {
-                if (_composer is { HasContent: true })
+                if (ReferenceEquals(_composer, transitioned) && transitioned is { HasContent: true })
                 {
                     ComposerView.FocusEditor();
                 }
