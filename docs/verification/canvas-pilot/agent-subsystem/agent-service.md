@@ -170,10 +170,10 @@ and a turn. This scenario is tested by
 **AgentService_ProjectClosed_DropsTheConversationAndTheNextTurnNeedsAProject**: A turn, the project closes, and a turn.
 This scenario is tested by `AgentService_ProjectClosed_DropsTheConversationAndTheNextTurnNeedsAProject`.
 
-**AgentService_SettingsChanged_ByKind_RebuildsOnlyForTheSettingsThatDecideTheAgent**: Nine changes of the settings,
-seven that rebuild (the provider, the model, the Ollama address, the context window, the Copilot path, the reasoning
-effort, and the context size) and two that do not (the unrestricted-tools flag, and no change). This scenario is tested
-by `AgentService_SettingsChanged_ByKind_RebuildsOnlyForTheSettingsThatDecideTheAgent`.
+**AgentService_SettingsChanged_ByKind_RebuildsOnlyForTheSettingsThatDecideTheAgent**: Ten changes of the settings,
+eight that rebuild (the provider, the model, the Ollama address, the context window, the Copilot path, the reasoning
+effort, the context size, and the folder rules) and two that do not (the unrestricted-tools flag, and no change). This
+scenario is tested by `AgentService_SettingsChanged_ByKind_RebuildsOnlyForTheSettingsThatDecideTheAgent`.
 
 **AgentService_RunTurn_RequestsWhileATurnRuns_FailBusyAndTheRunningTurnCompletes**: A turn held open, five more
 requests, the release, and a next turn. This scenario is tested by

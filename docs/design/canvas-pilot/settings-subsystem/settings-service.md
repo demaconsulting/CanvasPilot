@@ -145,7 +145,8 @@ do not lose each other's changes. Returns the settings now in effect.
 #### Reading Anywhere Setting
 
 `AiProviderSettings.ReadAnywhere` is stored with the other AI provider settings. A file without it, such as one written
-by an earlier version, gives the default, which is off.
+by an earlier version, gives the default, which is off. `PathRules` (the folder rules) and `AlwaysDenyNames` are stored
+in the same way and read as none when missing.
 
 #### Error Handling
 

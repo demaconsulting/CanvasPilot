@@ -33,6 +33,34 @@ public enum AiProviderKind
 }
 
 /// <summary>
+///     A folder outside the project that the user lets the copilot use.
+/// </summary>
+/// <param name="Folder">The full path of the folder; it covers everything below it.</param>
+/// <param name="CanWrite"><see langword="true" /> to allow reading and writing; <see langword="false" /> to allow reading only.</param>
+/// <param name="DenyNames">
+///     File and folder names, separated by commas, that are refused inside this folder; a name may hold <c>*</c> and
+///     <c>?</c>. May be empty.
+/// </param>
+public sealed record PathAccessRule(string Folder, bool CanWrite = false, string DenyNames = "")
+{
+    /// <summary>
+    ///     Splits a list of names, separated by commas, into the names that a path policy can use.
+    /// </summary>
+    /// <param name="names">The text; may be <see langword="null" />.</param>
+    /// <returns>The trimmed names, without empty ones, duplicates, and names that hold a path separator.</returns>
+    public static IReadOnlyList<string> SplitNames(string? names)
+    {
+        return
+        [
+            .. (names ?? string.Empty)
+                .Split([',', ';', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Where(name => name.Length > 0 && name.IndexOfAny(['/', '\\', ':']) < 0)
+                .Distinct(StringComparer.OrdinalIgnoreCase),
+        ];
+    }
+}
+
+/// <summary>
 ///     Persisted AI provider choices. The Agent subsystem reads the provider, model, reasoning effort, endpoint, context
 ///     window, and Copilot CLI path from them. The unrestricted tools flag is stored and kept as it is, but the dialog does
 ///     not offer it.
@@ -121,6 +149,18 @@ public sealed record AiProviderSettings
     ///     (and the style kit it uses). Off by default. Writing stays inside the project.
     /// </summary>
     public bool ReadAnywhere { get; init; }
+
+    /// <summary>
+    ///     Gets the folders outside the project that the copilot may also use, each for reading or for reading and
+    ///     writing. Empty by default.
+    /// </summary>
+    public IReadOnlyList<PathAccessRule> PathRules { get; init; } = [];
+
+    /// <summary>
+    ///     Gets the file and folder names, separated by commas, that the copilot may never use in any folder (for example
+    ///     <c>secrets, *.bak</c>). A name may hold <c>*</c> and <c>?</c>. Empty by default.
+    /// </summary>
+    public string AlwaysDenyNames { get; init; } = string.Empty;
 
     /// <summary>
     ///     Gets the path of the Copilot command-line tool, or an empty string to locate it automatically.

@@ -286,6 +286,11 @@ and the project's own files keep their rules. This scenario is tested by
 project that leads to a key file is refused when reading anywhere, and credential names are refused directly. This
 scenario is tested by `ProjectPathGuard_TryResolve_ReadAnywhere_LinkToCredentialFile_IsRefused`.
 
+**ProjectPathGuard_TryResolve_PathRules_AllowTheFolderByItsAccessAndDenyNames**: A configured read-only folder can be
+read but not written, a read-and-write folder can be written, a name denied by the rule or everywhere is refused, and a
+folder that is not configured stays refused. This scenario is tested by
+`ProjectPathGuard_TryResolve_PathRules_AllowTheFolderByItsAccessAndDenyNames`.
+
 **ImageScaler_FitWithin_SizesAreScaledByTheLongerSideAndSmallOnesAreKept**: A fitting picture is returned as it is, a
 larger one is scaled by its longer side with the notes kept, and a very thin one keeps one pixel. This scenario is
 tested by `ImageScaler_FitWithin_SizesAreScaledByTheLongerSideAndSmallOnesAreKept`.

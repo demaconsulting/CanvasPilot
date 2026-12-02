@@ -311,3 +311,16 @@ sections:
                   choice that is shown but not applied would be worse than none.
                 tests:
                   - AiProviderSettingsPageView_UnrestrictedAgentTools_IsNotOffered
+
+              - id: CanvasPilot-AiProviderSettingsPage-EditFolderRules
+                title: >-
+                  The AiProviderSettingsPage shall list the folder rules, each with a choice to allow writing and the
+                  names to deny in it, let the user add a folder by typing a full path or by browsing and remove a rule,
+                  refuse a folder that is not a full path or is already listed with a message, offer the names denied
+                  everywhere, and load and apply all of them.
+                justification: |
+                  A rule that cannot be seen, changed, or removed would leave the user without control over what the
+                  copilot may touch, and a folder that is silently dropped would hide a typing mistake.
+                tests:
+                  - AiProviderSettingsPageViewModel_PathRules_AddEditRemoveAndApply
+                  - AiProviderSettingsPageViewModel_LoadApply_AllValues_RoundTrips

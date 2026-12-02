@@ -223,6 +223,7 @@ public sealed class AgentServiceTests
     [InlineData("tier", true)]
     [InlineData("unrestricted", false)]
     [InlineData("reading-anywhere", true)]
+    [InlineData("folder-rules", true)]
     [InlineData("same", false)]
     public async Task AgentService_SettingsChanged_ByKind_RebuildsOnlyForTheSettingsThatDecideTheAgent(string change, bool rebuilds)
     {
@@ -244,6 +245,7 @@ public sealed class AgentServiceTests
             "tier" => settings with { ContextTier = "long_context" },
             "unrestricted" => settings with { UnrestrictedAgentTools = true },
             "reading-anywhere" => settings with { ReadAnywhere = true },
+            "folder-rules" => settings with { PathRules = [new PathAccessRule(@"C:\Reference")] },
             _ => settings,
         });
         if (rebuilds)

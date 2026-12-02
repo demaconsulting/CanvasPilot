@@ -21,6 +21,7 @@
 using DemaConsulting.CanvasPilot.AgentSubsystem;
 using DemaConsulting.CanvasPilot.PreviewSubsystem;
 using DemaConsulting.CanvasPilot.ProjectSubsystem;
+using DemaConsulting.CanvasPilot.SettingsSubsystem;
 
 namespace DemaConsulting.CanvasPilot.Tests;
 
@@ -207,6 +208,73 @@ public sealed class ProjectToolsSupportTests : ProjectToolsTestBase
         // Assert
         Assert.False(read);
         Assert.Contains("credentials", refusal, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Test that a folder the user added is read when it is read only, is also written when it allows writing, refuses
+    ///     the names the user denied (there and everywhere) and credentials, and leaves every other folder out of reach.
+    /// </summary>
+    [Fact]
+    public void ProjectPathGuard_TryResolve_PathRules_AllowTheFolderByItsAccessAndDenyNames()
+    {
+        // Arrange
+        var reference = Path.Combine(Root, "reference");
+        var work = Path.Combine(Root, "work");
+        var other = Path.Combine(Root, "other");
+        Directory.CreateDirectory(reference);
+        Directory.CreateDirectory(other);
+        Put(Path.Combine(reference, "a.txt"), "x");
+        Directory.CreateDirectory(work);
+        Put(Path.Combine(other, "b.txt"), "x");
+        var policy = AgentToolRegistry.CreatePolicy(
+            Project,
+            pathRules:
+            [
+                new PathAccessRule(reference),
+                new PathAccessRule(work, true, "private, *.bak"),
+            ],
+            alwaysDenyNames: "drafts");
+
+        // Act
+        var readReference = ProjectPathGuard.TryResolve(policy, Path.Combine(reference, "a.txt"), false, out var full, out _, out _);
+        var writeReference = ProjectPathGuard.TryResolve(policy, Path.Combine(reference, "a.txt"), true, out _, out _, out _);
+        var writeWork = ProjectPathGuard.TryResolve(policy, Path.Combine(work, "n.svg"), true, out var target, out _, out _);
+        var writeHidden = ProjectPathGuard.TryResolve(policy, Path.Combine(work, ".git", "n.svg"), true, out _, out _, out _);
+        var denied = ProjectPathGuard.TryResolve(policy, Path.Combine(work, "private", "n.svg"), true, out _, out _, out _);
+        var deniedPattern = ProjectPathGuard.TryResolve(policy, Path.Combine(work, "n.bak"), false, out _, out _, out _);
+        var deniedEverywhere = ProjectPathGuard.TryResolve(policy, Path.Combine(work, "drafts", "n.svg"), false, out _, out _, out _);
+        var deniedInProject = ProjectPathGuard.TryResolve(policy, "drafts/n.svg", true, out _, out _, out _);
+        var credential = ProjectPathGuard.TryResolve(policy, Path.Combine(reference, ".ssh", "id_rsa"), false, out _, out _, out _);
+        var otherFolder = ProjectPathGuard.TryResolve(policy, Path.Combine(other, "b.txt"), false, out _, out _, out _);
+
+        // Assert
+        Assert.True(readReference);
+        Assert.Equal(Path.Combine(reference, "a.txt"), full);
+        Assert.False(writeReference);
+        Assert.True(writeWork);
+        Assert.Equal(Path.Combine(work, "n.svg"), target);
+        Assert.False(writeHidden);
+        Assert.False(denied);
+        Assert.False(deniedPattern);
+        Assert.False(deniedEverywhere);
+        Assert.False(deniedInProject);
+        Assert.False(credential);
+        Assert.False(otherFolder);
+    }
+
+    /// <summary>
+    ///     Test that a rule whose folder is not a full path is skipped and does not widen what the copilot may use.
+    /// </summary>
+    [Fact]
+    public void AgentToolRegistry_CreatePolicy_PathRuleWithoutFullPath_IsSkipped()
+    {
+        // Act
+        var policy = AgentToolRegistry.CreatePolicy(
+            Project,
+            pathRules: [new PathAccessRule("relative\\folder", true), new PathAccessRule(" ")]);
+
+        // Assert
+        Assert.Single(policy.Grants);
     }
 
     /// <summary>

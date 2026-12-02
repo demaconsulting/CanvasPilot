@@ -189,3 +189,7 @@ is tested by `DescriptorToolPack_CreateTools_NullPolicy_IsRefused`.
 to read anywhere has the project grant, which writes, and one read-only grant without a location that denies every
 credential name. This scenario is tested by
 `AgentToolRegistry_CreatePolicy_ReadAnywhere_AddsAReadOnlyGrantThatDeniesCredentials`.
+
+**AgentToolRegistry_CreatePolicy_PathRuleWithoutFullPath_IsSkipped**: A rule whose folder is relative adds no grant,
+while a rule with a full path does. This scenario is tested by
+`AgentToolRegistry_CreatePolicy_PathRuleWithoutFullPath_IsSkipped`.

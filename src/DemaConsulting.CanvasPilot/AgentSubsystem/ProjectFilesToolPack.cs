@@ -158,18 +158,41 @@ internal sealed class ProjectFilesToolPack : IToolPack
                 WriteToolName,
                 "Creates a text file of the project, or replaces it with the complete new text. The old text is not kept, so read the file first and keep what the user did not ask you to change. Allowed: "
                 + ProjectFileKinds.DescribeTextFiles() + ", at most "
-                + (MaxWriteBytes / 1024).ToString(CultureInfo.InvariantCulture) + " KiB. Files in the styles folder (style kits) cannot be written, and neither can names that start with a dot (such as .vscode).").AsGuarded(policy.Limits),
+                + (MaxWriteBytes / 1024).ToString(CultureInfo.InvariantCulture) + " KiB. Files in the styles folder (style kits) cannot be written, and neither can names that start with a dot (such as .vscode)." + AnywhereNote(policy)).AsGuarded(policy.Limits),
         ];
     }
 
     /// <summary>
-    ///     Says, for the description of a tool that reads, that a full path outside the project may be read, when the user
-    ///     allows it.
+    ///     Says, for the description of a tool, which places outside the project the user allows: anywhere for reading, and
+    ///     the folders that the user added.
     /// </summary>
     /// <param name="policy">The path policy of the project.</param>
     /// <returns>A sentence that starts with a space, or an empty string.</returns>
-    private static string AnywhereNote(PathPolicy policy) =>
-        policy.Grants.Count > 1 ? " The user allows reading anywhere on the computer, so a full path outside the project is also accepted (reading only)." : string.Empty;
+    private static string AnywhereNote(PathPolicy policy)
+    {
+        var extra = policy.Grants.Skip(1).ToList();
+        if (extra.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        var note = new System.Text.StringBuilder();
+        if (extra.Any(grant => grant.Root is null))
+        {
+            note.Append(" The user allows reading anywhere on the computer, so a full path outside the project is also accepted (reading only).");
+        }
+
+        var folders = extra
+            .Where(grant => grant.Root is not null)
+            .Select(grant => $"{grant.Root} ({(grant.Access == AccessLevel.ReadWrite ? "read and write" : "read only")})")
+            .ToList();
+        if (folders.Count > 0)
+        {
+            note.Append(" The user also allows these folders outside the project, which are used by full path: ").Append(string.Join("; ", folders)).Append('.');
+        }
+
+        return note.ToString();
+    }
 
     /// <summary>
     ///     Lists the files of the project, or of one folder of it.

@@ -115,8 +115,10 @@ public sealed class SettingsServiceTests : IDisposable
         // Assert: every value is preserved
         Assert.Equal(original.Version, loaded.Version);
         Assert.Equal(original.RecentProjects, loaded.RecentProjects);
-        Assert.Equal(original.AiProvider, loaded.AiProvider);
+        Assert.Equal(original.AiProvider with { PathRules = [] }, loaded.AiProvider with { PathRules = [] });
         Assert.True(loaded.AiProvider.ReadAnywhere);
+        Assert.Equal([new PathAccessRule("C:\\Reference", false, "secrets"), new PathAccessRule("C:\\Work", true)], loaded.AiProvider.PathRules);
+        Assert.Equal("drafts, *.bak", loaded.AiProvider.AlwaysDenyNames);
         Assert.Equal("mic", loaded.Speech.CaptureDevice);
         Assert.Equal("speaker", loaded.Speech.PlaybackDevice);
         Assert.Equal("stt-1", loaded.Speech.SttModelId);
@@ -178,6 +180,8 @@ public sealed class SettingsServiceTests : IDisposable
         Assert.Empty(loaded.RecentProjects);
         Assert.False(loaded.AiProvider.UnrestrictedAgentTools);
         Assert.False(loaded.AiProvider.ReadAnywhere);
+        Assert.Empty(loaded.AiProvider.PathRules);
+        Assert.Empty(loaded.AiProvider.AlwaysDenyNames);
         Assert.Equal(AiProviderSettings.DefaultContextWindowTokens, loaded.AiProvider.ContextWindowTokens);
         Assert.Equal(32768, loaded.AiProvider.ContextWindowTokens);
         Assert.Same(loaded, service.Current);
@@ -1018,6 +1022,8 @@ public sealed class SettingsServiceTests : IDisposable
                 OllamaEndpoint = "http://example.test:11434",
                 UnrestrictedAgentTools = true,
                 ReadAnywhere = true,
+                PathRules = [new PathAccessRule("C:\\Reference", false, "secrets"), new PathAccessRule("C:\\Work", true)],
+                AlwaysDenyNames = "drafts, *.bak",
                 CopilotCliPath = "C:\\Tools\\copilot.exe",
             },
             Speech = new SpeechSettings

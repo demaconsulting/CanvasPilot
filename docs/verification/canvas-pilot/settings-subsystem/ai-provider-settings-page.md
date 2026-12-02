@@ -95,7 +95,13 @@ shown and the page is valid. This scenario is tested by
 
 **AiProviderSettingsPageViewModel_LoadApply_AllValues_RoundTrips**: Settings with a non-default value in every
 AI provider field are loaded and applied to default settings; the applied AI provider section equals the
-loaded one. This scenario is tested by `AiProviderSettingsPageViewModel_LoadApply_AllValues_RoundTrips`.
+loaded one, apart from the folder rules, which are compared one by one. This scenario is tested by
+`AiProviderSettingsPageViewModel_LoadApply_AllValues_RoundTrips`.
+
+**AiProviderSettingsPageViewModel_PathRules_AddEditRemoveAndApply**: A page loaded with one rule refuses a relative
+folder and a folder that is already listed, adds a browsed folder for reading, takes a change to writing and to the
+denied names, removes the first rule, and applies the rule that is left and the names denied everywhere. This scenario
+is tested by `AiProviderSettingsPageViewModel_PathRules_AddEditRemoveAndApply`.
 
 **AiProviderSettingsPageViewModel_Apply_EditedValues_AreAppliedTrimmed**: Ollama, a padded model name,
 context window, and endpoint are entered and the opt-in is checked; the applied values are trimmed and typed.

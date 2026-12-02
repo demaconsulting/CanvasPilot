@@ -30,6 +30,7 @@ sections:
               - CanvasPilot-SettingsService-WriteAtomically
               - CanvasPilot-SettingsService-NotifyChanges
               - CanvasPilot-SettingsService-KeepReadAnywhereChoice
+              - CanvasPilot-SettingsService-KeepFolderRules
             tests:
               - SettingsSubsystem_PersistSettings_DialogOk_SurvivesRestart
 
@@ -164,6 +165,7 @@ sections:
               - CanvasPilot-AiProviderSettingsPage-ValidateOllamaEndpoint
               - CanvasPilot-AiProviderSettingsPage-CopilotCliPathOverride
               - CanvasPilot-AiProviderSettingsPage-OfferReadAnywhere
+              - CanvasPilot-AiProviderSettingsPage-EditFolderRules
               - CanvasPilot-AiProviderSettingsPage-HideUnrestrictedTools
               - CanvasPilot-AiProviderSettingsPage-ExplainEntries
               - CanvasPilot-AiProviderSettingsPage-ListModels

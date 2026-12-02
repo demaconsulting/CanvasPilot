@@ -107,11 +107,28 @@ internal static partial class ProjectPathGuard
             return false;
         }
 
-        // A grant to read anywhere lets the policy accept a path outside the project; it is read as it is, without the
-        // checks that keep the project's own links and names apart
-        if (!forWrite && !IsInside(policy.WorkingDirectory, Path.GetFullPath(resolved ?? string.Empty)))
+        // A grant outside the project (anywhere for reading, or a folder that the user added) lets the policy accept a path
+        // there; it is checked by its names and links only, without the checks that keep the project's own links apart
+        var inProject = IsInside(policy.WorkingDirectory, Path.GetFullPath(resolved ?? string.Empty));
+        if (!inProject)
         {
-            return ValidateOutside(Path.GetFullPath(resolved ?? string.Empty), out fullPath, out relativePath, out refusal);
+            var outside = Path.GetFullPath(resolved ?? string.Empty);
+            if (!ValidateOutside(policy, outside, forWrite, out fullPath, out relativePath, out refusal))
+            {
+                return false;
+            }
+
+            // The same rule as inside the project: a name that starts with a dot is not written
+            var dotted = forWrite ? FindHiddenSegment(relativePath) : null;
+            if (dotted is not null)
+            {
+                refusal = $"'{relativePath}' contains the name '{dotted}', which starts with a dot. Names that start with a dot hold settings of other tools and are not written.";
+                fullPath = string.Empty;
+                relativePath = string.Empty;
+                return false;
+            }
+
+            return true;
         }
 
         if (!Validate(policy.WorkingDirectory, resolved ?? string.Empty, out fullPath, out relativePath, out refusal))
@@ -276,15 +293,17 @@ internal static partial class ProjectPathGuard
     }
 
     /// <summary>
-    ///     Checks a full path outside the project that the policy accepted because the user allows reading anywhere: it
-    ///     must be on a local drive, and no name of it may mean something else than it seems to.
+    ///     Checks a full path outside the project that the policy accepted because the user allows reading anywhere or
+    ///     added the folder: it must be on a local drive, and no name of it may mean something else than it seems to.
     /// </summary>
+    /// <param name="policy">The policy of the project; it decides where writing is allowed.</param>
     /// <param name="candidate">The full path to check.</param>
+    /// <param name="forWrite">Whether the file will be written.</param>
     /// <param name="fullPath">Receives the full path when the result is <see langword="true" />.</param>
     /// <param name="relativePath">Receives the full path with forward slashes, which is how the file is named in answers, when the result is <see langword="true" />.</param>
     /// <param name="refusal">Receives the reason when the result is <see langword="false" />.</param>
-    /// <returns><see langword="true" /> when the path may be read.</returns>
-    private static bool ValidateOutside(string candidate, out string fullPath, out string relativePath, out string refusal)
+    /// <returns><see langword="true" /> when the path may be used.</returns>
+    private static bool ValidateOutside(PathPolicy policy, string candidate, bool forWrite, out string fullPath, out string relativePath, out string refusal)
     {
         fullPath = string.Empty;
         relativePath = string.Empty;
@@ -292,7 +311,7 @@ internal static partial class ProjectPathGuard
         // Network shares and device paths (\\server\share, \\.\C:) are not local files
         if (candidate.StartsWith(@"\\", StringComparison.Ordinal) || candidate.StartsWith("//", StringComparison.Ordinal))
         {
-            refusal = "Network and device paths cannot be read.";
+            refusal = "Network and device paths cannot be used.";
             return false;
         }
 
@@ -318,6 +337,13 @@ internal static partial class ProjectPathGuard
             if (targetParts.Any(part => CheckName(part) is not null))
             {
                 refusal = "The path leads to a protected file.";
+                return false;
+            }
+
+            // Writing through a link must not leave the folders that the user allowed for writing
+            if (forWrite && target is not null && !policy.TryResolveWrite(target, out _, out _))
+            {
+                refusal = "The path passes through a link that leads out of the folders where writing is allowed.";
                 return false;
             }
 

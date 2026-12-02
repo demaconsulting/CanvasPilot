@@ -164,3 +164,17 @@ sections:
                   tokens, and passwords of the user must stay out of reach of a model whose reading goes to a provider.
                 tests:
                   - AgentToolRegistry_CreatePolicy_ReadAnywhere_AddsAReadOnlyGrantThatDeniesCredentials
+
+              - id: CanvasPilot-AgentToolRegistry-GrantConfiguredFolders
+                title: >-
+                  The AgentToolRegistry shall add one read-only or read-and-write grant for each configured folder that is
+                  a full path, denying in it the data folder, the project files, the names of credential files and
+                  folders, the names denied everywhere, and the names of the rule, shall deny the names denied everywhere
+                  in the project as well, and shall skip a rule whose folder is not a full path.
+                justification: |
+                  The user decides which folders beyond the project the copilot may use and how, but the data of the
+                  application and the credentials must stay out of reach, and a folder that is relative to something
+                  would mean a different place each time.
+                tests:
+                  - AgentToolRegistry_CreatePolicy_PathRuleWithoutFullPath_IsSkipped
+                  - ProjectPathGuard_TryResolve_PathRules_AllowTheFolderByItsAccessAndDenyNames

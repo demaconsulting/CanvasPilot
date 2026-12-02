@@ -258,6 +258,14 @@ A check box in the card "Files the copilot may read" loads and applies `AiProvid
 default, and its note says that reading is limited to reading, that what is read goes to the AI provider, and that
 credential files are never read.
 
+#### Folder Rules
+
+The same card lists the folder rules as `PathRuleItem` entries: the folder, a check box to allow writing, and the names
+to deny in it. A full path typed in the new-folder box is added by `AddPathRuleCommand`, and
+`BrowsePathRuleFolderCommand` adds the folder that the folder picker returns. `NewPathRuleError` says when the text is
+not a full path or is already listed, and then nothing is added. `RemovePathRuleCommand` removes a rule. A last box
+holds the names denied in every folder. `Load` and `Apply` map all of them to `PathRules` and `AlwaysDenyNames`.
+
 #### Error Handling
 
 Invalid entries are reported through the error properties and `IsValid`, never by exception, so the dialog can disable

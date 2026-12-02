@@ -227,3 +227,13 @@ sections:
                   outside the project after the user switched it off, or refuse after the user switched it on.
                 tests:
                   - AgentService_SettingsChanged_ByKind_RebuildsOnlyForTheSettingsThatDecideTheAgent
+
+              - id: CanvasPilot-AgentService-RebuildOnFolderRules
+                title: >-
+                  The AgentService shall replace the conversation when the folder rules or the names denied everywhere
+                  change.
+                justification: |
+                  The path policy is fixed when the tools are built, so a conversation that kept its tools would keep
+                  the old folders after the user changed them.
+                tests:
+                  - AgentService_SettingsChanged_ByKind_RebuildsOnlyForTheSettingsThatDecideTheAgent

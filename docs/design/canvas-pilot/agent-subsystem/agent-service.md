@@ -259,7 +259,8 @@ log that cannot be written never fails a turn.
 
 The setting `ReadAnywhere` is part of the signature of the conversation, next to the provider and the model, and is
 passed on in the `AgentToolContext`. A change therefore replaces the conversation, so that the tools of the next turn
-are built with the new path policy.
+are built with the new path policy. The folder rules and the names denied everywhere are part of the signature in the
+same way, as the rules serialized.
 
 #### Error Handling
 
