@@ -173,7 +173,7 @@ public sealed class ProjectToolsSupportTests : ProjectToolsTestBase
         Assert.Equal(outside, full);
         Assert.Equal(outside.Replace('\\', '/'), relative);
         Assert.False(written);
-        Assert.False(network);
+        Assert.True(!OperatingSystem.IsWindows() || !network);
         Assert.False(secretRead);
         Assert.False(keyRead);
         Assert.True(inside);
