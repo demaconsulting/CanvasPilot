@@ -340,19 +340,19 @@ internal static partial class ProjectPathGuard
                 return false;
             }
 
-            // Reading or writing through a link inside an allowed folder must not leave the folders allowed for that use;
-            // links above the allowed folder, such as /var on macOS, are part of how the folder is reached
-            if (target is not null && Allowed(policy, walked, forWrite) && !Allowed(policy, target, forWrite))
-            {
-                refusal = "The path passes through a link that leads out of the folders where it is allowed.";
-                return false;
-            }
-
             if (target is not null && AgentToolRegistry.CredentialPatterns.Any(
                     pattern => targetParts.Any(
                         part => System.IO.Enumeration.FileSystemName.MatchesSimpleExpression(pattern, part, true))))
             {
                 refusal = "The path leads to a file that holds credentials.";
+                return false;
+            }
+
+            // Reading or writing through a link inside an allowed folder must not leave the folders allowed for that use;
+            // links above the allowed folder, such as /var on macOS, are part of how the folder is reached
+            if (target is not null && Allowed(policy, walked, forWrite) && !Allowed(policy, target, forWrite))
+            {
+                refusal = "The path passes through a link that leads out of the folders where it is allowed.";
                 return false;
             }
         }
