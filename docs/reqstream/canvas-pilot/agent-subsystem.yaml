@@ -98,6 +98,8 @@ sections:
               - CanvasPilot-AgentToolRegistry-ComposeToolPacks
               - CanvasPilot-AgentToolRegistry-OfferOptionalPacks
               - CanvasPilot-AgentToolRegistry-ValidateToolSet
+              - CanvasPilot-AgentToolRegistry-ReadAnywhereDeniesCredentials
+              - CanvasPilot-AgentService-RebuildOnReadAnywhere
             tests:
               - AgentSubsystem_ConfineTools_ProjectFolder_OffersOnlyApplicationToolsUnderTheConfiningPolicy
 

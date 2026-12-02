@@ -217,3 +217,13 @@ sections:
                   answer has nothing left to cancel.
                 tests:
                   - AgentService_CompletedTurnReadOnlyToItsCompletion_IsNotInterruptedAndTheNextFailureIsShown
+
+              - id: CanvasPilot-AgentService-RebuildOnReadAnywhere
+                title: >-
+                  The AgentService shall replace the conversation when the choice to read anywhere changes, so that the
+                  next turn runs with tools built for the new choice.
+                justification: |
+                  The path policy is fixed when the tools are built; a conversation that kept its old tools would read
+                  outside the project after the user switched it off, or refuse after the user switched it on.
+                tests:
+                  - AgentService_SettingsChanged_ByKind_RebuildsOnlyForTheSettingsThatDecideTheAgent

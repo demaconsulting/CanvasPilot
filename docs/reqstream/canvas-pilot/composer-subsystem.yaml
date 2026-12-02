@@ -158,6 +158,8 @@ sections:
             children:
               - CanvasPilot-ComposerViewModel-InsertDictatedBlockAtCaret
               - CanvasPilot-ComposerViewModel-ExplainDictationProblems
+              - CanvasPilot-ComposerViewModel-ProvideDictationText
+              - CanvasPilot-ComposerEditor-ShowDictationProgress
             tests:
               - ComposerSubsystem_DictateThroughViewModel_HoldAndRelease_AddsOneDictatedBlockAsOneStep
 

@@ -20,7 +20,8 @@ display: the editing control only reports and shows.
   control, and sending is not blocked from outside), `IsSendBlocked` and `SendBlockedReason` (the block that the chat
   sets while the copilot works), `CanUndo`, `CanRedo`, `IsSending`, `StatusText` and `HasStatus` (one
   sentence about the last action), `DictationState` (`Idle`, `Starting`, `Listening`, `Finishing`), `IsDictating`, and
-  `LivePartialText` (the words recognized so far while the talk control is held), `MarkChipIds` (the marks that are part
+  `LivePartialText` (the words recognized so far while the talk control is held), `IsDictationStarting` (the engine is
+  starting), `DictationText` (the sentence for the strip while dictating), `MarkChipIds` (the marks that are part
   of the message), and `ShowsPlaceholder` (a project is open and the message has neither text nor chips, so the
   editing control shows its hint). The constant `PlaceholderText` is "Describe a change, or mark the picture…".
   `HasContent`, `ShowsPlaceholder`, `CanEdit`, and `CanSend` are announced with every change of the message.
@@ -128,6 +129,12 @@ handler copies the text and posts the change to the captured context (or runs it
 a context), and applies it only while the same dictation is listening, so words that arrive after the release are
 dropped. `DiscardDictation` (project change, clearing the draft, disposal) bumps the counter, cancels a start, releases
 a listening session in the background, and returns to `Idle`; a start or an end that was under way then adds nothing.
+
+#### Dictation Text
+
+`IsDictationStarting` is true while `DictationState` is `Starting`. `DictationText` is the sentence for the strip of the
+editing control: while starting, a request to keep holding the talk control; while listening and nothing was recognized
+yet, "Listening... speak now"; otherwise `LivePartialText`. Both are announced when the state or the live text changes.
 
 #### Error Handling
 

@@ -207,6 +207,34 @@ public sealed class ChatPanelViewTests
     }
 
     /// <summary>
+    ///     Test that after the talk button is let go and the dictated words are in the message, the editing control has the
+    ///     focus, so that Enter alone sends the message.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task ChatPanelView_HoldToTalk_Release_FocusesTheEditorSoEnterSends()
+    {
+        // Arrange: speech that ends in a sentence, spoken and released
+        using var harness = new ChatHarness();
+        harness.Dictation.Session.FinalText = "draw a circle";
+        harness.PressOn(harness.TalkButton);
+        harness.Dictation.Session.Say("draw a");
+        harness.ReleaseAt(harness.CenterOf(harness.TalkButton));
+        Assert.True(harness.WaitFor(() => harness.Editor.SurfaceText == "draw a circle"));
+        Assert.True(harness.WaitFor(() => harness.Editor.IsKeyboardFocusWithin));
+
+        // Act: Enter on its own
+        harness.Window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        harness.Window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        var sending = harness.Composer.SendCommand.ExecutionTask;
+        Assert.NotNull(sending);
+        await sending;
+        harness.Layout();
+
+        // Assert: the dictated message was sent
+        Assert.Single(harness.Entries);
+    }
+
+    /// <summary>
     ///     Test that holding the pointer on the talk button listens, shows the words as they come, and that letting go adds
     ///     them to the message as one dictated block and restores the label.
     /// </summary>

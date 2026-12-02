@@ -267,3 +267,14 @@ sections:
                   - ChipView_NoteEditNotEnabled_ItemDisabledAndNothingAsked
                   - ComposerEditorView_MarkChipDoubleClickedOrF2_AsksToEditTheNoteOfThatMark
                   - ComposerEditorView_MessageBeingSent_EditNoteItemIsDisabled
+
+              - id: CanvasPilot-ComposerEditor-ShowDictationProgress
+                title: >-
+                  The ComposerEditor shall, while the speech engine starts, show a request to keep holding the talk
+                  control and a progress bar, and shall keep the end of the live words and of a long dictated message
+                  in view.
+                justification: |
+                  The engine takes a moment to be ready, and words spoken before it is are lost, so the person must see
+                  when to speak; a long dictation must not leave the words that were just said below the edge.
+                tests:
+                  - ComposerEditorView_DictationStarting_ShowsWarmUpTextAndProgressBar

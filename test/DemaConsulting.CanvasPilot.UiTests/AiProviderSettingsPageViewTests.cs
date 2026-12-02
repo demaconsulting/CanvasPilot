@@ -110,9 +110,13 @@ public sealed class AiProviderSettingsPageViewTests
         Assert.DoesNotContain(texts, text => text.Contains("unrestricted", StringComparison.OrdinalIgnoreCase));
         Assert.True(viewModel.Apply(new AppSettings()).AiProvider.UnrestrictedAgentTools);
 
-        // The choice to read anywhere is loaded and applied
+        // The choice to read anywhere is loaded and applied, and a click on the check box changes it
         viewModel.Load(new AppSettings { AiProvider = new AiProviderSettings { ReadAnywhere = true } });
         Assert.True(viewModel.Apply(new AppSettings()).AiProvider.ReadAnywhere);
+        var box = Assert.Single(checkBoxes);
+        Assert.True(box.IsChecked);
+        box.IsChecked = false;
+        Assert.False(viewModel.Apply(new AppSettings()).AiProvider.ReadAnywhere);
 
         window.Close();
     }

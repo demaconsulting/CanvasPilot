@@ -405,3 +405,8 @@ entry is its label, including the note of the unusable model, and never a record
 and its larger context size chosen; the value that each closed list (provider, model, reasoning level, and context size)
 gives to automation is the label of the chosen entry. This scenario is tested by
 `AiProviderSettingsPageView_Lists_AnnounceTheShownWordsOfTheChosenEntry`.
+
+**AiProviderSettingsPageView_UnrestrictedAgentTools_IsNotOffered**: A shown page offers one check box, the one for
+reading anywhere, and no text about unrestricted tools; the choice loads, a change of the check box is applied, and the
+stored value of the unrestricted tools is kept. This scenario is tested by
+`AiProviderSettingsPageView_UnrestrictedAgentTools_IsNotOffered`.

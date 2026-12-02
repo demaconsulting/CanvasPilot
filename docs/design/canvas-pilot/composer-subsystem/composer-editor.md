@@ -142,6 +142,13 @@ read by `DataTransferReader.Read` and given to `ComposerViewModel.HandleDrop` wi
 so that the path text that a file manager sends with its files is not inserted; it never opens or reads the files; and
 it reports content it cannot read as empty.
 
+#### Dictation Strip
+
+While the talk control is held, the strip above the message shows `DictationText`: a request to keep holding while the
+engine starts (with an indeterminate progress bar), "Listening" until words arrive, and then the live words. The strip
+scrolls to its end as the words grow, and after a dictated block is added the editing surface brings the caret into
+view, so the end of a long dictation stays visible.
+
 #### Error Handling
 
 Programming errors throw: null arguments (`ArgumentNullException`). Everything that depends on the machine, the user, or

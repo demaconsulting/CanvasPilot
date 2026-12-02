@@ -238,3 +238,14 @@ sections:
                 tests:
                   - SettingsService_SpeakReplies_SavedAndLoaded_IsKept
                   - SettingsService_SpeakReplies_MissingFromTheFile_IsOff
+
+              - id: CanvasPilot-SettingsService-KeepReadAnywhereChoice
+                title: >-
+                  The SettingsService shall store with the AI provider settings whether the copilot may read files
+                  anywhere, read it back, and read a file that does not have it as off.
+                justification: |
+                  The choice must be what the user left it at the next start, and files written by earlier versions must
+                  give the safe default, which is off.
+                tests:
+                  - SettingsService_SaveLoad_AllSettings_RoundTrips
+                  - SettingsService_Load_MissingFile_ReturnsDefaults

@@ -282,6 +282,10 @@ user allows reading anywhere; it is then resolved by its full path, while writin
 and the project's own files keep their rules. This scenario is tested by
 `ProjectPathGuard_TryResolve_ReadAnywhere_AllowsReadingOutsideOnly`.
 
+**ProjectPathGuard_TryResolve_ReadAnywhere_LinkToCredentialFile_IsRefused**: A link with an innocent name outside the
+project that leads to a key file is refused when reading anywhere, and credential names are refused directly. This
+scenario is tested by `ProjectPathGuard_TryResolve_ReadAnywhere_LinkToCredentialFile_IsRefused`.
+
 **ImageScaler_FitWithin_SizesAreScaledByTheLongerSideAndSmallOnesAreKept**: A fitting picture is returned as it is, a
 larger one is scaled by its longer side with the notes kept, and a very thin one keeps one pixel. This scenario is
 tested by `ImageScaler_FitWithin_SizesAreScaledByTheLongerSideAndSmallOnesAreKept`.

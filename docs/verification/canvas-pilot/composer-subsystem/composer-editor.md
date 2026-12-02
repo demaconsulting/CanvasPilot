@@ -313,3 +313,7 @@ This scenario is tested by `ComposerEditorView_MarkWithNote_ScreenReaderReadsThe
 whose sending is held by the builder. The Edit note item of the chip is enabled before sending, disabled while the
 message is being sent, and enabled again after the sending was canceled, with the chip still in the message. This
 scenario is tested by `ComposerEditorView_MessageBeingSent_EditNoteItemIsDisabled`.
+
+**ComposerEditorView_DictationStarting_ShowsWarmUpTextAndProgressBar**: The talk control is pressed while the engine is
+held back; the strip and its progress bar are shown with the request to keep holding. When the engine is ready without a
+session, both are gone. This scenario is tested by `ComposerEditorView_DictationStarting_ShowsWarmUpTextAndProgressBar`.

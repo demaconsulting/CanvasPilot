@@ -367,3 +367,8 @@ tested by `AgentService_Constructor_MissingArguments_AreRefused`.
 scenarios
 that are described in the verification of the Agent subsystem. These scenarios are tested by the tests of the same
 names.
+
+**AgentService_SettingsChanged_ByKind_RebuildsOnlyForTheSettingsThatDecideTheAgent**: A conversation runs a turn and a
+setting is changed; the choice to read anywhere (like the provider, model, and context size) makes the next turn run on
+a new conversation, while an unrestricted-tools change or none leaves the conversation as it is. This scenario is
+tested by `AgentService_SettingsChanged_ByKind_RebuildsOnlyForTheSettingsThatDecideTheAgent`.

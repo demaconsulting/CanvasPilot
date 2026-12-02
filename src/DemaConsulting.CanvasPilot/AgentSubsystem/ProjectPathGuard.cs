@@ -307,10 +307,47 @@ internal static partial class ProjectPathGuard
             }
         }
 
+        // A link met on the way may lead to a credential file that its own name does not show
+        var walked = root;
+        foreach (var segment in candidate[root.Length..].Split(['/', '\\'], StringSplitOptions.RemoveEmptyEntries))
+        {
+            walked = Path.Combine(walked, segment);
+            var target = LinkTargetOf(walked);
+            if (target is not null && AgentToolRegistry.CredentialPatterns.Any(
+                    pattern => target.Split(['/', '\\'], StringSplitOptions.RemoveEmptyEntries).Any(
+                        part => System.IO.Enumeration.FileSystemName.MatchesSimpleExpression(pattern, part, true))))
+            {
+                refusal = "The path leads to a file that holds credentials.";
+                return false;
+            }
+        }
+
         fullPath = candidate;
         relativePath = candidate.Replace('\\', '/');
         refusal = string.Empty;
         return true;
+    }
+
+    /// <summary>
+    ///     Gets the final full path a link leads to.
+    /// </summary>
+    /// <param name="path">The full path to look at.</param>
+    /// <returns>The full path of the final target; <see langword="null" /> when the path is not a link or does not exist.</returns>
+    private static string? LinkTargetOf(string path)
+    {
+        try
+        {
+            FileSystemInfo info = Directory.Exists(path) ? new DirectoryInfo(path) : new FileInfo(path);
+            return info.LinkTarget is null ? null : info.ResolveLinkTarget(true)?.FullName;
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return null;
+        }
     }
 
     /// <summary>

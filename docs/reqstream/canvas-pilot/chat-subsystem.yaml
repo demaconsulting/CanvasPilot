@@ -278,6 +278,7 @@ sections:
             children:
               - CanvasPilot-ChatPanel-HoldToTalkButton
               - CanvasPilot-ChatPanel-ShowWhyDictationCannotWork
+              - CanvasPilot-ChatPanel-FocusEditorAfterDictation
             tests:
               - ChatSubsystem_HoldToTalk_DictatedWords_AreKeptAsDictatedInTheSentPayload
 

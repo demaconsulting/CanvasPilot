@@ -153,3 +153,14 @@ sections:
                   - AgentToolRegistry_CreateTools_CopilotBuiltInName_IsRefusedWithTheName
                   - AgentToolRegistry_CreateTools_RepeatedPackPrefix_IsRefusedWithThePrefix
                   - AgentToolRegistry_CreateTools_NoTool_IsRefused
+
+              - id: CanvasPilot-AgentToolRegistry-ReadAnywhereDeniesCredentials
+                title: >-
+                  The AgentToolRegistry shall, when reading anywhere is chosen, add one read-only grant without a location
+                  beside the project grant that denies the data folder, the project files, and the names of credential
+                  files and folders, and shall add no other grant that writes.
+                justification: |
+                  Reading outside the project is what the user chose, but writing outside it never is, and the keys,
+                  tokens, and passwords of the user must stay out of reach of a model whose reading goes to a provider.
+                tests:
+                  - AgentToolRegistry_CreatePolicy_ReadAnywhere_AddsAReadOnlyGrantThatDeniesCredentials

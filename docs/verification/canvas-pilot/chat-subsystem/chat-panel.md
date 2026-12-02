@@ -689,3 +689,7 @@ conversation; the panel loses its view model and gets it back; the transcript is
 conversation, the reader scrolls up by 100 pixels, more than the tolerance of a line; the window is made 300 pixels
 taller, which brings the reader to the end, and the answer grows by twenty lines; the transcript is at its end. This
 scenario is tested by `ChatPanelView_ScrolledUpALittle_PanelGrowsToTheEnd_FollowsAgain`.
+
+**ChatPanelView_HoldToTalk_Release_FocusesTheEditorSoEnterSends**: The talk button is pressed, words are spoken, and the
+button is let go; when the dictated block is in the message the editing control has the focus, and Enter on its own
+sends the message. This scenario is tested by `ChatPanelView_HoldToTalk_Release_FocusesTheEditorSoEnterSends`.

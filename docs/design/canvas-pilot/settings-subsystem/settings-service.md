@@ -142,6 +142,11 @@ do not lose each other's changes. Returns the settings now in effect.
 
 **CreateDefault**: Creates a service for `DefaultSettingsFolder`.
 
+#### Reading Anywhere Setting
+
+`AiProviderSettings.ReadAnywhere` is stored with the other AI provider settings. A file without it, such as one written
+by an earlier version, gives the default, which is off.
+
 #### Error Handling
 
 The constructor throws `ArgumentException` for a null or whitespace folder. `Save` and `Update` throw

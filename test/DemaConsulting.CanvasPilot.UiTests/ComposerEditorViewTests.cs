@@ -31,6 +31,7 @@ using Avalonia.Input.Raw;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Platform.Storage;
+using Avalonia.VisualTree;
 using DemaConsulting.CanvasPilot.AnnotationSubsystem;
 using DemaConsulting.CanvasPilot.ComposerSubsystem;
 using DemaConsulting.CanvasPilot.PreviewSubsystem;
@@ -988,6 +989,41 @@ public sealed class ComposerEditorViewTests
         Assert.Same(harness.ViewModel, harness.View.UndoRedoTarget);
         Assert.Same(harness.ViewModel, harness.Editor.DataContext);
         Assert.Null(empty.UndoRedoTarget);
+    }
+
+    /// <summary>
+    ///     Test that while the speech engine warms up the strip says to keep holding and shows the progress bar, and that
+    ///     both are gone when the warm-up ends without a session.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task ComposerEditorView_DictationStarting_ShowsWarmUpTextAndProgressBar()
+    {
+        // Arrange: an editor whose engine is still warming up
+        var dictation = new WarmingUpDictationService();
+        using var harness = new ComposerHarness(dictation: dictation);
+        var strip = harness.View.FindControl<Border>("DictationStrip")!;
+        var bar = harness.View.GetVisualDescendants().OfType<ProgressBar>().Single(
+            item => Avalonia.Automation.AutomationProperties.GetAutomationId(item) == "ComposerWarmUp");
+        var text = harness.View.FindControl<TextBlock>("PartialText")!;
+
+        // Act: press the talk control
+        var pressing = harness.ViewModel.BeginPushToTalkAsync();
+        harness.Layout();
+
+        // Assert: the strip asks to keep holding and the bar runs
+        Assert.Equal(DictationState.Starting, harness.ViewModel.DictationState);
+        Assert.True(strip.IsEffectivelyVisible);
+        Assert.True(bar.IsEffectivelyVisible);
+        Assert.Contains("keep holding", text.Text, StringComparison.Ordinal);
+
+        // Act: the engine is ready, but gives no session
+        dictation.Release();
+        await pressing;
+        harness.Layout();
+
+        // Assert: the strip is gone again
+        Assert.False(bar.IsEffectivelyVisible);
+        Assert.False(strip.IsEffectivelyVisible);
     }
 
     /// <summary>

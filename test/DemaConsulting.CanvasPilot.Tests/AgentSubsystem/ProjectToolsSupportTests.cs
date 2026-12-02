@@ -181,6 +181,35 @@ public sealed class ProjectToolsSupportTests : ProjectToolsTestBase
     }
 
     /// <summary>
+    ///     Test that a link outside the project that leads to a file holding credentials is refused when reading anywhere.
+    /// </summary>
+    [Fact]
+    public void ProjectPathGuard_TryResolve_ReadAnywhere_LinkToCredentialFile_IsRefused()
+    {
+        // Arrange: a link with an innocent name to a key file
+        var key = Path.Combine(Root, "server.pem");
+        Put(key, "k");
+        var link = Path.Combine(Root, "notes.txt");
+        try
+        {
+            File.CreateSymbolicLink(link, key);
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
+        {
+            Assert.Skip("This account may not create links.");
+        }
+
+        var open = AgentToolRegistry.CreatePolicy(Project, readAnywhere: true);
+
+        // Act
+        var read = ProjectPathGuard.TryResolve(open, link, false, out _, out _, out var refusal);
+
+        // Assert
+        Assert.False(read);
+        Assert.Contains("credentials", refusal, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     ///     Test that a picture that fits is returned as it is, that a larger one is scaled with its proportions kept and at
     ///     least one pixel on the short side, and that the notes and the source are kept.
     /// </summary>

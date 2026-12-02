@@ -548,3 +548,13 @@ sections:
                 tests:
                   - ChatPanelView_SpeakerButton_Unavailable_ShowsWhatToSetUpWithOpenSpeechSettings
                   - ChatPanelViewModel_SpokenReplies_SpeechSetup_RaisesOpenSpeechSettingsRequested
+
+              - id: CanvasPilot-ChatPanel-FocusEditorAfterDictation
+                title: >-
+                  The ChatPanel shall, when dictation ends and the message has content, move the keyboard focus to the
+                  editing control, so that Enter alone sends the dictated message.
+                justification: |
+                  A person who talks to the copilot should not have to reach for the mouse to send what was said; the
+                  focus is where Enter is understood as send.
+                tests:
+                  - ChatPanelView_HoldToTalk_Release_FocusesTheEditorSoEnterSends
