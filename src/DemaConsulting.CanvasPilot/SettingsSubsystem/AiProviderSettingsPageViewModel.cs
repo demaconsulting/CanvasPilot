@@ -18,10 +18,12 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using DemaConsulting.CanvasPilot.ProjectSubsystem;
 
 namespace DemaConsulting.CanvasPilot.SettingsSubsystem;
 
@@ -354,6 +356,119 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
     private bool _readAnywhere;
 
     /// <summary>
+    ///     The names, separated by commas, that the copilot may never use in any folder.
+    /// </summary>
+    [ObservableProperty]
+    private string _alwaysDenyNames = string.Empty;
+
+    /// <summary>
+    ///     The folder text of the rule that is being added, as typed or chosen.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AddPathRuleCommand))]
+    [NotifyPropertyChangedFor(nameof(NewPathRuleError))]
+    private string _newPathRuleFolder = string.Empty;
+
+    /// <summary>
+    ///     The way to choose a folder; <see langword="null" /> when the page has none.
+    /// </summary>
+    private readonly Func<IFolderPicker?>? _folderPicker;
+
+    /// <summary>
+    ///     Gets the folders outside the project that the copilot may also use.
+    /// </summary>
+    public ObservableCollection<PathRuleItem> PathRules { get; } = [];
+
+    /// <summary>
+    ///     Gets the problem with the folder text of the rule that is being added, or <see langword="null" /> when there is none.
+    /// </summary>
+    public string? NewPathRuleError
+    {
+        get
+        {
+            var text = NewPathRuleFolder.Trim();
+            if (text.Length == 0)
+            {
+                return null;
+            }
+
+            if (!Path.IsPathFullyQualified(text) || text.IndexOfAny(Path.GetInvalidPathChars()) >= 0)
+            {
+                return "Enter the full path of a folder.";
+            }
+
+            return PathRules.Any(rule => string.Equals(Normalize(rule.Folder), Normalize(text), StringComparison.OrdinalIgnoreCase))
+                ? "This folder is already in the list."
+                : null;
+        }
+    }
+
+    /// <summary>
+    ///     Adds the folder that is typed as a rule that allows reading.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanAddPathRule))]
+    private void AddPathRule()
+    {
+        PathRules.Add(new PathRuleItem(Normalize(NewPathRuleFolder.Trim()), false, string.Empty));
+        NewPathRuleFolder = string.Empty;
+    }
+
+    /// <summary>
+    ///     Tells whether the typed folder can be added.
+    /// </summary>
+    /// <returns><see langword="true" /> when the text is a new full path.</returns>
+    private bool CanAddPathRule() => NewPathRuleFolder.Trim().Length > 0 && NewPathRuleError is null;
+
+    /// <summary>
+    ///     Lets the user choose a folder and adds it as a rule that allows reading.
+    /// </summary>
+    /// <returns>A task that completes when the user has chosen or cancelled.</returns>
+    [RelayCommand]
+    private async Task BrowsePathRuleFolderAsync()
+    {
+        var picker = _folderPicker?.Invoke();
+        if (picker is null)
+        {
+            return;
+        }
+
+        var initial = Directory.Exists(NewPathRuleFolder.Trim()) ? NewPathRuleFolder.Trim() : null;
+        var chosen = await picker.PickFolderAsync(initial);
+        if (string.IsNullOrWhiteSpace(chosen))
+        {
+            return;
+        }
+
+        NewPathRuleFolder = chosen;
+        if (AddPathRuleCommand.CanExecute(null))
+        {
+            AddPathRuleCommand.Execute(null);
+        }
+    }
+
+    /// <summary>
+    ///     Takes a rule out of the list.
+    /// </summary>
+    /// <param name="rule">The rule to remove.</param>
+    [RelayCommand]
+    private void RemovePathRule(PathRuleItem? rule)
+    {
+        if (rule is not null)
+        {
+            PathRules.Remove(rule);
+            OnPropertyChanged(nameof(NewPathRuleError));
+            AddPathRuleCommand.NotifyCanExecuteChanged();
+        }
+    }
+
+    /// <summary>
+    ///     Writes a folder without a trailing separator, so that two spellings of one folder compare as equal.
+    /// </summary>
+    /// <param name="folder">The folder text.</param>
+    /// <returns>The folder without a trailing separator.</returns>
+    private static string Normalize(string folder) => Path.TrimEndingDirectorySeparator(folder.Trim());
+
+    /// <summary>
     ///     Copilot command-line tool path text as typed.
     /// </summary>
     [ObservableProperty]
@@ -404,15 +519,20 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
     /// <param name="modelPuller">
     ///     Downloads a model to the Ollama server; <see langword="null" /> for a page without the Pull model button.
     /// </param>
+    /// <param name="folderPicker">
+    ///     Gives the way to choose a folder when asked; <see langword="null" /> for a page whose Browse button does nothing.
+    /// </param>
     public AiProviderSettingsPageViewModel(
         IProviderCheck? providerCheck = null,
         IProviderModelSource? modelSource = null,
         TimeSpan? typingDelay = null,
-        IProviderModelPuller? modelPuller = null)
+        IProviderModelPuller? modelPuller = null,
+        Func<IFolderPicker?>? folderPicker = null)
     {
         _providerCheck = providerCheck;
         _modelSource = modelSource;
         _modelPuller = modelPuller;
+        _folderPicker = folderPicker;
         _typingDelay = typingDelay ?? TimeSpan.FromMilliseconds(DefaultTypingDelayMilliseconds);
         Providers =
         [
@@ -608,6 +728,14 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
             OllamaEndpoint = ai.OllamaEndpoint;
             UnrestrictedAgentTools = ai.UnrestrictedAgentTools;
             ReadAnywhere = ai.ReadAnywhere;
+            AlwaysDenyNames = ai.AlwaysDenyNames;
+            PathRules.Clear();
+            foreach (var rule in ai.PathRules)
+            {
+                PathRules.Add(new PathRuleItem(rule.Folder, rule.CanWrite, rule.DenyNames));
+            }
+
+            NewPathRuleFolder = string.Empty;
             CopilotCliPath = ai.CopilotCliPath;
             GitHubToken = ai.GitHubToken;
             UpdateModelPresentation(reconcile: false);
@@ -651,6 +779,8 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
                 OllamaEndpoint = endpoint,
                 UnrestrictedAgentTools = UnrestrictedAgentTools,
                 ReadAnywhere = ReadAnywhere,
+                AlwaysDenyNames = AlwaysDenyNames.Trim(),
+                PathRules = [.. PathRules.Select(rule => new PathAccessRule(rule.Folder, rule.CanWrite, rule.DenyNames.Trim()))],
                 CopilotCliPath = cliPath,
                 GitHubToken = GitHubToken.Trim(),
             },

@@ -865,7 +865,9 @@ public sealed class AgentService : IAgentService
             settings.ContextWindowTokens,
             settings.CopilotCliPath?.Trim() ?? string.Empty,
             settings.GitHubToken?.Trim() ?? string.Empty,
-            settings.ReadAnywhere);
+            settings.ReadAnywhere,
+            settings.AlwaysDenyNames?.Trim() ?? string.Empty,
+            string.Join('\u001E', (settings.PathRules ?? []).Select(rule => $"{rule.Folder}|{rule.CanWrite}|{rule.DenyNames}")));
     }
 
     /// <summary>
@@ -1068,7 +1070,9 @@ public sealed class AgentService : IAgentService
         var facts = new AgentProjectFacts(project.Name, project.FolderPath, files, _activeStyle?.Active, _activeStyle?.ActiveId);
         var tier = AgentInstructions.ChooseTier(settings.Provider, settings.ContextWindowTokens);
         var instructions = _instructions.Build(facts, tier);
-        var tools = _registry.CreateTools(new AgentToolContext(project.FolderPath, project.FilePath, settings.ReadAnywhere), NoOptionalPacks);
+        var tools = _registry.CreateTools(
+            new AgentToolContext(project.FolderPath, project.FilePath, settings.ReadAnywhere, settings.PathRules, settings.AlwaysDenyNames),
+            NoOptionalPacks);
 
         var request = new AgentCreationRequest(settings, tools, instructions, project.FolderPath)
         {

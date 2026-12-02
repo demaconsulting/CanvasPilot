@@ -158,18 +158,41 @@ internal sealed class ProjectFilesToolPack : IToolPack
                 WriteToolName,
                 "Creates a text file of the project, or replaces it with the complete new text. The old text is not kept, so read the file first and keep what the user did not ask you to change. Allowed: "
                 + ProjectFileKinds.DescribeTextFiles() + ", at most "
-                + (MaxWriteBytes / 1024).ToString(CultureInfo.InvariantCulture) + " KiB. Files in the styles folder (style kits) cannot be written, and neither can names that start with a dot (such as .vscode).").AsGuarded(policy.Limits),
+                + (MaxWriteBytes / 1024).ToString(CultureInfo.InvariantCulture) + " KiB. Files in the styles folder (style kits) cannot be written, and neither can names that start with a dot (such as .vscode)." + AnywhereNote(policy)).AsGuarded(policy.Limits),
         ];
     }
 
     /// <summary>
-    ///     Says, for the description of a tool that reads, that a full path outside the project may be read, when the user
-    ///     allows it.
+    ///     Says, for the description of a tool, which places outside the project the user allows: anywhere for reading, and
+    ///     the folders that the user added.
     /// </summary>
     /// <param name="policy">The path policy of the project.</param>
     /// <returns>A sentence that starts with a space, or an empty string.</returns>
-    private static string AnywhereNote(PathPolicy policy) =>
-        policy.Grants.Count > 1 ? " The user allows reading anywhere on the computer, so a full path outside the project is also accepted (reading only)." : string.Empty;
+    private static string AnywhereNote(PathPolicy policy)
+    {
+        var extra = policy.Grants.Skip(1).ToList();
+        if (extra.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        var note = new System.Text.StringBuilder();
+        if (extra.Any(grant => grant.Root is null))
+        {
+            note.Append(" The user allows reading anywhere on the computer, so a full path outside the project is also accepted (reading only).");
+        }
+
+        var folders = extra
+            .Where(grant => grant.Root is not null)
+            .Select(grant => $"{grant.Root} ({(grant.Access == AccessLevel.ReadWrite ? "read and write" : "read only")})")
+            .ToList();
+        if (folders.Count > 0)
+        {
+            note.Append(" The user also allows these folders outside the project, which are used by full path: ").Append(string.Join("; ", folders)).Append('.');
+        }
+
+        return note.ToString();
+    }
 
     /// <summary>
     ///     Lists the files of the project, or of one folder of it.
@@ -205,7 +228,7 @@ internal sealed class ProjectFilesToolPack : IToolPack
             // Collect the files in a fixed order, and stop at the ceiling so that a large project cannot flood the answer
             var found = new List<(string Path, long Size, bool IsImage)>();
             var visited = 0;
-            var truncated = Collect(new DirectoryInfo(start), prefix, found, ref visited);
+            var truncated = Collect(policy, new DirectoryInfo(start), prefix, found, ref visited);
 
             _log.Record(ListToolName, prefix.TrimEnd('/'), found.Count, ToolCallLog.Done);
             return ToolResult.Text(Describe(prefix, found, truncated));
@@ -464,12 +487,13 @@ internal sealed class ProjectFilesToolPack : IToolPack
     ///     Collects the files below a folder in a fixed order, files before folders, without following links and without the
     ///     files that belong to the application.
     /// </summary>
+    /// <param name="policy">The path policy; names that it does not allow for reading are not listed.</param>
     /// <param name="folder">The folder to look into.</param>
     /// <param name="prefix">The path of the folder below the project folder, with a trailing slash, or empty.</param>
     /// <param name="found">Receives the files.</param>
     /// <param name="visited">The number of folders looked into so far; updated.</param>
     /// <returns><see langword="true" /> when the collection stopped at a ceiling before it had seen everything.</returns>
-    private bool Collect(DirectoryInfo folder, string prefix, List<(string Path, long Size, bool IsImage)> found, ref int visited)
+    private bool Collect(PathPolicy policy, DirectoryInfo folder, string prefix, List<(string Path, long Size, bool IsImage)> found, ref int visited)
     {
         if (++visited > MaxVisitedFolders)
         {
@@ -487,7 +511,9 @@ internal sealed class ProjectFilesToolPack : IToolPack
             return false;
         }
 
-        var visible = items.Where(IsVisible).OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        var visible = items
+            .Where(item => IsVisible(item) && policy.TryResolveRead(item.FullName, out _, out _))
+            .OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase).ToList();
 
         // Files of the folder first, so the top of a project is never pushed out by the depth of a subfolder
         foreach (var file in visible.OfType<FileInfo>())
@@ -502,7 +528,7 @@ internal sealed class ProjectFilesToolPack : IToolPack
 
         foreach (var directory in visible.OfType<DirectoryInfo>())
         {
-            if (Collect(directory, prefix + directory.Name + "/", found, ref visited))
+            if (Collect(policy, directory, prefix + directory.Name + "/", found, ref visited))
             {
                 return true;
             }

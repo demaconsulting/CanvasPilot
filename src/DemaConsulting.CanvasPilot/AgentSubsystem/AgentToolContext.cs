@@ -36,4 +36,16 @@ namespace DemaConsulting.CanvasPilot.AgentSubsystem;
 /// <param name="ReadAnywhere">
 ///     Whether the user allows the copilot to read files anywhere on the computer; writing stays inside the project.
 /// </param>
-public sealed record AgentToolContext(string ProjectFolder, string? ProjectFile = null, bool ReadAnywhere = false);
+/// <param name="PathRules">
+///     The folders outside the project that the user also allows, each for reading or for reading and writing; may be
+///     <see langword="null" />.
+/// </param>
+/// <param name="AlwaysDenyNames">
+///     The names, separated by commas, that are refused in every folder; may be <see langword="null" />.
+/// </param>
+public sealed record AgentToolContext(
+    string ProjectFolder,
+    string? ProjectFile = null,
+    bool ReadAnywhere = false,
+    IReadOnlyList<SettingsSubsystem.PathAccessRule>? PathRules = null,
+    string? AlwaysDenyNames = null);

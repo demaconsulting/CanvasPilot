@@ -186,9 +186,16 @@ public sealed class AgentToolRegistry
     /// <param name="projectFolder">The full path of the project folder.</param>
     /// <param name="limits">The ceilings for the tools; <see langword="null" /> for the defaults of the AI library.</param>
     /// <param name="readAnywhere">Whether reading is also allowed anywhere on the computer (writing never is).</param>
+    /// <param name="pathRules">The folders outside the project that are also allowed; <see langword="null" /> for none.</param>
+    /// <param name="alwaysDenyNames">The names, separated by commas, that are refused in every folder; <see langword="null" /> for none.</param>
     /// <returns>The policy.</returns>
     /// <exception cref="ArgumentException">Thrown when the folder is empty or is not a full path.</exception>
-    public static PathPolicy CreatePolicy(string projectFolder, ToolLimits? limits = null, bool readAnywhere = false)
+    public static PathPolicy CreatePolicy(
+        string projectFolder,
+        ToolLimits? limits = null,
+        bool readAnywhere = false,
+        IReadOnlyList<SettingsSubsystem.PathAccessRule>? pathRules = null,
+        string? alwaysDenyNames = null)
     {
         // A relative or empty folder would anchor the tools to whatever the current directory happens to be
         if (string.IsNullOrWhiteSpace(projectFolder) || !Path.IsPathFullyQualified(projectFolder))
@@ -196,19 +203,47 @@ public sealed class AgentToolRegistry
             throw new ArgumentException("The project folder must be a full path.", nameof(projectFolder));
         }
 
-        // The folder is granted without a trailing separator, and its own data folder and project files are denied
+        // The folder is granted without a trailing separator, and its own data folder and project files are denied; the
+        // names that the user denies everywhere come with every grant
         var folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(projectFolder));
-        var grant = PathRule.ReadWrite(folder, [ProjectDocument.DataFolderName, ProjectFilePattern]);
-        if (!readAnywhere)
+        var always = SettingsSubsystem.PathAccessRule.SplitNames(alwaysDenyNames);
+        var grants = new List<PathRule> { PathRule.ReadWrite(folder, [ProjectDocument.DataFolderName, ProjectFilePattern, .. always]) };
+
+        // A folder that the user adds: credentials stay denied there too, and a rule that is not a usable full path is skipped
+        foreach (var rule in pathRules ?? [])
         {
-            return new PathPolicy(folder, [grant], limits ?? ToolLimits.Default);
+            if (string.IsNullOrWhiteSpace(rule.Folder) || !Path.IsPathFullyQualified(rule.Folder))
+            {
+                continue;
+            }
+
+            var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(rule.Folder));
+
+            // The project grant already covers a folder inside the project, and a second grant could not narrow it
+            if (root.Equals(folder, StringComparison.OrdinalIgnoreCase)
+                || root.StartsWith(folder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+                || root.StartsWith(folder + Path.AltDirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            string[] deny =
+            [
+                ProjectDocument.DataFolderName, ProjectFilePattern, .. CredentialPatterns, .. always,
+                .. SettingsSubsystem.PathAccessRule.SplitNames(rule.DenyNames),
+            ];
+            grants.Add(rule.CanWrite ? PathRule.ReadWrite(root, deny) : PathRule.ReadOnly(root, deny));
         }
 
-        // The user opted in: everything else may be read, and nothing but the project may be written
-        var everywhere = PathRule.Unrestricted(
-            AccessLevel.ReadOnly,
-            [ProjectDocument.DataFolderName, ProjectFilePattern, .. CredentialPatterns]);
-        return new PathPolicy(folder, [grant, everywhere], limits ?? ToolLimits.Default);
+        // The user opted in: everything else may be read, and nothing but the project and the added folders may be written
+        if (readAnywhere)
+        {
+            grants.Add(PathRule.Unrestricted(
+                AccessLevel.ReadOnly,
+                [ProjectDocument.DataFolderName, ProjectFilePattern, .. CredentialPatterns, .. always]));
+        }
+
+        return new PathPolicy(folder, grants, limits ?? ToolLimits.Default);
     }
 
     /// <summary>
@@ -238,7 +273,7 @@ public sealed class AgentToolRegistry
         }
 
         // The policy comes first, because every pack is given the same one
-        var policy = CreatePolicy(context.ProjectFolder, _limits, context.ReadAnywhere);
+        var policy = CreatePolicy(context.ProjectFolder, _limits, context.ReadAnywhere, context.PathRules, context.AlwaysDenyNames);
 
         // The packs, in order: the built-in packs, then the packs of the project, then the optional ones by identifier
         var packs = new List<IToolPack>

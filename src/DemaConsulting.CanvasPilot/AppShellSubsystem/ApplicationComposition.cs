@@ -537,7 +537,7 @@ public sealed class ApplicationComposition : IDisposable
         // once the window attaches itself; the page asks the shell when the user asks to browse
         IReadOnlyList<ISettingsPage> pages = settingsPages ??
         [
-            new AiProviderSettingsPageViewModel(readiness, modelSource, modelPuller: modelPuller),
+            new AiProviderSettingsPageViewModel(readiness, modelSource, modelPuller: modelPuller, folderPicker: () => pickerOwner?.FolderPicker),
             new SpeechSettingsPageViewModel(audioDevices, speechModels),
             new StyleSettingsPageViewModel(styleCatalog, () => pickerOwner?.FolderPicker),
             new AppearanceSettingsPageViewModel(),
@@ -775,7 +775,10 @@ public sealed class ApplicationComposition : IDisposable
                 _explorer.Refresh();
                 if (_explorer.FolderPath is { } folder)
                 {
-                    _explorer.SelectFile(Path.GetFullPath(Path.Combine(folder, e.RelativePath)));
+                    // A file outside the project is reported by its full path.
+                    _explorer.SelectFile(Path.GetFullPath(Path.IsPathRooted(e.RelativePath)
+                        ? e.RelativePath
+                        : Path.Join(folder, e.RelativePath)));
                 }
             });
         }

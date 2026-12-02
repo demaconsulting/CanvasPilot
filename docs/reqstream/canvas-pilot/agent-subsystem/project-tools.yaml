@@ -56,6 +56,7 @@ sections:
                   - ProjectPathGuard_TryResolveUnder_PathsOutsideTheFolder_AreRefused
                   - ProjectPathGuard_TryResolve_ReadAnywhere_AllowsReadingOutsideOnly
                   - ProjectPathGuard_TryResolve_ReadAnywhere_LinkToCredentialFile_IsRefused
+                  - ProjectPathGuard_TryResolve_PathRules_AllowTheFolderByItsAccessAndDenyNames
               - id: CanvasPilot-ProjectTools-RefuseDisguisedNames
                 title: >-
                   The ProjectTools shall refuse a name in a path that means something other than the file it seems to name:

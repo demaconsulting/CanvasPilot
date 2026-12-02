@@ -198,6 +198,69 @@
           <TextBlock Classes="hint"
                      AutomationProperties.AutomationId="AiReadAnywhereNote"
                      Text="Off: the copilot reads only the project and the style kit in use. On: it can also list and read any file you can, such as a document in another folder, and what it reads is sent to the AI provider. It never writes outside the project, and it never reads credential files such as .ssh folders, .env files, and keys (*.pem, *.key)." />
+
+          <TextBlock Classes="label" Text="Folders the copilot may also use" Margin="0,8,0,0" />
+          <TextBlock Classes="hint"
+                     AutomationProperties.AutomationId="AiPathRulesNote"
+                     Text="Each folder and everything below it can be read, and written if you allow it. Credential files are never used. Names to refuse are separated by commas and may hold * and ?, for example: secrets, *.bak." />
+          <ItemsControl AutomationProperties.AutomationId="AiPathRulesList"
+                        ItemsSource="{Binding PathRules}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PathRuleItem">
+                <StackPanel Spacing="4" Margin="0,4">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Grid.Column="0"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding Folder}"
+                               Text="{Binding Folder}" />
+                    <Button Grid.Column="1"
+                            Theme="{DynamicResource SecondaryButton}"
+                            AutomationProperties.AutomationId="AiPathRuleRemoveButton"
+                            AutomationProperties.Name="Remove folder"
+                            Content="Remove"
+                            CommandParameter="{Binding}"
+                            Command="{Binding $parent[UserControl].((vm:AiProviderSettingsPageViewModel)DataContext).RemovePathRuleCommand}" />
+                  </Grid>
+                  <CheckBox AutomationProperties.AutomationId="AiPathRuleWriteCheckBox"
+                            AutomationProperties.Name="Also allow writing in this folder"
+                            Content="Also allow writing in this folder"
+                            IsChecked="{Binding CanWrite}" />
+                  <TextBox AutomationProperties.AutomationId="AiPathRuleDenyTextBox"
+                           AutomationProperties.Name="Names to refuse in this folder"
+                           PlaceholderText="Names to refuse in this folder (optional)"
+                           Text="{Binding DenyNames}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <TextBox Grid.Column="0"
+                     AutomationProperties.AutomationId="AiNewPathRuleTextBox"
+                     AutomationProperties.Name="Folder to add"
+                     PlaceholderText="Full path of a folder to add"
+                     Text="{Binding NewPathRuleFolder}" />
+            <Button Grid.Column="1"
+                    Theme="{DynamicResource SecondaryButton}"
+                    AutomationProperties.AutomationId="AiAddPathRuleButton"
+                    Content="Add"
+                    Command="{Binding AddPathRuleCommand}" />
+            <Button Grid.Column="2"
+                    Theme="{DynamicResource SecondaryButton}"
+                    AutomationProperties.AutomationId="AiBrowsePathRuleButton"
+                    Content="Browse..."
+                    Command="{Binding BrowsePathRuleFolderCommand}" />
+          </Grid>
+          <TextBlock Classes="error"
+                     AutomationProperties.AutomationId="AiNewPathRuleError"
+                     IsVisible="{Binding NewPathRuleError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                     Text="{Binding NewPathRuleError}" />
+
+          <TextBlock Classes="label" Text="Names the copilot may never use in any folder" Margin="0,8,0,0" />
+          <TextBox AutomationProperties.AutomationId="AiAlwaysDenyTextBox"
+                   AutomationProperties.Name="Names the copilot may never use in any folder"
+                   PlaceholderText="For example: secrets, *.bak (optional)"
+                   Text="{Binding AlwaysDenyNames}" />
         </StackPanel>
       </Border>
 

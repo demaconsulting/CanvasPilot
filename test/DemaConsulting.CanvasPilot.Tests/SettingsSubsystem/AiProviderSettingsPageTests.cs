@@ -28,6 +28,45 @@ namespace DemaConsulting.CanvasPilot.Tests;
 public sealed class AiProviderSettingsPageTests
 {
     /// <summary>
+    ///     Test that folder rules are loaded, that a typed or chosen folder is added once and only as a full path, that a
+    ///     rule is edited and removed, and that the rules and the names denied everywhere are applied.
+    /// </summary>
+    /// <returns>A task that completes when the test is done.</returns>
+    [Fact]
+    public async Task AiProviderSettingsPageViewModel_PathRules_AddEditRemoveAndApply()
+    {
+        // Arrange: a page with one stored rule and a folder picker that chooses a folder
+        var reference = Path.Combine(Path.GetTempPath(), "reference");
+        var chosen = Path.Combine(Path.GetTempPath(), "chosen");
+        var page = new AiProviderSettingsPageViewModel(folderPicker: () => new ChoosingPicker(chosen));
+        page.Load(new AppSettings { AiProvider = new AiProviderSettings { PathRules = [new PathAccessRule(reference, false, "secrets")], AlwaysDenyNames = "drafts" } });
+
+        // Act / Assert: the rule is loaded, and a relative folder, a repeated folder, and an empty text cannot be added
+        Assert.Equal(reference, Assert.Single(page.PathRules).Folder);
+        Assert.Equal("drafts", page.AlwaysDenyNames);
+        page.NewPathRuleFolder = "relative";
+        Assert.NotNull(page.NewPathRuleError);
+        Assert.False(page.AddPathRuleCommand.CanExecute(null));
+        page.NewPathRuleFolder = reference + Path.DirectorySeparatorChar;
+        Assert.NotNull(page.NewPathRuleError);
+        Assert.False(page.AddPathRuleCommand.CanExecute(null));
+        page.NewPathRuleFolder = string.Empty;
+        Assert.False(page.AddPathRuleCommand.CanExecute(null));
+
+        // A browsed folder is added for reading, and may then be changed to write
+        await page.BrowsePathRuleFolderCommand.ExecuteAsync(null);
+        Assert.Equal(2, page.PathRules.Count);
+        Assert.False(page.PathRules[1].CanWrite);
+        page.PathRules[1].CanWrite = true;
+        page.PathRules[1].DenyNames = " *.bak ";
+        page.RemovePathRuleCommand.Execute(page.PathRules[0]);
+
+        // Assert: what is applied is what is left
+        var applied = page.Apply(new AppSettings()).AiProvider;
+        Assert.Equal([new PathAccessRule(chosen, true, "*.bak")], applied.PathRules);
+        Assert.Equal("drafts", applied.AlwaysDenyNames);
+    }
+    /// <summary>
     ///     Test that loading default settings shows the documented defaults, with unrestricted agent tools off.
     /// </summary>
     [Fact]
@@ -79,7 +118,8 @@ public sealed class AiProviderSettingsPageTests
         var applied = page.Apply(new AppSettings());
 
         // Assert: every value was carried over
-        Assert.Equal(settings.AiProvider, applied.AiProvider);
+        Assert.Equal(settings.AiProvider with { PathRules = [] }, applied.AiProvider with { PathRules = [] });
+        Assert.Equal(settings.AiProvider.PathRules, applied.AiProvider.PathRules);
     }
 
     /// <summary>
@@ -652,6 +692,16 @@ public sealed class AiProviderSettingsPageTests
         // Assert: the results follow the settings and compare by value
         Assert.Equal(new ProviderCheckResult(false, "Too small."), small);
         Assert.Equal(new ProviderCheckResult(true, "Fine."), normal);
+    }
+
+    /// <summary>
+    ///     A folder picker that always chooses one folder.
+    /// </summary>
+    /// <param name="folder">The folder to choose.</param>
+    private sealed class ChoosingPicker(string folder) : DemaConsulting.CanvasPilot.ProjectSubsystem.IFolderPicker
+    {
+        /// <inheritdoc />
+        public Task<string?> PickFolderAsync(string? initialFolder) => Task.FromResult<string?>(folder);
     }
 
     /// <summary>

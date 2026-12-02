@@ -222,8 +222,8 @@ relative picture of the listed project is kept. This scenario is tested by
 `SettingsService_Load_RecentProjectPicture_KeepsOnlyListedProjectsAndRelativePaths`.
 
 **SettingsService_SaveLoad_AllSettings_RoundTrips**: Settings with a value in every field, including the choice to read
-anywhere, are saved and loaded by a new service; every value is the same. This scenario is tested by
-`SettingsService_SaveLoad_AllSettings_RoundTrips`.
+anywhere, the folder rules, and the names denied everywhere, are saved and loaded by a new service; every value is the
+same. This scenario is tested by `SettingsService_SaveLoad_AllSettings_RoundTrips`.
 
 **SettingsService_Load_MissingFile_ReturnsDefaults**: A folder without a settings file gives the defaults, in which the
 choice to read anywhere is off. This scenario is tested by `SettingsService_Load_MissingFile_ReturnsDefaults`.

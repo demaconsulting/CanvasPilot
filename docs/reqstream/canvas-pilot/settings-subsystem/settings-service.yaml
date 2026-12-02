@@ -249,3 +249,14 @@ sections:
                 tests:
                   - SettingsService_SaveLoad_AllSettings_RoundTrips
                   - SettingsService_Load_MissingFile_ReturnsDefaults
+
+              - id: CanvasPilot-SettingsService-KeepFolderRules
+                title: >-
+                  The SettingsService shall store with the AI provider settings the folder rules and the names denied
+                  everywhere, read them back, and read a file that does not have them as none.
+                justification: |
+                  The rules must be what the user left them at the next start, and files written by earlier versions
+                  must give the safe default, which is no folder beyond the project.
+                tests:
+                  - SettingsService_SaveLoad_AllSettings_RoundTrips
+                  - SettingsService_Load_MissingFile_ReturnsDefaults

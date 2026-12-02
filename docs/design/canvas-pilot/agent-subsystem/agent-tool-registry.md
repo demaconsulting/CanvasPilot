@@ -101,6 +101,16 @@ folder, the project files, and the names in `CredentialPatterns` (`.ssh`, `.aws`
 like), so credentials stay out of reach whatever the user allows. `CreateTools` passes the flag from the
 `AgentToolContext`.
 
+#### Configured Folders
+
+`CreatePolicy` also takes the folder rules and the names denied everywhere. Each rule whose folder is a full path adds a
+read-only or read-and-write grant for that folder. It denies the data folder, the project files, `CredentialPatterns`,
+the names denied everywhere, and the names of the rule. The names denied everywhere are also denied in the project
+grant. A rule whose folder is not a full path, or is the project or inside it, is skipped, because the project grant
+already covers it and cannot be narrowed. Names are split on commas, semicolons, and line breaks by
+`PathAccessRule.SplitNames`, which drops names that hold a path separator or a colon, because a deny pattern matches one
+name of a path.
+
 #### Error Handling
 
 Building the tools can fail, and the failure is an exception with a message that names the cause, because a wrong set of

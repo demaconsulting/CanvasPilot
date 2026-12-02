@@ -127,6 +127,11 @@ says which name and suggests a path such as `drawings/cover.svg`.
 A refusal is a sentence for the model that names the reason and not an absolute path of the user's computer; it never
 throws. The check cannot close the gap between the check and the use (a link made in between).
 
+A path outside the project that the policy granted (reading anywhere, or a configured folder) goes to `ValidateOutside`
+instead of steps 1 to 3. It refuses network and device paths, a link whose target has a protected or credential name,
+a link inside an allowed folder whose target the policy does not allow for the same use, and, for writing, any name that
+starts with a dot. The listing leaves out names that the policy does not allow for reading.
+
 #### render_image in Detail
 
 **How the picture is made (verified).** `IImageRenderService.RenderAsync(file, root, token)` draws in memory and returns
