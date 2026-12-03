@@ -261,7 +261,8 @@ steps are in the verification of the unit or subsystem named at each check.
     Copilot CLI by step 10, and steps 2 to 4 need a machine in another state).* Choose GitHub Copilot and use **Check
     connection**, the banner, and a conversation. (Verification of the `Agent` subsystem and of the `CopilotCliLocator`,
     `CopilotRuntimeStarter`, `AgentReadiness`, and `AgentProviderFactory` units.)
-    1. With the latest Copilot CLI installed through winget and signed in (run
+    1. With the Copilot CLI of the winget package `GitHub.Copilot` at a version that passes the version check of
+       `CopilotCliLocator` (the latest release), and that Copilot CLI signed in (run
        `copilot`, then type `/login`), or `gh auth login` done, or one of `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`,
        `GITHUB_TOKEN` set: the check ends with "GitHub Copilot CLI {version} is ready." followed by "Signed in as
        {login} on {host} ({kind of sign-in})." (for example "(Copilot CLI sign-in)" for the sign-in of the CLI, "(token
@@ -276,8 +277,8 @@ steps are in the verification of the unit or subsystem named at each check.
        the settings): the "not found" sentence ends with "Only the VS Code copilot shim was found at ...". With the path
        of the real `copilot.exe` in the settings the CLI is found. With the path of the shim in the settings the choice
        is accepted as the user's own and only its version is checked.
-    4. With a CLI older than the minimum version: the "older than {minimum}" sentence with
-       `winget upgrade GitHub.Copilot`.
+    4. With a Copilot CLI older than the supported minimum (`CopilotCliLocator.MinimumCliVersion`): the sentence
+       "Copilot CLI {version} is older than {minimum}." with `winget upgrade GitHub.Copilot`.
     5. The installed MSI holds no file whose name starts with `copilot` and no `runtime.node` anywhere in the install
        folder, the size of `CanvasPilot.exe` is within the range that `Copilot_RuntimeNotPublished` asserts (about 125
        MB), and the banner is clear on a machine that is signed in. (This repeats part of check 6.)
@@ -332,11 +333,11 @@ steps are in the verification of the unit or subsystem named at each check.
           reached in this run.
     7. *Packaging (final build).* On 2026-11-22 the win-x64 single-file publish of this change was made as the pipeline
        does (`dotnet publish` with `--runtime win-x64 --self-contained true --property:PublishSingleFile=true`, then the
-       `.pdb` and `.xml` files removed) and the MSI was built from it with the WiX project (local build version). The
-       published folder holds 19 files (`CanvasPilot.exe`, six native libraries for graphics, text shaping, speech and
-       audio, and the three style kits with four files each) and no file whose name starts with `copilot` or
+       `.pdb` and `.xml` files removed) and the MSI was built from it with the WiX project (with a placeholder version
+       number). The published folder holds 19 files (`CanvasPilot.exe`, six native libraries for graphics, text shaping,
+       speech and audio, and the three style kits with four files each) and no file whose name starts with `copilot` or
        `libcopilot`, no `runtime.node`, and no `.copilot-explicit-cli`. `CanvasPilot.exe` is 131,489,762 bytes (125.4
-       MB; 131.3 MB with the AgentKit beta before it). The MSI is 58,281,984 bytes (55.6 MB; 55.5 MB with that earlier
+       MB; 131.3 MB with the previous AgentKit beta). The MSI is 58,281,984 bytes (55.6 MB; 55.5 MB with the previous
        beta), and its file table lists 19 files (the executable, the six libraries, and the twelve style kit files) and
        none of those names. `dotnet fileassert installer` passed all four assertions (`WiX_MsiPackage`,
        `Speech_NativeRuntimePublished`, `Copilot_RuntimeNotPublished`, and `StyleKits_BuiltInPublished`). The build
@@ -429,8 +430,8 @@ steps are in the verification of the unit or subsystem named at each check.
 
 **Date and environment.** 2026-11-23. A real Copilot turn through the composed application (real `AgentService`,
 `AgentProviderFactory`, and Copilot runtime, with the renderer, the preview, and the chat panel), on the Copilot CLI
-installed on the development machine and the AgentKit and Copilot SDK versions referenced by the project file. Sign-in
-was the existing Copilot CLI login on a ghe.com data-residency account (GitHub Enterprise Cloud). Model
+installed on the development machine and the AgentKit and Copilot SDK versions that the project file referenced on that
+date. Sign-in was the existing Copilot CLI login on a ghe.com data-residency account (GitHub Enterprise Cloud). Model
 `claude-opus-5.5`, reasoning effort `high`. One run of each scenario (a) to (c); all three passed. Scenario (d) is
 recorded after them.
 

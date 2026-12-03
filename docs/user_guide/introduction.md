@@ -691,9 +691,10 @@ real models has to be done by a person before a release (see the verification of
 ## Setting Up GitHub Copilot
 
 **GitHub Copilot runs through the GitHub Copilot command-line tool (the Copilot CLI) that you installed.** CanvasPilot
-never ships or downloads that tool. Install the latest Copilot CLI; CanvasPilot reports an error if it is too old.
-CanvasPilot finds the CLI automatically (for
-example a `winget install GitHub.Copilot` installation) or which you choose in Settings. CanvasPilot starts one Copilot
+never ships or downloads that tool. Install the latest Copilot CLI. If the installed CLI is too old, CanvasPilot reports
+its version together with the minimum that CanvasPilot supports: "Copilot CLI {version} is older than {minimum}. Run
+`winget upgrade GitHub.Copilot`." CanvasPilot finds the CLI automatically (for example a `winget install GitHub.Copilot`
+installation), or uses the one that you choose in Settings. CanvasPilot starts one Copilot
 runtime when it is first needed, and the **Check connection** button and the chat share it.
 
 **Signing in.** CanvasPilot has no token field and no sign-in screen. The Copilot runtime signs in by itself, from the

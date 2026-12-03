@@ -52,7 +52,7 @@ empty, and `null`). The first five give their three numbers and the others give 
 
 **CopilotCliLocator_IsSupportedVersion_Versions_AcceptsOnlyTheMinimumAndNewer**: Versions below the minimum (older
 patch releases and an older major version) are too old; the minimum and later patch, minor, and major versions are
-accepted; the minimum constant is the documented minimum. This scenario is tested
+accepted; the minimum constant has the value that the test expects. This scenario is tested
 by `CopilotCliLocator_IsSupportedVersion_Versions_AcceptsOnlyTheMinimumAndNewer`.
 
 **CopilotCliLocator_IsShimPath_Paths_MatchesTheShimFolderList**: Each of the four shim folder names, the start of the VS

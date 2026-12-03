@@ -116,8 +116,8 @@ text and no agents; the second ask starts and answers started with the runtime. 
 
 **CopilotRuntimeStarter_StartAsync_LibraryFailure_BecomesTheMatchingStatusAndSentence**: Five messages of the library,
 each thrown by the start function: "not signed in" (with no numbered findings) gives `NotSignedIn` and the sign-in
-sentence alone; a message that names an old CLI version "which
-is too old" and "protocol version mismatch" give `CliTooOld` with the message of the library; a message that the starter
+sentence alone; a message that names the version of the CLI and says that it "is too old", and "protocol version
+mismatch", give `CliTooOld` with the message of the library; a message that the starter
 does not recognize gives `Failed` with the message; a blank message gives `Failed` with the sentence to try again. No
 runtime is handed out in any case. This scenario is tested by
 `CopilotRuntimeStarter_StartAsync_LibraryFailure_BecomesTheMatchingStatusAndSentence`.
