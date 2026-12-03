@@ -59,6 +59,6 @@ the process is.
 the total size of an answer, and a piece of reasoning are read from the JSON that the runtime writes.
 
 **Expected**: Each is the typed event of its kind, with the multiplier, reasoning tokens, and model; the id of the call,
-the name of the tool, and the piece; and the total size that were written.
+the name of the tool, and the piece; the total size; and the piece and the id of the reasoning block that were written.
 
 **Requirement coverage**: `CanvasPilot-OTS-CopilotSdk-ReadUsageAndProgressEvents`.

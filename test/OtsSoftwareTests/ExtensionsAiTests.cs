@@ -180,13 +180,16 @@ public class ExtensionsAiTests
             new EchoFunction()
         ];
 
-        // Act: read them as functions and run the class with an argument
+        // Act: read them as functions and run each with an argument, as the host does
         var functions = tools.OfType<AIFunction>().ToArray();
+        var upper = await functions[0].InvokeAsync(
+            new AIFunctionArguments { ["text"] = JsonDocument.Parse("\"hi\"").RootElement },
+            TestContext.Current.CancellationToken);
         var result = await functions[1].InvokeAsync(
             new AIFunctionArguments { ["text"] = "hi" },
             TestContext.Current.CancellationToken);
 
-        // Assert: each gives its name, description, and an object schema with its parameter, and the class ran
+        // Assert: each gives its name, description, and an object schema with its parameter, and each ran
         Assert.Equal(["demo_upper", "demo_echo"], functions.Select(function => function.Name));
         Assert.Equal(["Makes the text upper case.", "Echoes the text."], functions.Select(function => function.Description));
         Assert.All(functions, function =>
@@ -194,6 +197,7 @@ public class ExtensionsAiTests
             Assert.Equal("object", function.JsonSchema.GetProperty("type").GetString());
             Assert.True(function.JsonSchema.GetProperty("properties").TryGetProperty("text", out _));
         });
+        Assert.Equal("HI", ((JsonElement)upper!).GetString());
         Assert.Equal("echo hi", result?.ToString());
     }
 

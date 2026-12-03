@@ -267,7 +267,8 @@ public class AvaloniaTests
         var matched = new ContentControl { Content = model };
         var other = new ContentControl { Content = "plain text" };
         var window = new Window { Width = 300, Height = 200, Content = new StackPanel { Children = { matched, other } } };
-        window.DataTemplates.Add(new ViewForModel());
+        var template = new ViewForModel();
+        window.DataTemplates.Add(template);
         window.Show();
         window.UpdateLayout();
 
@@ -280,7 +281,9 @@ public class AvaloniaTests
         Assert.Equal("view", view.Name);
         Assert.Same(model, view.DataContext);
         Assert.Equal("preview", view.Text);
+        Assert.NotNull(otherShown);
         Assert.False(otherShown is TextBlock { Name: "view" });
+        Assert.Equal(1, template.Built);
 
         window.Close();
     }
@@ -343,8 +346,10 @@ public class AvaloniaTests
         Assert.Equal(Enumerable.Range(1, 24).Select(index => $"F{index}"), functions);
         Assert.All(letters.Concat(digits).Concat(functions).Concat(others), name =>
         {
-            Assert.True(Enum.TryParse<Key>(name.ToLowerInvariant(), ignoreCase: true, out var key), name);
-            Assert.Equal(name, key.ToString());
+            Assert.True(Enum.TryParse<Key>(name.ToLowerInvariant(), ignoreCase: true, out var lower), name);
+            Assert.True(Enum.TryParse<Key>(name.ToUpperInvariant(), ignoreCase: true, out var upper), name);
+            Assert.Equal(name, lower.ToString());
+            Assert.Equal(lower, upper);
         });
 
         // Assert: the four modifiers are separate flags that combine
@@ -362,9 +367,15 @@ public class AvaloniaTests
     /// </summary>
     private sealed class ViewForModel : IDataTemplate
     {
+        /// <summary>
+        ///     Gets the number of views that the template built.
+        /// </summary>
+        public int Built { get; private set; }
+
         /// <inheritdoc />
         public Control? Build(object? param)
         {
+            Built++;
             var view = new TextBlock { Name = "view" };
             view.Bind(TextBlock.TextProperty, new Binding(nameof(BoundModel.Caption)));
             return view;

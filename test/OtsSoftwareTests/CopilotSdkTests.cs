@@ -144,6 +144,8 @@ public class CopilotSdkTests
         Assert.Equal("project_write", toolData.ToolName);
         Assert.Equal("{\"path\":", toolData.InputDelta);
         Assert.Equal(42, Assert.IsType<AssistantStreamingDeltaEvent>(streaming).Data.TotalResponseSizeBytes);
-        Assert.IsType<AssistantReasoningDeltaEvent>(reasoning);
+        var reasoningData = Assert.IsType<AssistantReasoningDeltaEvent>(reasoning).Data;
+        Assert.Equal("hmm", reasoningData.DeltaContent);
+        Assert.Equal("r-1", reasoningData.ReasoningId);
     }
 }

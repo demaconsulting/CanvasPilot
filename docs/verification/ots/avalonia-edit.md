@@ -110,9 +110,9 @@ path as text is dropped on it.
 #### AvaloniaEdit_FluentTheme_IncludedByTheApplication_GivesTheEditorItsTemplate
 
 **Scenario**: The Fluent theme of the control is loaded from the address that `App.axaml` includes it from, the theme of
-the editor is looked up in it, and an editor is shown in the application.
+the editor is looked up in it, an editor with the text `text` is shown in the application, and `s` is typed at its end.
 
 **Expected**: The theme holds a control theme for the editor, and the shown editor has its text area and text view in
-its visual tree with valid lines.
+its visual tree with valid lines, its line of text is drawn, and its text becomes `texts`.
 
 **Requirement coverage**: `CanvasPilot-OTS-AvaloniaEdit-ProvideFluentTheme`.

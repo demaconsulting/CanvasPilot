@@ -94,7 +94,7 @@ with the file's name, and it returns a bitmap of 3 x 2 pixels.
 holds such a view model and another holds plain text.
 
 **Expected**: The first control shows the view that the template built, with the view model as its data context and its
-bound text; the second control does not show that view.
+bound text; the second control shows its text but not that view, and the template built one view only.
 
 **Requirement coverage**: `CanvasPilot-OTS-Avalonia-ShowViewThroughDataTemplate`.
 
@@ -110,8 +110,8 @@ and the theme variant of the application is set to dark and then to light.
 #### Avalonia_Key_NamesAndRuns_ReadBackAndRunWithoutAGap
 
 **Scenario**: The letter keys A to Z, the digit keys D0 to D9, and the function keys F1 to F24 are named by counting
-from the first key of each run, every name and the names of a few other keys are read back in lower case, and the four
-modifiers are compared.
+from the first key of each run, every name and the names of a few other keys are read back in lower and in upper case,
+and the four modifiers are compared.
 
 **Expected**: Each run has the expected names without a gap, every name reads back to the key it came from, and Ctrl,
 Alt, Shift, and the Windows key are four separate flags that combine.

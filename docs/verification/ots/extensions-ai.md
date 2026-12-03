@@ -70,9 +70,9 @@ picture in that order.
 #### ExtensionsAi_AIFunction_DelegateAndClass_GiveNameDescriptionAndSchemaToTheHost
 
 **Scenario**: A function made from a delegate and a function that is a class of its own are held as tools, read as
-functions, and the class is run with an argument.
+functions, and each is run with an argument.
 
-**Expected**: Each gives its name, its description, and an object schema with its parameter, and the class returns its
-answer for the argument.
+**Expected**: Each gives its name, its description, and an object schema with its parameter, and each returns its answer
+for the argument.
 
 **Requirement coverage**: `CanvasPilot-OTS-ExtensionsAi-DescribeFunctionsToHosts`.

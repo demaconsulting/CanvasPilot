@@ -60,17 +60,23 @@ public class AvaloniaEditTests
         // Arrange: the Fluent theme of the control at its address
         var theme = new StyleInclude((Uri?)null) { Source = new Uri("avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml") };
 
-        // Act: look up the theme of the editor, and show an editor
+        // Act: look up the theme of the editor, show an editor, and type at the end of its text
         var found = theme.TryGetResource(typeof(TextEditor), ThemeVariant.Default, out var editorTheme);
         var (window, editor) = Show("text");
         var parts = editor.GetVisualDescendants().ToList();
+        var drawn = editor.TextArea.TextView.VisualLines.Select(line => line.FirstDocumentLine.LineNumber).ToList();
+        editor.CaretOffset = editor.Document.TextLength;
+        window.KeyTextInput("s");
 
-        // Assert: the theme holds the look of the editor, and the shown editor has its text area and text view
+        // Assert: the theme holds the look of the editor, and the shown editor has its text area and text view, which
+        // draw its line of text and take the typed character
         Assert.True(found);
         Assert.IsType<ControlTheme>(editorTheme);
         Assert.Contains(editor.TextArea, parts);
         Assert.Contains(editor.TextArea.TextView, parts);
         Assert.True(editor.TextArea.TextView.VisualLinesValid);
+        Assert.Equal([1], drawn);
+        Assert.Equal("texts", editor.Text);
 
         window.Close();
     }
