@@ -6,14 +6,16 @@ this OTS item are defined in the Microsoft Agent Framework OTS Software Requirem
 ### Required Functionality
 
 The Agent Framework agent streams the pieces of an answer in order, keeps the conversation of a session and starts a new
-session without it, and stops a streamed turn with an operation-cancelled exception when its token is cancelled. The
-chat of the application relies on each of these behaviors, so each has a requirement and a test.
+session without it, stops a streamed turn with an operation-cancelled exception when its token is cancelled, and runs an
+agent that another library implements through the same calls. The chat of the application relies on each of these
+behaviors, so each has a requirement and a test.
 
 ### Verification Approach
 
 The framework has no self-validation mode. It is verified by tests in `test/OtsSoftwareTests/AgentFrameworkTests.cs`
-that run an agent, built the way the Agent subsystem builds it, over a scripted chat client that plays the model. No
-language model is used. The tests are run again before a version upgrade is accepted.
+that run an agent, built the way the Agent subsystem builds it, over a scripted chat client that plays the model, and an
+agent of its own derived from the agent type of the framework. No language model is used. The tests are run again before
+a version upgrade is accepted.
 
 ### Test Scenarios
 
@@ -42,3 +44,13 @@ holds only its own question.
 **Expected**: The stream ends with an operation-cancelled exception before all of the pieces were delivered.
 
 **Requirement coverage**: `CanvasPilot-OTS-AgentFramework-StopOnCancellation`.
+
+#### AgentFramework_AIAgent_DerivedAgent_RunsThroughTheCommonCalls
+
+**Scenario**: An agent that is a class of its own, held as the agent type of the framework, makes a session and runs one
+streamed turn with a message on it.
+
+**Expected**: The session is the agent's own, the agent got the message and the session, and its two updates came in
+order.
+
+**Requirement coverage**: `CanvasPilot-OTS-AgentFramework-RunAgentsOfOtherLibraries`.

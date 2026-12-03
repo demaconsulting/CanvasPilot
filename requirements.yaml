@@ -113,6 +113,7 @@ includes:
   - docs/reqstream/ots/copilot-sdk.yaml
   - docs/reqstream/ots/agent-framework.yaml
   - docs/reqstream/ots/extensions-ai.yaml
+  - docs/reqstream/ots/extensions-logging.yaml
   - docs/reqstream/ots/ollamasharp.yaml
   - docs/reqstream/ots/wix.yaml
   - docs/reqstream/ots/tools/buildmark.yaml

@@ -9,7 +9,9 @@ CanvasPilot does not start the Copilot SDK itself: the runtime of AgentKit, whic
 Copilot CLI that the user installed at an explicit path. The facts on which that rests are verified at the level of the
 SDK: an explicit CLI path on a connection is honored and named in its error, the CLI path is read from the connection's
 own environment and not from the host process, and the oldest CLI version that AgentKit runs is not above the minimum
-that CanvasPilot documents and checks.
+that CanvasPilot documents and checks. The event mapper of CanvasPilot reads the usage and progress events of the
+runtime, so the SDK is also verified to read those events, as the runtime writes them, into typed events with their
+values.
 
 ### Verification Approach
 
@@ -50,3 +52,13 @@ Copilot runtime, on a machine that may have `COPILOT_CLI_PATH` set.
 the process is.
 
 **Requirement coverage**: `CanvasPilot-OTS-CopilotSdk-ReadCliPathFromConnectionEnvironment`.
+
+#### CopilotSdk_SessionEvent_FromJson_ReadsUsageAndProgressEvents
+
+**Scenario**: A usage event with a multiplier, reasoning tokens, and a model, a piece of the arguments of a tool call,
+the total size of an answer, and a piece of reasoning are read from the JSON that the runtime writes.
+
+**Expected**: Each is the typed event of its kind, with the multiplier, reasoning tokens, and model; the id of the call,
+the name of the tool, and the piece; the total size; and the piece and the id of the reasoning block that were written.
+
+**Requirement coverage**: `CanvasPilot-OTS-CopilotSdk-ReadUsageAndProgressEvents`.

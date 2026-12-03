@@ -14,6 +14,8 @@ common abstraction over the Copilot and Ollama providers. It is a third-party li
 
 - `AIAgent` and the `ChatClientAgent` that AgentKit's chat client factory returns, with its function-invocation loop
   that runs the tools of a turn.
+- `AIAgent` as the common type of agents that other libraries implement: the Copilot package of AgentKit makes the
+  agent of GitHub Copilot as a class of its own, and the chat runs it with the same calls as the agent of Ollama.
 - `AgentSession`, created by the agent, which holds the conversation of one chat; a new session starts without the
   earlier turns.
 - `RunStreamingAsync`, which streams `AgentResponseUpdate` values whose contents are text, function calls, function

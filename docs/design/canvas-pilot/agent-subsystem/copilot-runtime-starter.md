@@ -177,7 +177,7 @@ data folder of the runtime is below the local data of the user, so the files of 
 `CopilotCliLocator` (its path and version arrive in the request; the unit does not call it), `AgentReadinessStatus` of
 the contract, `AgentService.GetCopilotDataDirectory` for the default folder, and DemaConsulting.AgentKit
 (`CopilotRuntime`, `CopilotRuntimeOptions`, `CopilotRuntimeSource`, `CopilotAgentFactory`), the Microsoft Agent
-Framework (`AIAgent`), and Microsoft.Extensions.AI (`AIFunction`) with its logger abstractions (`ILogger`).
+Framework (`AIAgent`), Microsoft.Extensions.AI (`AIFunction`), and Microsoft.Extensions.Logging (`ILogger`).
 
 #### Callers
 

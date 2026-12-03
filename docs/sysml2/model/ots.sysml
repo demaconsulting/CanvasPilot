@@ -112,6 +112,16 @@ package OtsDependencies {
         }
     }
 
+    part def ExtensionsLogging {
+        doc /* Microsoft.Extensions.Logging.Abstractions NuGet dependency, which arrives transitively with the AI libraries and is published beside the application, that provides the logger interface of the Microsoft.Extensions.Logging namespace through which the Copilot runtime writes its log to a logger of the application. */
+
+        metadata info : SoftwareInfo {
+            designFiles = ("docs/design/ots/extensions-logging.md");
+            verificationFiles = ("docs/verification/ots/extensions-logging.md");
+            requirementFiles = ("docs/reqstream/ots/extensions-logging.yaml");
+        }
+    }
+
     part def OllamaSharp {
         doc /* OllamaSharp NuGet dependency, the client of the Ollama server that lists the installed models and streams chat answers with tool calls for the Ollama provider. */
 

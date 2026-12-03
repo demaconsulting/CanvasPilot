@@ -82,10 +82,11 @@ OTS items:
 - **DocDown**: integration and usage design (runtime libraries that read PDF and Office documents for the copilot).
 - **Speech**: integration and usage design (runtime library for audio devices, speech models, and speech recognition,
   and the native speech runtime that comes with it).
-- **AgentKit**, **Microsoft.Copilot.SDK**, **Microsoft Agent Framework**, **Microsoft.Extensions.AI**, and
-  **OllamaSharp**: integration and usage design of the libraries of the AI copilot (confined tools and agent factories,
-  the client of the Copilot CLI that AgentKit drives on the installed CLI and that is never bundled, agents and
-  streamed turns, tool, message, and picture types, and the client of the Ollama server).
+- **AgentKit**, **Microsoft.Copilot.SDK**, **Microsoft Agent Framework**, **Microsoft.Extensions.AI**,
+  **Microsoft.Extensions.Logging**, and **OllamaSharp**: integration and usage design of the libraries of the AI copilot
+  (confined tools and agent factories, the client of the Copilot CLI that AgentKit drives on the installed CLI and that
+  is never bundled, agents and streamed turns, tool, message, and picture types, the logger interface through which the
+  Copilot runtime writes its log, and the client of the Ollama server).
 - **WiX Toolset**: integration and usage design (builds the Windows installer package).
 - OTS tools that never ship: **xUnit** (test framework) and **BuildMark**, the **CanvasNet** tool, **FileAssert**,
   **LintMark**, **Pandoc**, **ReqStream**, **ReviewMark**, **SarifMark**, **SonarMark**, **SonarScanner**,
@@ -212,9 +213,9 @@ Verification is layered, and each layer is run by `build.ps1` and by the build p
   the system requirements, including startup on each platform.
 - **User interface tests** (`test/DemaConsulting.CanvasPilot.UiTests`) show the real views and view models in the
   Avalonia headless platform, so that menus, dialogs, and bindings are tested without a display.
-- **OTS tests** (`test/OtsSoftwareTests`) call the runtime OTS libraries (Avalonia, AvaloniaEdit,
-  CommunityToolkit.Mvvm, CanvasNet, Speech, AgentKit, Microsoft.Copilot.SDK, the Microsoft Agent Framework,
-  Microsoft.Extensions.AI, and OllamaSharp) the way the application does, and are the qualification evidence for
+- **OTS tests** (`test/OtsSoftwareTests`) call the runtime OTS libraries (Avalonia, AvaloniaEdit, CommunityToolkit.Mvvm,
+  CanvasNet, Speech, AgentKit, Microsoft.Copilot.SDK, the Microsoft Agent Framework, Microsoft.Extensions.AI,
+  Microsoft.Extensions.Logging, and OllamaSharp) the way the application does, and are the qualification evidence for
   libraries that have no self-validation mode.
 - **Document and package assertions** (FileAssert, `.fileassert.yaml`) check the generated documents, the rendered
   diagrams, and the MSI package.

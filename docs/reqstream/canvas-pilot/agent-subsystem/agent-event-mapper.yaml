@@ -51,6 +51,8 @@ sections:
                   A turn can take minutes, and the user has to see that it is alive and what it is doing. The content of a
                   drawing is the user's data and large, so only counts and the file name may leave the mapper, and a
                   stream of thousands of pieces must reach the screen as a few events.
+                children:
+                  - CanvasPilot-OTS-CopilotSdk-ReadUsageAndProgressEvents
                 tests:
                   - AgentEventMapper_Map_ToolCallDeltas_CountBytesAndFindThePathWithoutTheContent
                   - AgentEventMapper_Map_ToolCallDelta_CountsUtf8Bytes
@@ -170,6 +172,8 @@ sections:
                   What a message costs depends on the model multiplier, which the AI library has no field for; it travels
                   on the raw event of the runtime. Isolating the experimental member keeps a change of the SDK to one
                   method.
+                children:
+                  - CanvasPilot-OTS-CopilotSdk-ReadUsageAndProgressEvents
                 tests:
                   - AgentEventMapper_Map_UsageWithRawCopilotEvent_CarriesMultiplierReasoningAndModel
                   - AgentEventMapper_Map_UsageWithoutRawEvent_CarriesTokensOnly

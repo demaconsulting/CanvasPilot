@@ -68,6 +68,8 @@ sections:
                   starter shares it, so the factory asks it for every agent. The tools that the application builds are the
                   only ones that the copilot may call, so each agent is made with exactly that list. The place where the
                   runtime keeps its files is chosen by the agent service, so the factory only carries it to the starter.
+                children:
+                  - CanvasPilot-OTS-ExtensionsLogging-DeliverEntriesToApplicationLogger
                 tests:
                   - AgentProviderFactory_Create_Copilot_FakeStarter_MakesAgentsOnTheRuntimeThatBelongsToTheStarter
                   - AgentProviderFactory_Create_Copilot_ConcurrentRequestsAndDisposedFactory_StartOnceAndRefuse

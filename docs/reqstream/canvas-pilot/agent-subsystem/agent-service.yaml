@@ -75,6 +75,8 @@ sections:
                   is told what was said before. One bounded block keeps the cost of that fixed however long the history
                   is, and the newest turns matter most. Repeating it every turn would waste the context window, and
                   losing it to a failed first attempt would leave the model without it.
+                children:
+                  - CanvasPilot-OTS-ExtensionsAi-KeepMessageContentsInOrder
                 tests:
                   - AgentService_RunTurn_RestoredHistory_IsPrefixedOnceAsOneBoundedBlock
                   - AgentService_RunTurn_FirstTurnFailsBeforeAnswer_RestoredHistoryIsStillPending
@@ -133,6 +135,8 @@ sections:
                   People attach the log to bug reports, and the copilot works on the user's drawings and words. A log that
                   says what happened is useful, and one that says what was in it is a leak. The text of an exception may
                   hold a path or words, so only its type is logged; the user still gets the message in the chat.
+                children:
+                  - CanvasPilot-OTS-ExtensionsLogging-DeliverEntriesToApplicationLogger
                 tests:
                   - AgentService_Logging_TurnWithSentinelTexts_WritesMetadataOnly
                   - AgentService_Logging_ExceptionWhileMakingTheAgent_LogsTheTypeAndNotTheMessage

@@ -18,6 +18,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+using System.Runtime.CompilerServices;
+using System.Text.Json;
 using DemaConsulting.AgentKit.Agents.ChatClient;
 using DemaConsulting.AgentKit.Core;
 using Microsoft.Agents.AI;
@@ -122,6 +124,36 @@ public class AgentFrameworkTests
     }
 
     /// <summary>
+    ///     Test that an agent that another library implements, as a class derived from the agent type of the framework,
+    ///     runs through the same calls that the chat uses for every agent: the session comes from the agent, and a
+    ///     streamed turn hands the message and that session to the agent and yields its updates in order.
+    /// </summary>
+    [Fact]
+    public async Task AgentFramework_AIAgent_DerivedAgent_RunsThroughTheCommonCalls()
+    {
+        // Arrange: an agent of its own, held as the agent type of the framework
+        var echo = new EchoAgent();
+        AIAgent agent = echo;
+
+        // Act: make a session and run one streamed turn on it
+        var session = await agent.CreateSessionAsync(TestContext.Current.CancellationToken);
+        var pieces = new List<string>();
+        await foreach (var update in agent.RunStreamingAsync(
+            new ChatMessage(ChatRole.User, "Hello."),
+            session,
+            cancellationToken: TestContext.Current.CancellationToken))
+        {
+            pieces.Add(update.Text);
+        }
+
+        // Assert: the session is the agent's own, the agent got the message and the session, and its updates came in order
+        Assert.IsType<EchoSession>(session);
+        Assert.Same(session, echo.LastSession);
+        Assert.Equal(["Hello."], echo.LastMessages.Select(message => message.Text));
+        Assert.Equal(["echo: ", "Hello."], pieces);
+    }
+
+    /// <summary>
     ///     Creates an agent over a chat client with one tool, as CanvasPilot does.
     /// </summary>
     /// <param name="client">The scripted chat client.</param>
@@ -153,5 +185,84 @@ public class AgentFrameworkTests
     private static string[] Texts(List<ChatMessage> request)
     {
         return [.. request.SelectMany(message => message.Contents).OfType<TextContent>().Select(content => content.Text)];
+    }
+
+    /// <summary>
+    ///     The session of the <see cref="EchoAgent" />.
+    /// </summary>
+    private sealed class EchoSession : AgentSession
+    {
+    }
+
+    /// <summary>
+    ///     An agent that is a class of its own, as the agents of other libraries are, that answers with the text of the
+    ///     message in two updates and records what it was given.
+    /// </summary>
+    private sealed class EchoAgent : AIAgent
+    {
+        /// <summary>
+        ///     Gets the session of the latest turn.
+        /// </summary>
+        public AgentSession? LastSession { get; private set; }
+
+        /// <summary>
+        ///     Gets the messages of the latest turn.
+        /// </summary>
+        public List<ChatMessage> LastMessages { get; } = [];
+
+        /// <inheritdoc />
+        protected override ValueTask<AgentSession> CreateSessionCoreAsync(CancellationToken cancellationToken = default)
+        {
+            return new ValueTask<AgentSession>(new EchoSession());
+        }
+
+        /// <inheritdoc />
+        protected override ValueTask<JsonElement> SerializeSessionCoreAsync(
+            AgentSession session,
+            JsonSerializerOptions? jsonSerializerOptions = null,
+            CancellationToken cancellationToken = default)
+        {
+            return new ValueTask<JsonElement>(JsonDocument.Parse("{}").RootElement.Clone());
+        }
+
+        /// <inheritdoc />
+        protected override ValueTask<AgentSession> DeserializeSessionCoreAsync(
+            JsonElement serializedState,
+            JsonSerializerOptions? jsonSerializerOptions = null,
+            CancellationToken cancellationToken = default)
+        {
+            return new ValueTask<AgentSession>(new EchoSession());
+        }
+
+        /// <inheritdoc />
+        protected override async Task<AgentResponse> RunCoreAsync(
+            IEnumerable<ChatMessage> messages,
+            AgentSession? session = null,
+            AgentRunOptions? options = null,
+            CancellationToken cancellationToken = default)
+        {
+            var updates = new List<AgentResponseUpdate>();
+            await foreach (var update in RunCoreStreamingAsync(messages, session, options, cancellationToken))
+            {
+                updates.Add(update);
+            }
+
+            return updates.ToAgentResponse();
+        }
+
+        /// <inheritdoc />
+        protected override async IAsyncEnumerable<AgentResponseUpdate> RunCoreStreamingAsync(
+            IEnumerable<ChatMessage> messages,
+            AgentSession? session = null,
+            AgentRunOptions? options = null,
+            [EnumeratorCancellation] CancellationToken cancellationToken = default)
+        {
+            LastSession = session;
+            LastMessages.Clear();
+            LastMessages.AddRange(messages);
+            await Task.Yield();
+            yield return new AgentResponseUpdate(ChatRole.Assistant, "echo: ");
+            yield return new AgentResponseUpdate(ChatRole.Assistant, string.Concat(LastMessages.Select(message => message.Text)));
+        }
     }
 }

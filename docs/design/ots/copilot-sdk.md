@@ -21,6 +21,10 @@ program.
   names what is missing.
 - **The CLI version it is built for**: the protocol it speaks is the one of one CLI version, and the AgentKit Copilot
   package states the oldest CLI that matches it as `CopilotCli.MinimumVersion`.
+- **Events of the runtime**: the typed session events (`AssistantUsageEvent` with the model multiplier `Cost`, which is
+  an experimental member, the reasoning tokens, and the model; `AssistantToolCallDeltaEvent`;
+  `AssistantStreamingDeltaEvent`; and `AssistantReasoningDeltaEvent`) that AgentKit carries as the raw representation
+  of an update and that the event mapper of CanvasPilot reads.
 - **Build targets**: with `CopilotSkipCliDownload` set to `true`, the targets neither download nor copy a runtime.
 
 ### Integration Pattern

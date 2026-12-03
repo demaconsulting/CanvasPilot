@@ -3,7 +3,8 @@
 #
 # Requirements for the AvaloniaEdit text editing control (the Avalonia.AvaloniaEdit package in the application) as
 # used by CanvasPilot at run time. The control is a runtime dependency, so each requirement is a child of the
-# requirement of the unit that uses the feature (ComposerEditor) and is not a root requirement.
+# requirement of the unit that uses the feature (ComposerEditor, and the AppShell subsystem that includes its theme) and
+# is not a root requirement.
 
 sections:
   - title: OTS Software Requirements
@@ -84,3 +85,16 @@ sections:
             tags: [ots]
             tests:
               - AvaloniaEdit_TextEntering_Handled_RefusesTheTypedText
+
+          - id: CanvasPilot-OTS-AvaloniaEdit-ProvideFluentTheme
+            title: >-
+              AvaloniaEdit shall provide, at the address from which an application includes it, a Fluent theme that holds
+              the theme of its text editor, so that an editor shown in an application that includes it gets the text area
+              and the text view that draw and edit its text.
+            justification: |
+              The text editor has no look of its own: without its theme it shows nothing and takes no typing. The
+              application includes the theme once in its styles, next to the Fluent theme of the standard controls, and
+              relies on the package to keep the theme at that address.
+            tags: [ots]
+            tests:
+              - AvaloniaEdit_FluentTheme_IncludedByTheApplication_GivesTheEditorItsTemplate
