@@ -39,7 +39,7 @@ build metadata, because a `+` is awkward in a file name and download address and
 releases apart. The job builds the installer project with the numeric version, the package version, and the publish
 folder as properties, straight into the package folder. The numeric version (`Version`) reaches `Package.wxs` as a
 preprocessor variable and is the `ProductVersion`, so Add/Remove Programs shows the numeric version (for example
-`0.2.0` for `0.2.0-beta.3`). The package version (`MsiPackageVersion`, which defaults to the numeric version in a local
+`X.Y.Z` for `X.Y.Z-beta.N`). The package version (`MsiPackageVersion`, which defaults to the numeric version in a local
 build) only names the package: the project names its output `CanvasPilot-{package version}-win-x64.msi`, so the build
 copies or renames nothing.
 

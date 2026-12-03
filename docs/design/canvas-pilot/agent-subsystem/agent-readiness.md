@@ -39,9 +39,10 @@ check looks for no credentials of its own and runs no `gh`: the runtime start de
 AI library defines (explicit and environment tokens, then the sign-in of the Copilot CLI, then the GitHub CLI).
 
 1. *CLI.* `CopilotCliLocator.LocateAsync(settings.CopilotCliPath, refresh)` finds the installed CLI by its rule. A CLI
-   that is not found, is not an `.exe`, or cannot report its version is `CopilotCliMissing`; one older than 1.0.113 is
-   `CopilotCliTooOld`. The sentence is the one of the locator, so the user sees the same words in both places.
-2. *Version.* The locator already refuses a version below 1.0.113, so this check is the second half of step 1.
+   that is not found, is not an `.exe`, or cannot report its version is `CopilotCliMissing`; one older than the minimum
+   of the locator (`MinimumCliVersion`) is `CopilotCliTooOld`. The sentence is the one of the locator, so the user sees
+   the same words in both places.
+2. *Version.* The locator already refuses a version below its minimum, so this check is the second half of step 1.
 3. *Runtime.* The shared starter is asked to start the runtime on the CLI that the locator found. This is the real,
    authoritative check, including the sign-in: the runtime is started, the library checks the version of the CLI again,
    signs in from the first source that applies, and refuses a runtime that is not signed in. `Started` goes on to the
@@ -63,7 +64,7 @@ The sentences (exact text; the design and the tests are the same words):
 - `CopilotCliMissing`: "The GitHub Copilot CLI was not found. Install it with `winget install GitHub.Copilot` or set its
   path in Settings." followed, when the only copilot.exe found was the editor shim, by " Only the VS Code copilot shim
   was found at {path}."; a path in the settings that fails gives the sentence of the locator about that path.
-- `CopilotCliTooOld`: "Copilot CLI {version} is older than 1.0.113. Run `winget upgrade GitHub.Copilot`." (the
+- `CopilotCliTooOld`: "Copilot CLI {version} is older than {minimum}. Run `winget upgrade GitHub.Copilot`." (the
   locator's sentence), or the message of the AI library when the starter found the CLI too old.
 - `CopilotNotSignedIn`: "Copilot is not signed in for CanvasPilot. Run `copilot`, then type `/login` to sign in (or
   sign in with `gh auth login`, or set the COPILOT_GITHUB_TOKEN, GH_TOKEN, or GITHUB_TOKEN environment variable), then

@@ -66,8 +66,8 @@ is used.
 - A starter that refuses the runtime because the CLI is too old, Copilot is not signed in, or the start failed gives
   `CopilotCliTooOld`, `CopilotNotSignedIn`, or `CopilotRuntimeUnavailable` with the sentence of the starter and no
   agent.
-- On a machine with no CLI the result is `CopilotCliMissing` with the install sentence, with a CLI of 1.0.100 it is
-  `CopilotCliTooOld` that names the version, and the starter was not asked in either case.
+- On a machine with no CLI the result is `CopilotCliMissing` with the install sentence, with a CLI older than the
+  minimum version it is `CopilotCliTooOld` that names the version, and the starter was not asked in either case.
 - With a fake starter every request asks the starter with the path and the version of the real CLI of the machine; two
   agents are made on the runtime of the starter, each with the supplied tools, the instructions, the name `CanvasPilot`,
   and the project folder, the first with no model selection for a blank name and the second with the selection of the
@@ -181,9 +181,9 @@ not supported"), the effort `high` for a model that offers none, and a model tha
 server that does not answer. The agent is made and a turn runs with the typed model name on the wire. This scenario is
 tested by `AgentProviderFactory_Create_Ollama_CatalogUnreachable_UsesTheTypedModelWithoutACheck`.
 
-**AgentProviderFactory_Create_Copilot_NoCliOrOldCli_ReportsTheCliAndDoesNotStart**: A machine with nothing installed
-and a machine with a CLI of 1.0.100, with a starter that records its requests. This scenario is tested by
-`AgentProviderFactory_Create_Copilot_NoCliOrOldCli_ReportsTheCliAndDoesNotStart`.
+**AgentProviderFactory_Create_Copilot_NoCliOrOldCli_ReportsTheCliAndDoesNotStart**: A machine with nothing installed and
+a machine with a CLI older than the minimum version, with a starter that records its requests. This scenario is tested
+by `AgentProviderFactory_Create_Copilot_NoCliOrOldCli_ReportsTheCliAndDoesNotStart`.
 
 **AgentProviderFactory_Create_Copilot_FakeStarter_MakesAgentsOnTheRuntimeThatBelongsToTheStarter**: A fake starter and a
 fake runtime whose agents talk to a scripted client, two agents, and a turn; the factory does not own the starter. This

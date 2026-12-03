@@ -110,7 +110,8 @@ sections:
               - id: CanvasPilot-AiProviderSettingsPage-ExplainEntries
                 title: >-
                   The AiProviderSettingsPage shall show the path of the Copilot command-line tool with a note that the
-                  installed copilot.exe of version 1.0.113 or later is used, that a path set here wins, and that shims are
+                  installed copilot.exe of at least the supported minimum version is used, that a path set here wins, and
+                  that shims are
                   ignored.
                 justification: |
                   Which executable is used is not obvious from the entry alone. Saying so keeps the page honest and saves

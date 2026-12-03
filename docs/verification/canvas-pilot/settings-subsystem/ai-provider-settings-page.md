@@ -160,7 +160,8 @@ they were (no list is known, so the effort is kept). This scenario is tested by
 `AiProviderSettingsPageViewModel_UnrestrictedAgentTools_Stored_IsKeptUnchanged`.
 
 **AiProviderSettingsPageViewModel_Notes_CliPath_ExplainTheLimits**: The note of the Copilot path names `copilot.exe`,
-1.0.113, and shims. This scenario is tested by `AiProviderSettingsPageViewModel_Notes_CliPath_ExplainTheLimits`.
+the minimum version, and shims. This scenario is tested by
+`AiProviderSettingsPageViewModel_Notes_CliPath_ExplainTheLimits`.
 
 **AiProviderSettingsPageViewModel_Load_WithModelSource_ListsTheModelsAndChoosesTheStoredOne**: A source with two models,
 one of which is stored; the list is the default entry and the two models, the stored one is chosen, the details are
@@ -375,7 +376,7 @@ the reasoning-level box the warning becomes visible and contains "15 premium req
 `AiProviderSettingsPageView_HighEffortOnLargeModel_ShowsTheCostWarning`.
 
 **AiProviderSettingsPageView_CopilotCliPath_ShowsNoteOnInstalledExecutable**: The note under the path names
-`copilot.exe`, 1.0.113, and shims. This scenario is tested by
+`copilot.exe`, the minimum version, and shims. This scenario is tested by
 `AiProviderSettingsPageView_CopilotCliPath_ShowsNoteOnInstalledExecutable`.
 
 **AiProviderSettingsPageView_CheckConnection_ShowsTheAnswerOfTheCheck**: The button is clicked with a check that
