@@ -2,12 +2,13 @@
 
 This section provides verification evidence for all Off-The-Shelf (OTS) software items used by CanvasPilot. The runtime
 OTS items are the libraries Avalonia, AvaloniaEdit, CommunityToolkit.Mvvm, CanvasNet, HelpCards, DocDown, and Speech;
-the AI copilot libraries AgentKit, Microsoft.Copilot.SDK, the Microsoft Agent Framework, Microsoft.Extensions.AI, and
-OllamaSharp; and the WiX Toolset that builds the installer package. The OTS tools, which never ship, are the xUnit test
-framework; the lint tools LintMark, TextLint, and YamlLint; and the build, documentation, and analysis tools BuildMark,
-the CanvasNet tool, FileAssert, Pandoc, ReqStream, ReviewMark, SarifMark, SonarMark, SonarScanner, SysML2Tools,
-VersionMark, and WeasyPrint. The per-item files under `docs/verification/ots/` (runtime OTS) and
-`docs/verification/ots/tools/` (OTS tools) cover the verification evidence for each individual OTS item.
+the AI copilot libraries AgentKit, Microsoft.Copilot.SDK, the Microsoft Agent Framework, Microsoft.Extensions.AI,
+Microsoft.Extensions.Logging, and OllamaSharp; and the WiX Toolset that builds the installer package. The OTS tools,
+which never ship, are the xUnit test framework; the lint tools LintMark, TextLint, and YamlLint; and the build,
+documentation, and analysis tools BuildMark, the CanvasNet tool, FileAssert, Pandoc, ReqStream, ReviewMark, SarifMark,
+SonarMark, SonarScanner, SysML2Tools, VersionMark, and WeasyPrint. The per-item files under `docs/verification/ots/`
+(runtime OTS) and `docs/verification/ots/tools/` (OTS tools) cover the verification evidence for each individual OTS
+item.
 
 ## Verification Strategy
 
@@ -63,6 +64,8 @@ The following runtime OTS items have verification evidence under `docs/verificat
   version
 - DocDown (*docdown.md*) — runtime libraries that read PDF and Office documents for the copilot
 - Extensions AI (*extensions-ai.md*) — runtime tools, messages, pictures, and chat clients of the AI copilot
+- Extensions Logging (*extensions-logging.md*) — runtime logger interface through which the Copilot runtime writes its
+  log
 - HelpCards (*helpcards.md*) — runtime library of the help cards of the drawing assistant
 - OllamaSharp (*ollamasharp.md*) — runtime client of the Ollama server
 - Speech (*speech.md*) — runtime library for audio devices, speech models, speech recognition, and the native speech

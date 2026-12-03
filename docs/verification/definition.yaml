@@ -126,6 +126,7 @@ input-files:
   - docs/verification/ots/docdown.md
   - docs/verification/ots/copilot-sdk.md
   - docs/verification/ots/extensions-ai.md
+  - docs/verification/ots/extensions-logging.md
   - docs/verification/ots/ollamasharp.md
   - docs/verification/ots/speech.md
   - docs/verification/ots/wix.md

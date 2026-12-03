@@ -60,6 +60,9 @@ package CanvasPilot_AgentProviderFactory {
         // Carries the tools as functions and the chat client of the Ollama agent (hub supplier, omitted from the runtime view).
         dependency AgentProviderFactory to OtsDependencies::ExtensionsAi;
 
+        // Carries the logger of the Copilot runtime from the request to the starter as a logger of Microsoft.Extensions.Logging.
+        dependency AgentProviderFactory to OtsDependencies::ExtensionsLogging;
+
         // The name that the agent of the application carries.
         attribute agentName : String;
     }

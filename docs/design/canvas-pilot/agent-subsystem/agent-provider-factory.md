@@ -191,7 +191,8 @@ setting, used as given.
 `IOllamaModelCatalogs`; `AiProviderSettings` and `AiProviderKind` of the `Settings` subsystem; `RollingFileLogger` of
 the `Logging` subsystem; DemaConsulting.AgentKit (`ChatClientAgentFactory`, `OllamaContextSizingChatClient`, and the
 model catalog, `ModelSettings`, and `ModelSelection` types of its Core package), OllamaSharp (`OllamaApiClient`), the
-Microsoft Agent Framework (`AIAgent`), and Microsoft.Extensions.AI (`AIFunction`, `IChatClient`).
+Microsoft Agent Framework (`AIAgent`), Microsoft.Extensions.AI (`AIFunction`, `IChatClient`), and
+Microsoft.Extensions.Logging (`ILogger`, the logger of the runtime that it carries to the starter).
 
 #### Callers
 

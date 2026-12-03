@@ -83,6 +83,9 @@ package CanvasPilot_AgentService {
         // Adds the text of a restored history to the message of the model as text content of Microsoft.Extensions.AI.
         dependency AgentService to OtsDependencies::ExtensionsAi;
 
+        // Gives the Copilot runtime a logger of Microsoft.Extensions.Logging that writes only the facts of each entry to the log.
+        dependency AgentService to OtsDependencies::ExtensionsLogging;
+
         // The longest block, in characters, that stands for the restored history of a conversation.
         attribute maxDigestCharacters : Integer;
 

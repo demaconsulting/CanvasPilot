@@ -129,6 +129,7 @@ input-files:
   - docs/design/ots/docdown.md
   - docs/design/ots/copilot-sdk.md
   - docs/design/ots/extensions-ai.md
+  - docs/design/ots/extensions-logging.md
   - docs/design/ots/ollamasharp.md
   - docs/design/ots/speech.md
   - docs/design/ots/wix.md

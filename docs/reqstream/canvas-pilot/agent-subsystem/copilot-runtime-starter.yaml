@@ -30,6 +30,7 @@ sections:
                 children:
                   - CanvasPilot-OTS-AgentKit-SignInWithCopilotCli
                   - CanvasPilot-OTS-AgentKit-NeverBundleCopilotRuntime
+                  - CanvasPilot-OTS-ExtensionsLogging-DeliverEntriesToApplicationLogger
                 tests:
                   - CopilotRuntimeStarter_Constants_Rule_AreTheDocumentedSentences
                   - CopilotRuntimeStarter_StartAsync_InstalledCli_PassesThePathTheFolderAndNoToken

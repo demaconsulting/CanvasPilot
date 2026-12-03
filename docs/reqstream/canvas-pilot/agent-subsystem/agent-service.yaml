@@ -135,6 +135,8 @@ sections:
                   People attach the log to bug reports, and the copilot works on the user's drawings and words. A log that
                   says what happened is useful, and one that says what was in it is a leak. The text of an exception may
                   hold a path or words, so only its type is logged; the user still gets the message in the chat.
+                children:
+                  - CanvasPilot-OTS-ExtensionsLogging-DeliverEntriesToApplicationLogger
                 tests:
                   - AgentService_Logging_TurnWithSentinelTexts_WritesMetadataOnly
                   - AgentService_Logging_ExceptionWhileMakingTheAgent_LogsTheTypeAndNotTheMessage
