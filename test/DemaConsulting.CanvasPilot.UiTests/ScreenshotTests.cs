@@ -31,6 +31,7 @@ using DemaConsulting.CanvasPilot.PreviewSubsystem;
 using DemaConsulting.CanvasPilot.ProjectSubsystem;
 using DemaConsulting.CanvasPilot.SettingsSubsystem;
 using DemaConsulting.CanvasPilot.StyleSubsystem;
+using DemaConsulting.CanvasPilot.TestSupport;
 
 namespace DemaConsulting.CanvasPilot.UiTests;
 
@@ -48,6 +49,7 @@ namespace DemaConsulting.CanvasPilot.UiTests;
 ///     the clock, the time that the project file was saved and the time that the render took, are fixed by the demonstration,
 ///     so a new drawing differs from the committed one only by the anti-aliasing of the platform.
 /// </remarks>
+[Collection(ProcessStateCollection.Name)]
 public sealed class ScreenshotTests : IDisposable
 {
     /// <summary>

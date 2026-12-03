@@ -19,6 +19,7 @@
 // SOFTWARE.
 
 using DemaConsulting.CanvasPilot.AgentSubsystem;
+using DemaConsulting.CanvasPilot.TestSupport;
 
 namespace DemaConsulting.CanvasPilot.Tests;
 
@@ -26,6 +27,7 @@ namespace DemaConsulting.CanvasPilot.Tests;
 ///     Unit tests for <see cref="ProcessRunner" />, which start the command interpreter of the operating system with a
 ///     trivial command: the only real programs that every machine that runs the tests has.
 /// </summary>
+[Collection(ProcessStateCollection.Name)]
 public sealed class ProcessRunnerTests
 {
     /// <summary>

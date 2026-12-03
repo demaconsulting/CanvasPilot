@@ -20,6 +20,7 @@
 
 using DemaConsulting.CanvasPilot.ProjectSubsystem;
 using DemaConsulting.CanvasPilot.SettingsSubsystem;
+using DemaConsulting.CanvasPilot.TestSupport;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 
@@ -28,6 +29,7 @@ namespace DemaConsulting.CanvasPilot.Tests;
 /// <summary>
 ///     Unit tests for <see cref="RecentProjects" />.
 /// </summary>
+[Collection(ProcessStateCollection.Name)]
 public sealed class RecentProjectsTests : IDisposable
 {
     /// <summary>

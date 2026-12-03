@@ -22,6 +22,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using DemaConsulting.CanvasPilot.AppShellSubsystem;
+using DemaConsulting.CanvasPilot.TestSupport;
 
 namespace DemaConsulting.CanvasPilot.UiTests;
 
@@ -30,6 +31,7 @@ namespace DemaConsulting.CanvasPilot.UiTests;
 ///     the requested size, and the opt-in smoke test that writes a picture of the main window to the folder that
 ///     the screenshot script names.
 /// </summary>
+[Collection(ProcessStateCollection.Name)]
 public sealed class ScreenshotSmokeTests : IDisposable
 {
     /// <summary>

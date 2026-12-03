@@ -1917,6 +1917,7 @@ reviews:
       - "docs/design/ots/tools/xunit.md"
       - "docs/verification/ots/tools/xunit.md"
       - "test/SerializedTestRun.cs"
+      - "test/ProcessStateCollection.cs"
       - "test/DemaConsulting.CanvasPilot.Tests/TestPlatformPaths.cs"
 
   - id: OTS-CanvasNetTool

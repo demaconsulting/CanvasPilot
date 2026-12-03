@@ -25,6 +25,7 @@ using DemaConsulting.CanvasPilot.AppShellSubsystem;
 using DemaConsulting.CanvasPilot.ChatSubsystem;
 using DemaConsulting.CanvasPilot.LoggingSubsystem;
 using DemaConsulting.CanvasPilot.SettingsSubsystem;
+using DemaConsulting.CanvasPilot.TestSupport;
 
 namespace DemaConsulting.CanvasPilot.Tests;
 
@@ -38,6 +39,7 @@ namespace DemaConsulting.CanvasPilot.Tests;
 ///     <c>CANVASPILOT_LIVE_COPILOT_OUT</c> naming a file it also appends its record there. The test belongs to no
 ///     requirement; the manual verification of the system records its result.
 /// </summary>
+[Collection(ProcessStateCollection.Name)]
 public sealed class LiveCopilotTurnTests
 {
     /// <summary>The longest time that the turn may take.</summary>

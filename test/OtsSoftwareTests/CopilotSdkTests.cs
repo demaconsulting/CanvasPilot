@@ -20,6 +20,7 @@
 
 using DemaConsulting.AgentKit.Agents.Copilot;
 using DemaConsulting.CanvasPilot.AgentSubsystem;
+using DemaConsulting.CanvasPilot.TestSupport;
 using Microsoft.Copilot;
 
 namespace OtsSoftwareTests;
@@ -31,6 +32,7 @@ namespace OtsSoftwareTests;
 ///     of a CLI that a connection names is the one that the SDK runs, and the oldest CLI that the library runs is not
 ///     newer than the one that CanvasPilot asks the user to install.
 /// </summary>
+[Collection(ProcessStateCollection.Name)]
 public class CopilotSdkTests
 {
     /// <summary>

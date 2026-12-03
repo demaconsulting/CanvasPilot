@@ -33,6 +33,7 @@ using DemaConsulting.CanvasPilot.ChatSubsystem;
 using DemaConsulting.CanvasPilot.LoggingSubsystem;
 using DemaConsulting.CanvasPilot.ProjectSubsystem;
 using DemaConsulting.CanvasPilot.SettingsSubsystem;
+using DemaConsulting.CanvasPilot.TestSupport;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 
@@ -52,6 +53,7 @@ namespace DemaConsulting.CanvasPilot.Tests;
 ///     <c>CANVASPILOT_LIVE_COPILOT_OUT</c> names a file, appends them there. Nothing that is recorded holds a token or the
 ///     text of a message. The tests belong to no requirement; the manual verification of the system records their results.
 /// </summary>
+[Collection(ProcessStateCollection.Name)]
 public sealed class LiveCopilotLongTurnTests
 {
     /// <summary>The longest time that one turn may take.</summary>

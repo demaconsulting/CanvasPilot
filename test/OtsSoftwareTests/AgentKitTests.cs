@@ -23,6 +23,7 @@ using DemaConsulting.AgentKit.Agents.ChatClient;
 using DemaConsulting.AgentKit.Agents.Copilot;
 using DemaConsulting.AgentKit.Agents.Ollama;
 using DemaConsulting.AgentKit.Core;
+using DemaConsulting.CanvasPilot.TestSupport;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 
@@ -34,6 +35,7 @@ namespace OtsSoftwareTests;
 ///     CanvasPilot's AI copilot is built on. They run without a language model or a Copilot CLI, using a scripted chat
 ///     client, and they prove that no Copilot runtime comes with the application.
 /// </summary>
+[Collection(ProcessStateCollection.Name)]
 public class AgentKitTests
 {
     /// <summary>
