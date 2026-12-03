@@ -39,5 +39,11 @@ package CanvasPilot_AnnotationOverlay {
 
         // Reports a mark that could not be made.
         dependency AnnotationOverlay to RollingFileLogger;
+
+        // Draws the marks, the shape being drawn, and the tool bar with Avalonia controls bound to the view model.
+        dependency AnnotationOverlay to OtsDependencies::Avalonia;
+
+        // Raises the change notifications and makes the commands of the view model with CommunityToolkit.Mvvm.
+        dependency AnnotationOverlay to OtsDependencies::CommunityToolkitMvvm;
     }
 }

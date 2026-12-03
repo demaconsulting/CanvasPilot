@@ -22,6 +22,6 @@ package CanvasPilot_KnowledgeTools {
         dependency KnowledgeTools to KnowledgeCatalog;
 
         // Answers the index, a card, an example, and a search from the catalog with the tool of the library.
-        dependency KnowledgeTools to HelpCards;
+        dependency KnowledgeTools to OtsDependencies::HelpCards;
     }
 }

@@ -23,5 +23,8 @@ package CanvasPilot_ThemeResources {
             verificationFiles = ("docs/verification/canvas-pilot/app-shell-subsystem/theme-resources.md");
             requirementFiles = ("docs/reqstream/canvas-pilot/app-shell-subsystem/theme-resources.yaml");
         }
+
+        // Defines the colors, icons, and control themes as Avalonia resources and styles, and sets the theme variant of the application.
+        dependency ThemeResources to OtsDependencies::Avalonia;
     }
 }

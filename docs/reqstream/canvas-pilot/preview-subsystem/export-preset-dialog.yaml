@@ -24,6 +24,9 @@ sections:
                   project are one choice away, the picture as it is shown stays the first and the default so the old way of
                   exporting costs one more click, and a sentence about the result lets the user see what will be written
                   before a file name is asked for.
+                children:
+                  - CanvasPilot-OTS-Avalonia-BindControlsToViewModels
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-FollowCommandAvailability
                 tests:
                   - ExportPresetDialogViewModel_New_Presets_ListsInOrderWithSizeLinesAndSelectsFirst
                   - ExportPresetDialogViewModel_New_LastChoice_IsSelectedWhenStillOffered

@@ -20,6 +20,8 @@ sections:
                 justification: |
                   Users and support staff need to know exactly which version they are running, and build
                   metadata after a plus sign is noise in a dialog meant for people.
+                children:
+                  - CanvasPilot-OTS-Avalonia-BindControlsToViewModels
                 tests:
                   - AboutDialogViewModel_New_ShowsIdentityAndVersion
                   - AboutDialogViewModel_New_SuppliedVersion_IsShownTrimmed
@@ -54,6 +56,8 @@ sections:
                   The AboutDialog shall close when the user chooses Close.
                 justification: |
                   The dialog is informational and must be easy to dismiss.
+                children:
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-FollowCommandAvailability
                 tests:
                   - AboutDialogViewModel_Close_RequestsClose
                   - MainWindowView_AboutMenuItem_OpensAboutDialogAndCloseButtonCloses

@@ -17,10 +17,10 @@ package CanvasPilot_AudioDeviceService {
             requirementFiles = ("docs/reqstream/canvas-pilot/speech-subsystem/audio-device-service.yaml");
         }
 
-        // Lists devices and scans for changed hardware with the speech library's audio device factory.
-        dependency AudioDeviceService to Speech;
-
         // Reports audio system problems to the application log.
         dependency AudioDeviceService to RollingFileLogger;
+
+        // Lists devices and scans for changed hardware with the speech library's audio device factory.
+        dependency AudioDeviceService to OtsDependencies::Speech;
     }
 }

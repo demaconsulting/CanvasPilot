@@ -24,11 +24,11 @@ package CanvasPilot_ImageRenderService {
             requirementFiles = ("docs/reqstream/canvas-pilot/preview-subsystem/image-render-service.yaml");
         }
 
-        // Draws files with the CanvasNet viewer and encodes PNG with its codec; no other unit draws files with it (the
-        // MarkImageComposer draws only an SVG document of its own).
-        dependency ImageRenderService to CanvasNet;
-
         // Reports files that could not be drawn to the application log.
         dependency ImageRenderService to RollingFileLogger;
+
+        // Draws files with the CanvasNet viewer and encodes PNG with its codec; no other unit draws files with it (the
+        // MarkImageComposer draws only an SVG document of its own).
+        dependency ImageRenderService to OtsDependencies::CanvasNet;
     }
 }

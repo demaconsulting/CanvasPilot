@@ -37,10 +37,16 @@ package CanvasPilot_ProjectExplorer {
         // Resolves renamed and created file paths with the safe path-combination utility and names copies with its free name finder.
         dependency ProjectExplorer to PathHelpers;
 
-        // Uses the extension list of CanvasNet's viewer to decide which files are image sources.
-        dependency ProjectExplorer to CanvasNet;
-
         // Reports failed file operations to the application log.
         dependency ProjectExplorer to RollingFileLogger;
+
+        // Uses the extension list of CanvasNet's viewer to decide which files are image sources.
+        dependency ProjectExplorer to OtsDependencies::CanvasNet;
+
+        // Shows the tree, its thumbnails as Avalonia bitmaps, and the drop zone with Avalonia controls bound to the view model.
+        dependency ProjectExplorer to OtsDependencies::Avalonia;
+
+        // Raises the change notifications and makes the commands of the view model with CommunityToolkit.Mvvm.
+        dependency ProjectExplorer to OtsDependencies::CommunityToolkitMvvm;
     }
 }

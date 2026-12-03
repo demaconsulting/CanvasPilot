@@ -60,6 +60,8 @@ sections:
                   and quick to give: the user can type and press Enter, skip it with a button, or simply go on with the
                   next shape without a prompt that has to be answered. It is short because a mark's note is a remark and
                   not a second message.
+                children:
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-FollowCommandAvailability
                 tests:
                   - AnnotationOverlayViewModel_Note_Typed_IsKeptCleanAndCappedAtTwoHundredCharacters
                   - AnnotationOverlayViewModel_Note_Skipped_MakesMarkWithoutNote
@@ -161,6 +163,9 @@ sections:
                   name and a key in the tooltip tell what each icon does and how to choose it without the pointer. A
                   checked button must show the tool in use, a bar that is cut off at the edge of a narrow window would hide
                   tools, and the sentence that says what to do next must reach a user who cannot see the bar.
+                children:
+                  - CanvasPilot-OTS-Avalonia-BindControlsToViewModels
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-NotifyPropertyChanges
                 tests:
                   - AnnotationToolbarView_FloatingBar_HasTooltipsKeysAndStaysInsideNarrowStage
                   - AnnotationToolbarView_ToolButtons_AreNamedCheckedWithTheToolAndOffWithoutPicture

@@ -22,6 +22,8 @@ sections:
                 justification: |
                   The user needs to see and change both the name and the place a project will be
                   created, and seeing the resulting folder path avoids surprises.
+                children:
+                  - CanvasPilot-OTS-Avalonia-BindControlsToViewModels
                 tests:
                   - NewProjectDialogViewModel_New_InitialFolder_ShowsFolderAndDisablesOk
                   - NewProjectDialogViewModel_New_NoInitialFolder_AsksForFolder
@@ -38,6 +40,8 @@ sections:
                 justification: |
                   Explaining a problem where the user typed it is faster than a failure after OK, and
                   disabling OK keeps invalid names and locations from reaching the file system.
+                children:
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-FollowCommandAvailability
                 tests:
                   - NewProjectDialogViewModel_InvalidName_ShowsMessageAndDisablesOk
                   - NewProjectDialogViewModel_MissingFolder_ShowsMessageAndDisablesOk

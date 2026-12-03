@@ -49,5 +49,8 @@ package CanvasPilot_ComposerViewModel {
 
         // Writes what it could not do to the application log.
         dependency ComposerViewModel to RollingFileLogger;
+
+        // Raises the change notifications and makes the undo, redo, and send commands with CommunityToolkit.Mvvm.
+        dependency ComposerViewModel to OtsDependencies::CommunityToolkitMvvm;
     }
 }

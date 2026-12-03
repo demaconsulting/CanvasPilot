@@ -27,5 +27,11 @@ package CanvasPilot_ProviderPill {
 
         // Reads the chosen provider and model and follows their changes.
         dependency ProviderPill to SettingsService;
+
+        // Shows its view with Avalonia controls bound to the view model.
+        dependency ProviderPill to OtsDependencies::Avalonia;
+
+        // Raises the change notifications of the view model with CommunityToolkit.Mvvm.
+        dependency ProviderPill to OtsDependencies::CommunityToolkitMvvm;
     }
 }

@@ -25,6 +25,8 @@ sections:
                   transparent parts from taking the color of the row. A caller that disposes its bitmap, as a row that is
                   removed does, must not take the picture from another row that shows the same file, and a missing or broken
                   file must leave the row without a thumbnail, never break the list.
+                children:
+                  - CanvasPilot-OTS-Avalonia-DisplayPixelBuffers
                 tests:
                   - ThumbnailProvider_CreateAsync_DrawsOnceUntilTheFileChanges
                   - ThumbnailProvider_CreateAsync_FullCacheOrBadFile_EvictsLeastRecentlyUsedAndGivesNoBitmap

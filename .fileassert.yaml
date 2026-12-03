@@ -1,13 +1,26 @@
 ---
 # FileAssert document validation tests for CanvasPilot.
 # Tests are tagged by document group to allow per-group execution during the build pipeline.
-# Tags: build-notes, code-quality, code-review, design, verification, user-guide, requirements.
+# Tags: installer, sonarscanner, build-notes, code-quality, code-review, design, verification, user-guide, requirements.
 #
 # NOTE: build-notes through user-guide tests provide OTS evidence for Pandoc and WeasyPrint
 # and run before ReqStream. The requirements tests run after ReqStream and validate the
 # final outputs, but do not contribute to OTS requirements evidence.
 
 tests:
+
+  # --- SONARSCANNER ANALYSIS ---
+  # Runs in every build leg after the SonarScanner 'end' step. SonarScanner has no self-validation, so this TRX is its
+  # OTS evidence: the scanner wrote the report-task file that names the analysis task it submitted to SonarCloud.
+
+  - name: SonarScanner_AnalysisSubmitted
+    description: SonarScanner submitted the analysis of the build to SonarCloud
+    tags: [sonarscanner]
+    files:
+      - pattern: ".sonarqube/**/report-task.txt"
+        count: 1
+        text:
+          - contains: "ceTaskId="
 
   # --- INSTALLER ---
   # Runs in the Windows build leg after the MSI is built into package/. The TRX it
@@ -449,7 +462,7 @@ tests:
         xml:
           - query: "//*[local-name()='svg']"
             count: 1
-      - pattern: "docs/design/generated/OtsView.svg"
+      - pattern: "docs/design/generated/ToolchainView.svg"
         count: 1
         min-size: 100
         xml:

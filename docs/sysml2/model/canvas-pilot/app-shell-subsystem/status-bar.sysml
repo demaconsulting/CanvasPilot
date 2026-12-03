@@ -31,5 +31,11 @@ package CanvasPilot_StatusBar {
 
         // Names the key that is held to talk, which follows the speech settings.
         dependency StatusBar to PushToTalkBinding;
+
+        // Shows its view with Avalonia controls bound to the view model.
+        dependency StatusBar to OtsDependencies::Avalonia;
+
+        // Raises the change notifications of the view model with CommunityToolkit.Mvvm.
+        dependency StatusBar to OtsDependencies::CommunityToolkitMvvm;
     }
 }

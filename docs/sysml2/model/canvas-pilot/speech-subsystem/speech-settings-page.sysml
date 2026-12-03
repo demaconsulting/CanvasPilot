@@ -41,5 +41,14 @@ package CanvasPilot_SpeechSettingsPage {
 
         // Checks, writes, and reads the key that is held to talk with the rules of the key.
         dependency SpeechSettingsPage to PushToTalkBinding;
+
+        // Shows the page and takes the talk key from a key press with Avalonia controls bound to the view model.
+        dependency SpeechSettingsPage to OtsDependencies::Avalonia;
+
+        // Raises the change notifications and makes the commands of the view model with CommunityToolkit.Mvvm.
+        dependency SpeechSettingsPage to OtsDependencies::CommunityToolkitMvvm;
+
+        // Reads the speech models of the Speech library to show the parameters of the chosen models.
+        dependency SpeechSettingsPage to OtsDependencies::Speech;
     }
 }

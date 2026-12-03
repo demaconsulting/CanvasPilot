@@ -78,7 +78,10 @@ package CanvasPilot_AgentService {
         dependency AgentService to RollingFileLogger;
 
         // Reads and writes the agent and the provider session of the Microsoft Agent Framework, and builds the message with its content types.
-        dependency AgentService to AgentFramework;
+        dependency AgentService to OtsDependencies::AgentFramework;
+
+        // Adds the text of a restored history to the message of the model as text content of Microsoft.Extensions.AI.
+        dependency AgentService to OtsDependencies::ExtensionsAi;
 
         // The longest block, in characters, that stands for the restored history of a conversation.
         attribute maxDigestCharacters : Integer;

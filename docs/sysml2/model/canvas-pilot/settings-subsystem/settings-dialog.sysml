@@ -28,5 +28,11 @@ package CanvasPilot_SettingsDialog {
 
         // Reads the settings in effect and saves the merged page entries.
         dependency SettingsDialog to SettingsService;
+
+        // Shows its view with Avalonia controls bound to the view model.
+        dependency SettingsDialog to OtsDependencies::Avalonia;
+
+        // Raises the change notifications and makes the commands of the view model with CommunityToolkit.Mvvm.
+        dependency SettingsDialog to OtsDependencies::CommunityToolkitMvvm;
     }
 }

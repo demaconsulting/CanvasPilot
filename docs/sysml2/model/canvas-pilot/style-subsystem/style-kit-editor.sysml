@@ -37,5 +37,11 @@ package CanvasPilot_StyleKitEditor {
 
         // Uses the words for the places of kits.
         dependency StyleKitEditor to StylePicker;
+
+        // Shows its view with Avalonia controls bound to the view model.
+        dependency StyleKitEditor to OtsDependencies::Avalonia;
+
+        // Raises the change notifications and makes the commands of the view model with CommunityToolkit.Mvvm.
+        dependency StyleKitEditor to OtsDependencies::CommunityToolkitMvvm;
     }
 }

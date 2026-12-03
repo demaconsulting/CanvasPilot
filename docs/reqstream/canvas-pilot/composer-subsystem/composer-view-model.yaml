@@ -63,6 +63,8 @@ sections:
                   The menu and the keyboard shortcuts do not know what has the focus; they ask the focused part for
                   undo and redo through one interface, and they must be able to grey out their items. A redo that gave
                   other steps than undo took, or a caret that stayed behind, would lose the user's place in the message.
+                children:
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-FollowCommandAvailability
                 tests:
                   - ComposerViewModel_Redo_MixedActions_GivesTheSameStepsBack
                   - ComposerViewModel_UndoRedoCommands_CanExecuteFollowsHistoryAndRunsSteps
@@ -264,5 +266,7 @@ sections:
                 justification: |
                   The strip is empty without a sentence while the engine warms up, and the person cannot tell whether to
                   speak; deciding the sentence in the view model keeps it testable without a display.
+                children:
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-NotifyPropertyChanges
                 tests:
                   - ComposerViewModel_DictationText_Listening_SaysListeningThenShowsWords

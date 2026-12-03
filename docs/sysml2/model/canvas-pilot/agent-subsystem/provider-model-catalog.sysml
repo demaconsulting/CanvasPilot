@@ -36,10 +36,10 @@ package CanvasPilot_ProviderModelCatalog {
         dependency ProviderModelCatalog to AiProviderSettingsPage;
 
         // Lists and describes models with the model catalogs of the Copilot and Ollama packages and the model types of the core package.
-        dependency ProviderModelCatalog to AgentKit;
+        dependency ProviderModelCatalog to OtsDependencies::AgentKit;
 
         // Lists the models of an Ollama server through its client, in the Ollama model catalog.
-        dependency ProviderModelCatalog to OllamaSharp;
+        dependency ProviderModelCatalog to OtsDependencies::OllamaSharp;
 
         // The longest time, in seconds, that the Ollama server may take to list and describe its models.
         attribute ollamaListTimeoutSeconds : Integer;

@@ -20,5 +20,11 @@ package CanvasPilot_AboutDialog {
         // Takes the pane color, the card, heading, and hint styles, the main button look, and the brand icon from the tokens
         // and control themes.
         dependency AboutDialog to ThemeResources;
+
+        // Shows its view with Avalonia controls bound to the view model.
+        dependency AboutDialog to OtsDependencies::Avalonia;
+
+        // Raises the change notifications and makes the commands of the view model with CommunityToolkit.Mvvm.
+        dependency AboutDialog to OtsDependencies::CommunityToolkitMvvm;
     }
 }

@@ -26,6 +26,9 @@ sections:
                   The copilot can only work on the files of the project through these tools, so they must come in the form
                   that the registry composes and confines, with the names that do not clash with the tools of the Copilot
                   CLI or of the AI library. The words of the description are the only manual the model has.
+                children:
+                  - CanvasPilot-OTS-AgentKit-ComposeToolPacks
+                  - CanvasPilot-OTS-ExtensionsAi-BindFunctionArguments
                 tests:
                   - ProjectTools_ArgumentsAreChecked_NullRendererAndContext_AreRefused
                   - ProjectTools_CreatePacks_AsTheRegistrySupplier_OffersTheFourToolsAfterTheBuiltInTools
@@ -43,6 +46,8 @@ sections:
                   library decides which locations are granted; the tools check once more that the result is inside the
                   project, so that the guarantee does not rest on one library alone. A refusal is an answer, because a model
                   corrects itself from an answer and not from an exception.
+                children:
+                  - CanvasPilot-OTS-AgentKit-ConfineToolPaths
                 tests:
                   - ProjectTools_Read_EscapingPaths_AreRefusedForEveryClass
                   - ProjectTools_Read_AbsolutePathOutsideTheProject_IsRefused
@@ -200,6 +205,8 @@ sections:
                   corrects itself. The picture is kept in memory and goes straight into the answer, so that nothing but the
                   files that the user asked for is written. The notes of the renderer say why a part of a picture is
                   missing.
+                children:
+                  - CanvasPilot-OTS-AgentKit-BoundToolResults
                 tests:
                   - RenderImageTool_Render_ProjectFile_ReturnsThePngAndItsDescriptionAndWritesNoFile
                   - RenderImageTool_Render_RealSvgWithTheRealRenderService_ReturnsARealScaledPng

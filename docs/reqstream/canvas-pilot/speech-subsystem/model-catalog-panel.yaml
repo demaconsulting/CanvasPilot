@@ -22,6 +22,9 @@ sections:
                   The user chooses one model for each direction. A stored choice that the list cannot show, for
                   example because the model store cannot be read, must not be erased by saving the dialog, and a
                   refresh that replaced the rows would lose the downloads that the rows show.
+                children:
+                  - CanvasPilot-OTS-Avalonia-BindControlsToViewModels
+                  - CanvasPilot-OTS-Speech-ListSherpaModels
                 tests:
                   - ModelCatalogPanelViewModel_Load_CatalogWithModels_SplitsByRoleAndSelectsStoredModels
                   - ModelCatalogPanelViewModel_Load_StoredModelNotListed_KeepsStoredIdentifier
@@ -52,6 +55,8 @@ sections:
                   Models are large, so the user must see that a download is running and how far it is. Network
                   failures are common and temporary, so an explanation and a retry are expected, and a failure
                   must never take the settings dialog down.
+                children:
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-RunAsyncCommandsOnce
                 tests:
                   - ModelCatalogPanelViewModel_Download_Succeeds_ShowsProgressThenInstalled
                   - ModelCatalogPanelViewModel_Download_Fails_ShowsFailureAndAllowsRetry

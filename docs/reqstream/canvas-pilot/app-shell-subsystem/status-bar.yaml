@@ -44,6 +44,8 @@ sections:
                   Whoever prepares a picture for an email or a slide needs to know which file is on the screen and what
                   it is, without opening another window. The render time and the notes show at a glance that a picture
                   was drawn with problems or slowly.
+                children:
+                  - CanvasPilot-OTS-Avalonia-BindControlsToViewModels
                 tests:
                   - StatusBar_RenderSucceedsThenFails_FollowsEveryStateWithItsFacts
                   - MainWindowView_StatusBar_AlwaysShownAndReportsThePicture
@@ -69,6 +71,8 @@ sections:
                 justification: |
                   The bar is only useful when it tells what is true now. It must follow the workspace without the user
                   asking, and it must not keep reacting to a workspace that has gone on without it.
+                children:
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-NotifyPropertyChanges
                 tests:
                   - StatusBar_ProjectOpenNoSelection_SaysNoPictureSelected
                   - StatusBar_PreviewReplaced_FollowsTheNewPane

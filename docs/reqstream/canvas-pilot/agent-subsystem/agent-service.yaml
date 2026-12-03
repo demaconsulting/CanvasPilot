@@ -30,6 +30,8 @@ sections:
                   another project needs another agent and a new conversation, and a setting that the agent was made from
                   must be applied by making it again. Settings that the agent does not depend on must not throw the
                   conversation away.
+                children:
+                  - CanvasPilot-OTS-AgentFramework-KeepConversationOnSession
                 tests:
                   - AgentService_RunTurn_FirstTurn_StartsLazilyWithTheToolsAndInstructionsOfTheProject
                   - AgentService_RunTurn_SameProjectTwice_KeepsOneAgentAndTheSession
@@ -55,6 +57,8 @@ sections:
                   their changes to the project. The user must be able to stop a turn at any time and then go on, and a
                   stopped turn is not an error. The explorer of the shell shows what the copilot changed, so the shell
                   learns of each written file at the moment it is written.
+                children:
+                  - CanvasPilot-OTS-AgentFramework-StreamAnswerPieces
                 tests:
                   - AgentService_RunTurn_ScriptedModelWritesAFile_StreamsTextCallFileAndCompletion
                   - AgentService_RunTurn_RequestsWhileATurnRuns_FailBusyAndTheRunningTurnCompletes
@@ -172,6 +176,8 @@ sections:
                   afterwards. A provider that cannot be canceled must not hold the window, a session whose state is unknown
                   must not receive the history a second time, and a session that a Stop left unusable is replaced exactly
                   once and visibly instead of showing the user an error for a message that they could send again.
+                children:
+                  - CanvasPilot-OTS-AgentFramework-StopOnCancellation
                 tests:
                   - AgentService_Stop_MidToolCall_EndsTheTurnAndTheNextTurnAnswersOnTheSameConversation
                   - AgentService_Stop_BeforeTheFirstUpdate_DropsTheSessionAndTheNextTurnGetsTheDigestOnce

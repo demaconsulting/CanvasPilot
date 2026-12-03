@@ -10,8 +10,8 @@
 //
 // SoftwareStructureView is the system-level overview: it exposes only the system part def,
 // so the system renders as a frame with its direct subsystem usages (unit detail lives in
-// the per-system and per-subsystem views). OtsView keeps the OTS items apart from it, and
-// the 'SoftwareInfo' metadata def is left out of every overview by not exposing its package.
+// the per-system and per-subsystem views). ToolchainView shows the OTS tools of the Toolchain,
+// and the 'SoftwareInfo' metadata def is left out of every overview by not exposing its package.
 //
 // Each container view exposes the container part def and its direct children
 // ('expose X; expose X::*;') and renders 'asInterconnectionDiagram' so nested
@@ -50,25 +50,6 @@ package CanvasPilotDesignViews {
 
     view SoftwareStructureView : InterconnectionView {
         expose CanvasPilot::CanvasPilotSystem;  // system part def: the system frame with its direct subsystem usages
-        filter not (@SysML::Documentation);
-    }
-
-    view OtsView : GeneralView {
-        // Each OTS part def is named so that the SoftwareInfo metadata def, which the package
-        // imports, stays out of the diagram.
-        expose OtsDependencies::Avalonia;
-        expose OtsDependencies::AvaloniaEdit;
-        expose OtsDependencies::CommunityToolkitMvvm;
-        expose OtsDependencies::CanvasNet;
-        expose OtsDependencies::HelpCards;
-        expose OtsDependencies::DocDown;
-        expose OtsDependencies::Speech;
-        expose OtsDependencies::AgentKit;
-        expose OtsDependencies::CopilotSdk;
-        expose OtsDependencies::AgentFramework;
-        expose OtsDependencies::ExtensionsAi;
-        expose OtsDependencies::OllamaSharp;
-        expose OtsDependencies::WiX;
         filter not (@SysML::Documentation);
     }
 
@@ -422,6 +403,11 @@ package CanvasPilotDesignViews {
         expose CanvasPilot_StyleKitEditor::StyleKitEditor;
         expose CanvasPilot_StyleGuidance::StyleGuidance;
         expose CanvasPilot_StylePicker::StylePicker;
+        filter not (@SysML::Documentation);
+    }
+
+    view ToolchainView : InterconnectionView {
+        expose OtsTools::Toolchain;
         filter not (@SysML::Documentation);
     }
 }

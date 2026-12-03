@@ -79,6 +79,7 @@ OTS items:
 - **CommunityToolkit.Mvvm**: integration and usage design (runtime view model source generators).
 - **CanvasNet**: integration and usage design (runtime library that draws image source files).
 - **HelpCards**: integration and usage design (runtime library of the help cards of the drawing assistant).
+- **DocDown**: integration and usage design (runtime libraries that read PDF and Office documents for the copilot).
 - **Speech**: integration and usage design (runtime library for audio devices, speech models, and speech recognition,
   and the native speech runtime that comes with it).
 - **AgentKit**, **Microsoft.Copilot.SDK**, **Microsoft Agent Framework**, **Microsoft.Extensions.AI**, and
@@ -86,10 +87,10 @@ OTS items:
   the client of the Copilot CLI that AgentKit drives on the installed CLI and that is never bundled, agents and
   streamed turns, tool, message, and picture types, and the client of the Ollama server).
 - **WiX Toolset**: integration and usage design (builds the Windows installer package).
-- **xUnit**: integration and usage design (test framework).
-- **BuildMark**, **FileAssert**, **Pandoc**, **ReqStream**, **ReviewMark**, **SarifMark**, **SonarMark**,
-  **SysML2Tools**, **VersionMark**, and **WeasyPrint**: integration and usage design of the build, documentation, and
-  analysis tools of the pipeline.
+- OTS tools that never ship: **xUnit** (test framework) and **BuildMark**, the **CanvasNet** tool, **FileAssert**,
+  **LintMark**, **Pandoc**, **ReqStream**, **ReviewMark**, **SarifMark**, **SonarMark**, **SonarScanner**,
+  **SysML2Tools**, **TextLint**, **VersionMark**, **WeasyPrint**, and **YamlLint**: integration and usage design of the
+  build, lint, documentation, and analysis tools of the pipeline.
 
 The following topics are out of scope:
 
@@ -114,8 +115,9 @@ below by SysML2Tools as part of the build pipeline. AI agents should query the S
 directly (see the `sysml2tools-query` skill) rather than parsing this diagram or the prose
 elsewhere in this document. The diagram shows the system and its fourteen subsystems, with the runtime OTS items that
 the system consumes; the units are in the view of each subsystem, and the dependencies between the units are in the
-model and are shown in the focused dependency views that the design of the larger subsystems embeds. The build and
-documentation tools listed in Scope above are documented separately (see `docs/design/ots.md`).
+model and are shown in the focused dependency views that the design of the larger subsystems embeds. The OTS tools
+listed in Scope above never ship; they are parts of the `Toolchain` in `docs/sysml2/model/tools.sysml`, drawn in
+`docs/design/ots.md`.
 
 ![The CanvasPilot system with its fourteen subsystems and the runtime third-party items it
 uses](SoftwareStructureView.svg)
@@ -252,6 +254,8 @@ OTS items have integration/usage design documentation parallel to system folders
 - Design: `docs/design/ots/{ots-name}.md`
 - Verification: `docs/verification/ots/{ots-name}.md`
 - Tests of runtime libraries: `test/OtsSoftwareTests/{OtsName}Tests.cs`
+- OTS tools use the same paths under an `ots/tools/` subfolder and have no tests of their own; their evidence is the
+  self-validation results (or the test run, for xUnit) produced in CI
 
 Review-sets: defined in `.reviewmark.yaml`
 

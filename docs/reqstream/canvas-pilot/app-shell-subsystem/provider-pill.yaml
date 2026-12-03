@@ -21,6 +21,8 @@ sections:
                   The user must see at a glance which provider and which model will answer their request, because the two
                   differ in cost, speed, and quality. A change in the settings must show at once, or the user would
                   trust a pill that no longer tells the truth.
+                children:
+                  - CanvasPilot-OTS-Avalonia-BindControlsToViewModels
                 tests:
                   - ProviderPill_CheckThenReady_ShowsCheckingThenProviderAndModel
                   - ProviderPill_SettingsChooseOllama_ShowsTheOtherProviderAndTheDefaultModel
@@ -35,6 +37,8 @@ sections:
                   A color alone is lost on people who cannot tell the colors apart, and a bare "problem" does not tell
                   the user what to do. A few words, such as "sign-in needed" or "Ollama not running", say what is wrong,
                   and the dot gives the state a place to be seen at a glance.
+                children:
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-NotifyPropertyChanges
                 tests:
                   - ProviderPill_CheckThenReady_ShowsCheckingThenProviderAndModel
                   - ProviderPill_CheckFindsAProblem_SaysItInWordsAndPicksTheState

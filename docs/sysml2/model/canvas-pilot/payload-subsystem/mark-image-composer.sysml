@@ -28,14 +28,14 @@ package CanvasPilot_MarkImageComposer {
         // The smallest size of the area that is cut out for a mark, in pixels.
         attribute minimumCropSize : Integer;
 
-        // Draws an SVG document that embeds the picture and the marks with the CanvasNet viewer and encodes the result
-        // with its PNG codec.
-        dependency MarkImageComposer to CanvasNet;
-
         // Takes the PNG of the picture from the render service, so that pictures are encoded in one place.
         dependency MarkImageComposer to ImageRenderService;
 
         // Draws the geometry of the marks.
         dependency MarkImageComposer to MarkRegistry;
+
+        // Draws an SVG document that embeds the picture and the marks with the CanvasNet viewer and encodes the result
+        // with its PNG codec.
+        dependency MarkImageComposer to OtsDependencies::CanvasNet;
     }
 }

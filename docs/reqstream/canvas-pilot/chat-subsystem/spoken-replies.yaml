@@ -79,6 +79,8 @@ sections:
                   The speaker plays audio on a worker thread, but the button belongs to the user interface. Its name,
                   tooltip, and icon are how the user, and a screen reader, know whether the button will toggle the choice
                   or stop the voice.
+                children:
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-NotifyPropertyChanges
                 tests:
                   - SpokenRepliesViewModel_SpeakingChanged_FromAWorkerThread_UpdatesOnTheContext
                   - SpokenRepliesViewModel_ButtonNameAndToolTip_FollowTheState

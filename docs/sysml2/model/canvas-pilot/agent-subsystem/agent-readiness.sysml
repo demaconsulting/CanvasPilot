@@ -44,10 +44,10 @@ package CanvasPilot_AgentReadiness {
         dependency AgentReadiness to AiProviderSettingsPage;
 
         // Lists the models of an Ollama server and shows the context length of a model, in its real probe.
-        dependency AgentReadiness to OllamaSharp;
+        dependency AgentReadiness to OtsDependencies::OllamaSharp;
 
         // Validates the model settings against a model catalog (selection, settings exception, and the model types of the core package).
-        dependency AgentReadiness to AgentKit;
+        dependency AgentReadiness to OtsDependencies::AgentKit;
 
         // The longest time, in seconds, that the check of the Ollama server may take.
         attribute probeTimeoutSeconds : Integer;

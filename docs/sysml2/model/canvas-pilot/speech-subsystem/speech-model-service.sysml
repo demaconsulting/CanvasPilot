@@ -17,10 +17,10 @@ package CanvasPilot_SpeechModelService {
             requirementFiles = ("docs/reqstream/canvas-pilot/speech-subsystem/speech-model-service.yaml");
         }
 
-        // Uses the speech library's model catalog filled with the Sherpa models.
-        dependency SpeechModelService to Speech;
-
         // Reports catalog and download problems to the application log.
         dependency SpeechModelService to RollingFileLogger;
+
+        // Uses the speech library's model catalog filled with the Sherpa models.
+        dependency SpeechModelService to OtsDependencies::Speech;
     }
 }

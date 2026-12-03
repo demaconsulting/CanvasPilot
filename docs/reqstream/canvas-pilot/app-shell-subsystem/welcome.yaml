@@ -125,6 +125,8 @@ sections:
                 justification: |
                   A list that keeps projects that were moved or are no longer wanted becomes clutter. Removing a name from
                   the list must never destroy the work, so the files stay where they are.
+                children:
+                  - CanvasPilot-OTS-Avalonia-ShowMenusThatFollowCommands
                 tests:
                   - WelcomeViewModel_Card_RemoveCommand_RemovesTheProjectFromTheListOnly
                   - WelcomeView_Keyboard_ArrowsMoveBetweenCardsAndDeleteRemovesFromList
@@ -149,6 +151,8 @@ sections:
                   A user who starts a message before the provider works loses time. The first screen is where they can be
                   told what is missing and be taken to the place where it is fixed, and a notice for a provider that works
                   would be noise.
+                children:
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-NotifyPropertyChanges
                 tests:
                   - WelcomeViewModel_ProviderBanner_FollowsTheCheckOfTheProvider
                   - WelcomeView_ProviderNotUsable_ShowsNoticeWhoseButtonOpensSettings

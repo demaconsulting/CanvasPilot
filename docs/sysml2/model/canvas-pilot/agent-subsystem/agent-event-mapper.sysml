@@ -39,13 +39,13 @@ package CanvasPilot_AgentEventMapper {
         dependency AgentEventMapper to RollingFileLogger;
 
         // Reads the stream of updates of the agent.
-        dependency AgentEventMapper to AgentFramework;
+        dependency AgentEventMapper to OtsDependencies::AgentFramework;
 
         // Reads the text, call, result, usage, error, and picture content of the updates.
-        dependency AgentEventMapper to ExtensionsAi;
+        dependency AgentEventMapper to OtsDependencies::ExtensionsAi;
 
         // Reads the raw events of the Copilot runtime that carry the progress of a tool call, the size of a response, reasoning, and usage with the multiplier of the model (the experimental member is read in one adapter only).
-        dependency AgentEventMapper to CopilotSdk;
+        dependency AgentEventMapper to OtsDependencies::CopilotSdk;
 
         // The most characters of an argument that are shown before it is shown by its length.
         attribute maxArgumentTextLength : Integer;

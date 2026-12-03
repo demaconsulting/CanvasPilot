@@ -19,5 +19,11 @@ package CanvasPilot_ExportPresetDialog {
             verificationFiles = ("docs/verification/canvas-pilot/preview-subsystem/export-preset-dialog.md");
             requirementFiles = ("docs/reqstream/canvas-pilot/preview-subsystem/export-preset-dialog.yaml");
         }
+
+        // Shows its view with Avalonia controls bound to the view model.
+        dependency ExportPresetDialog to OtsDependencies::Avalonia;
+
+        // Raises the change notifications and makes the commands of the view model with CommunityToolkit.Mvvm.
+        dependency ExportPresetDialog to OtsDependencies::CommunityToolkitMvvm;
     }
 }

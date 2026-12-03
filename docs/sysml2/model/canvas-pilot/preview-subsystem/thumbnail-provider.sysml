@@ -38,5 +38,8 @@ package CanvasPilot_ThumbnailProvider {
 
         // Implements the thumbnail source that the explorer declares and asks for.
         dependency ThumbnailProvider to ProjectExplorer;
+
+        // Gives each thumbnail as an Avalonia bitmap made from the drawn pixels.
+        dependency ThumbnailProvider to OtsDependencies::Avalonia;
     }
 }

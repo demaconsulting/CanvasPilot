@@ -27,6 +27,9 @@ sections:
                   data folder is chosen by the application and is never a place in a project. Without a token the runtime
                   signs in from the environment of the application, from the sign-in of the Copilot CLI itself, or from the
                   GitHub CLI; a user with several accounts can enter the token of one in the settings to choose it.
+                children:
+                  - CanvasPilot-OTS-AgentKit-SignInWithCopilotCli
+                  - CanvasPilot-OTS-AgentKit-NeverBundleCopilotRuntime
                 tests:
                   - CopilotRuntimeStarter_Constants_Rule_AreTheDocumentedSentences
                   - CopilotRuntimeStarter_StartAsync_InstalledCli_PassesThePathTheFolderAndNoToken

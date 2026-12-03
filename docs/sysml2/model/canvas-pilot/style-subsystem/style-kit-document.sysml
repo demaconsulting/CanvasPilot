@@ -27,6 +27,6 @@ package CanvasPilot_StyleKitDocument {
         }
 
         // Classifies the first family of a font list as a family that CanvasNet draws the same on every machine or not.
-        dependency StyleKitDocument to CanvasNet;
+        dependency StyleKitDocument to OtsDependencies::CanvasNet;
     }
 }

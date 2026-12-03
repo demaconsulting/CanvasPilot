@@ -38,8 +38,8 @@ sections:
         title: The repository shall rely on SarifMark and SonarMark to enforce static-analysis quality gates.
         tags: [quality]
         justification: |
-          Code quality assurance depends on SarifMark's SARIF-based enforcement and
-          SonarMark's SonarCloud integration. This grouping requirement links those
+          Code quality assurance depends on SonarScanner's submission of the analysis to SonarCloud,
+          SarifMark's SARIF-based enforcement, and SonarMark's SonarCloud integration. This grouping requirement links those
           OTS requirements to the quality root so they participate in orphan
           detection without being falsely reported as disconnected from tool
           functionality.
@@ -47,6 +47,7 @@ sections:
           - CanvasPilot-OTS-SarifMark
           - CanvasPilot-OTS-SarifMark-Enforcement
           - CanvasPilot-OTS-SonarMark
+          - CanvasPilot-OTS-SonarScanner-Analysis
 
       - id: Quality-PeerReview
         title: The repository shall rely on ReviewMark to enforce peer-review tracking and reporting.
@@ -63,15 +64,18 @@ sections:
           - CanvasPilot-OTS-ReviewMark-Lint
 
       - id: Quality-DocumentationGeneration
-        title: The repository shall rely on Pandoc and WeasyPrint to generate HTML and PDF documentation.
+        title: >-
+          The repository shall rely on Pandoc, the CanvasNet tool, and WeasyPrint to generate HTML and PDF
+          documentation.
         tags: [quality]
         justification: |
-          Documentation generation depends on Pandoc's format conversion and
-          WeasyPrint's PDF rendering. This grouping requirement links those OTS
+          Documentation generation depends on Pandoc's format conversion, the pictures that the
+          CanvasNet tool's Pandoc filter draws, and WeasyPrint's PDF rendering. This grouping requirement links those OTS
           requirements to the quality root so they participate in orphan detection
           without being falsely reported as disconnected from tool functionality.
         children:
           - CanvasPilot-OTS-Pandoc
+          - CanvasPilot-OTS-CanvasNetTool-PandocFilter
           - CanvasPilot-OTS-WeasyPrint
 
       - id: Quality-RequirementsTraceability
@@ -101,3 +105,21 @@ sections:
         children:
           - CanvasPilot-OTS-SysML2Tools-Lint
           - CanvasPilot-OTS-SysML2Tools-Render
+
+      - id: Quality-Linting
+        title: >-
+          The repository shall lint its YAML, Markdown, and spelling on every CI run and fail the build on any
+          finding.
+        tags: [quality]
+        justification: |
+          Lint outcomes (well-formed YAML, consistent Markdown, and correct spelling) keep the
+          configuration and the compliance documents trustworthy for maintainers and reviewers. CI only
+          lints and fails on findings; repairing fixable problems is a local fix.ps1 step. This grouping
+          requirement links the OTS requirements of the lint tools to the quality root so they participate
+          in orphan detection.
+        children:
+          - CanvasPilot-OTS-YamlLint-Lint
+          - CanvasPilot-OTS-YamlLint-Fix
+          - CanvasPilot-OTS-LintMark-Lint
+          - CanvasPilot-OTS-LintMark-Fix
+          - CanvasPilot-OTS-TextLint-SpellCheck

@@ -29,6 +29,9 @@ sections:
                   default kit that is not on this machine must not be lost by saving the settings, and a path that is not a full
                   path cannot mean the same folder on every machine, so it is not saved. The page must change nothing of the
                   other settings.
+                children:
+                  - CanvasPilot-OTS-Avalonia-BindControlsToViewModels
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-FollowCommandAvailability
                 tests:
                   - StyleSettingsPage_Load_Folders_AreListedInOrderWithTheirStatus
                   - StyleSettingsPage_AddTypedFolder_FullPath_IsAddedSelectedAndDuplicatesAreRefused

@@ -36,6 +36,12 @@ package CanvasPilot_ComposerEditor {
         dependency ComposerEditor to AttachmentIntake;
 
         // Draws the message in the editing surface with chips inline, and takes over its undo, paste, copy, cut, and drops.
-        dependency ComposerEditor to AvaloniaEdit;
+        dependency ComposerEditor to OtsDependencies::AvaloniaEdit;
+
+        // Reads drops and the clipboard as Avalonia data transfers and shows the chips and the status with Avalonia controls.
+        dependency ComposerEditor to OtsDependencies::Avalonia;
+
+        // Makes the commands of the undo, redo, and note keys with CommunityToolkit.Mvvm.
+        dependency ComposerEditor to OtsDependencies::CommunityToolkitMvvm;
     }
 }

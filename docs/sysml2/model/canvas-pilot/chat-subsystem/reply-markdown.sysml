@@ -26,5 +26,8 @@ package CanvasPilot_ReplyMarkdown {
 
         // The deepest level of a heading that the unit reads.
         attribute maximumHeadingLevel : Integer;
+
+        // Draws the blocks of a reply as Avalonia text controls through a property that the reply view binds.
+        dependency ReplyMarkdown to OtsDependencies::Avalonia;
     }
 }

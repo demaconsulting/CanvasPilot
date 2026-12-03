@@ -23,6 +23,8 @@ sections:
                   of it. The text must therefore be the output of the one unit that describes payloads and not a second
                   rendering that could drift from it, and it must not be editable, because nothing that is sent can be
                   changed.
+                children:
+                  - CanvasPilot-OTS-Avalonia-BindControlsToViewModels
                 tests:
                   - PayloadInspectorViewModel_New_NullPayload_Throws
                   - PayloadInspectorViewModel_Description_IsExactlyWhatThePayloadDescriberWrites
@@ -54,6 +56,8 @@ sections:
                   away with its window. Decoded pictures can be large, and nothing but the window shows them, so they
                   are released when it closes. Showing it needs the main window as its owner, which is why the main
                   window shows it on behalf of the chat panel.
+                children:
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-FollowCommandAvailability
                 tests:
                   - PayloadInspectorViewModel_CloseCommand_RaisesCloseRequested
                   - PayloadPictureViewModel_Bitmap_BytesAreNotAPicture_IsNullAndDisposeTwiceIsHarmless

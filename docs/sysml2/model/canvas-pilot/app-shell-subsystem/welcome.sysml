@@ -37,5 +37,11 @@ package CanvasPilot_Welcome {
 
         // Names the key that is held to talk in the first step of how the application works, which follows the speech settings.
         dependency Welcome to PushToTalkBinding;
+
+        // Shows the cards, their menus, and the notice with Avalonia controls bound to the view model, and the thumbnails as Avalonia bitmaps.
+        dependency Welcome to OtsDependencies::Avalonia;
+
+        // Raises the change notifications and makes the commands of the view model with CommunityToolkit.Mvvm.
+        dependency Welcome to OtsDependencies::CommunityToolkitMvvm;
     }
 }

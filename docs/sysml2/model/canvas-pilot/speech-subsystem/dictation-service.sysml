@@ -32,10 +32,10 @@ package CanvasPilot_DictationService {
         // Lists the microphones and creates the capture device of the chosen one.
         dependency DictationService to AudioDeviceService;
 
-        // Streams the recognition results of a capture device through the speech library's recognition session.
-        dependency DictationService to Speech;
-
         // Reports dictation events and problems, never the recognized text, to the application log.
         dependency DictationService to RollingFileLogger;
+
+        // Streams the recognition results of a capture device through the speech library's recognition session.
+        dependency DictationService to OtsDependencies::Speech;
     }
 }

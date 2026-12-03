@@ -55,6 +55,8 @@ sections:
                   A model that is sent several images must be told which is which, or it cannot connect a close-up to a
                   mark. Images are the costly part of a request, so their number is capped, and the marks that lost their
                   close-up are named so that the model knows to rely on their boxes or to ask the user.
+                children:
+                  - CanvasPilot-OTS-ExtensionsAi-CarryPictureContent
                 tests:
                   - PayloadMessageMapper_Map_AttachmentAndTwoMarks_IsTheGoldenTextWithThreeImages
                   - PayloadMessageMapper_Map_TwoPictures_AnnotatedPicturesFirstThenCropsInMarkOrder

@@ -28,5 +28,11 @@ package CanvasPilot_NewProjectDialog {
 
         // Computes the project folder path with the safe path-combination utility.
         dependency NewProjectDialog to PathHelpers;
+
+        // Shows its view with Avalonia controls bound to the view model.
+        dependency NewProjectDialog to OtsDependencies::Avalonia;
+
+        // Raises the change notifications and makes the commands of the view model with CommunityToolkit.Mvvm.
+        dependency NewProjectDialog to OtsDependencies::CommunityToolkitMvvm;
     }
 }

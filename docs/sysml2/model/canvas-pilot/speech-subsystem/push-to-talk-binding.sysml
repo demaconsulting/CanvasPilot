@@ -18,5 +18,11 @@ package CanvasPilot_PushToTalkBinding {
 
         // Follows the talk key of the speech settings and announces its change.
         dependency PushToTalkBinding to SettingsService;
+
+        // Reads the key and the modifiers of a key press as Avalonia keys.
+        dependency PushToTalkBinding to OtsDependencies::Avalonia;
+
+        // Raises the change notification of the key in effect with CommunityToolkit.Mvvm.
+        dependency PushToTalkBinding to OtsDependencies::CommunityToolkitMvvm;
     }
 }

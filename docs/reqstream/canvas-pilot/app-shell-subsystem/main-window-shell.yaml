@@ -184,6 +184,8 @@ sections:
                   same look and behavior, and keeps the logic testable without a window. A blank file name must
                   not be accepted, and a picker the platform cannot show must read as cancelled rather than
                   fail.
+                children:
+                  - CanvasPilot-OTS-Avalonia-TransferPicturesViaClipboard
                 tests:
                   - MessageDialogViewModel_Message_OkAcceptsAndRequestsClose
                   - MessageDialogViewModel_Confirmation_CancelRequestsCloseWithoutAcceptance
@@ -241,6 +243,8 @@ sections:
                   states. The shell must not know the kits or the window's content, so it makes the view model only through
                   a function that the composition root supplies, and the main window, which owns the dialogs, is the one
                   place that can show a window, an editor, and a picker with itself as the owner.
+                children:
+                  - CanvasPilot-OTS-CanvasNet-ListSupportedTypes
                 tests:
                   - MainWindowShell_ShowStyleKits_MakesTheViewModelFromTheDialogsAndShowsIt
                   - MainWindowShell_ShowStyleKits_WithoutWindowOrDialogService_DoesNothing

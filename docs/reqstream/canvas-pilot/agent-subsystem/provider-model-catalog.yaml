@@ -30,6 +30,8 @@ sections:
                   in one folder that two runtimes must not use, so the list comes from the runtime that the readiness check
                   and the conversations already use. A user who was just given access to a model, or who has just pulled
                   one, chooses Refresh and must see it.
+                children:
+                  - CanvasPilot-OTS-OllamaSharp-ListLocalModels
                 tests:
                   - ProviderModelCatalog_ListModels_Copilot_ListsEveryModelOfTheSharedRuntime
                   - ProviderModelCatalog_ListModels_CopilotRefresh_AsksTheRuntimeAgain
@@ -51,6 +53,8 @@ sections:
                   sizes, of which a model such as Claude Opus 5.5 offers a standard one and a one-million-token one. What
                   the application needs of a model (tool calling, pictures) must be visible to the page, which is owned by
                   another subsystem and must not depend on the AI library.
+                children:
+                  - CanvasPilot-OTS-AgentKit-DescribeOllamaModels
                 tests:
                   - ProviderModelCatalog_Map_Model_CarriesCapabilitiesEffortsWindowAndWarnings
                   - ProviderModelCatalog_Map_ModelWithContextTiers_CarriesTheSizesAndTheDefault
