@@ -68,7 +68,19 @@
       }
     },
     {
+      "label": "restore tools",
+      "detail": "Restores the local dotnet tools of .config/dotnet-tools.json",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "tool",
+        "restore"
+      ],
+      "problemMatcher": []
+    },
+    {
       "label": "lint markdown",
+      "dependsOn": "restore tools",
       "command": "dotnet",
       "type": "shell",
       "args": [
@@ -82,6 +94,7 @@
     },
     {
       "label": "spell check",
+      "dependsOn": "restore tools",
       "command": "dotnet",
       "type": "shell",
       "args": [
@@ -94,38 +107,12 @@
       }
     },
     {
-      "label": "create python venv",
-      "detail": "Creates .venv for the Python lint tools, as lint.ps1 and fix.ps1 do",
-      "type": "process",
-      "command": "python3",
-      "windows": {
-        "command": "python"
-      },
-      "args": ["-m", "venv", ".venv"],
-      "problemMatcher": []
-    },
-    {
-      "label": "setup python venv",
-      "detail": "Installs pip-requirements.txt into .venv, as lint.ps1 and fix.ps1 do",
-      "dependsOn": "create python venv",
-      "type": "process",
-      "command": "${workspaceFolder}/.venv/bin/python",
-      "windows": {
-        "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe"
-      },
-      "args": ["-m", "pip", "install", "-r", "pip-requirements.txt", "--quiet", "--disable-pip-version-check"],
-      "problemMatcher": []
-    },
-    {
       "label": "lint yaml",
-      "dependsOn": "setup python venv",
-      "command": "${workspaceFolder}/.venv/bin/yamllint",
-      "windows": {
-        "command": "${workspaceFolder}\\.venv\\Scripts\\yamllint.exe"
-      },
-      "detail": "Uses the .venv that lint.ps1 and fix.ps1 create from pip-requirements.txt",
+      "dependsOn": "restore tools",
+      "command": "dotnet",
       "type": "shell",
       "args": [
+        "yamllint",
         "."
       ],
       "problemMatcher": [],
@@ -151,6 +138,7 @@
     },
     {
       "label": "verify requirements",
+      "dependsOn": "restore tools",
       "command": "dotnet",
       "type": "shell",
       "args": [
