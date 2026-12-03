@@ -1,0 +1,22 @@
+---
+# CanvasNet Tool OTS Software Requirements
+#
+# Requirements for the CanvasNet tool (DemaConsulting.CanvasNet.Tool) that the Pandoc filter of every document runs.
+# The CanvasNet library that the application ships is a separate runtime OTS item (docs/reqstream/ots/canvasnet.yaml).
+
+sections:
+  - title: OTS Software Requirements
+    sections:
+      - title: CanvasNet Tool Requirements
+        requirements:
+          - id: CanvasPilot-OTS-CanvasNetTool-PandocFilter
+            title: The CanvasNet tool shall draw the pictures of the Markdown documents through its Pandoc filter.
+            justification: |
+              Every document definition runs docs/filters/canvasnet.lua, which starts
+              'canvasnet pandoc-filter' for the pictures of the document, such as the SVG diagrams
+              that SysML2Tools renders into the design document. A broken filter would break or
+              silently degrade every release document.
+            tags: [ots]
+            tests:
+              - CanvasNetTool_PandocFilter
+              - CanvasNetTool_RenderSvg

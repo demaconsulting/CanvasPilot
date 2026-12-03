@@ -110,5 +110,14 @@ package CanvasPilot_MainWindowShell {
 
         // Holds the key that is held to talk, as the setting that follows the choice of the user, and listens for it.
         dependency MainWindowShell to PushToTalkBinding;
+
+        // Shows the window, its menus bound to the commands, the dialogs, and the pickers with Avalonia, and places a picture on its clipboard.
+        dependency MainWindowShell to OtsDependencies::Avalonia;
+
+        // Makes the observable properties and the commands of the menus, with their availability, with CommunityToolkit.Mvvm.
+        dependency MainWindowShell to OtsDependencies::CommunityToolkitMvvm;
+
+        // Uses the extension list of CanvasNet's viewer as the pattern of the picker of the example images of a kit.
+        dependency MainWindowShell to OtsDependencies::CanvasNet;
     }
 }

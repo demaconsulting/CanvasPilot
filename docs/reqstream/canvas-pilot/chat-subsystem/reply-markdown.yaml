@@ -57,5 +57,7 @@ sections:
                   A reply that is shown as it was typed, with its markers, is hard to read, and the user takes words from a
                   reply back to the copilot, so the text must be selectable. The control follows the blocks it is given, so
                   that a reply is drawn again when its text is complete.
+                children:
+                  - CanvasPilot-OTS-Avalonia-BindControlsToViewModels
                 tests:
                   - MarkdownBlocksPanel_Blocks_DrawsEveryKindOfBlock

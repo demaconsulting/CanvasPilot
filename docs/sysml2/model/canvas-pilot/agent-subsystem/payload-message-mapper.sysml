@@ -19,7 +19,7 @@ package CanvasPilot_PayloadMessageMapper {
         dependency PayloadMessageMapper to MessagePayload;
 
         // Makes the user message with its text content and its PNG image contents.
-        dependency PayloadMessageMapper to ExtensionsAi;
+        dependency PayloadMessageMapper to OtsDependencies::ExtensionsAi;
 
         // The most close-ups of marks that are sent as images.
         attribute maxCrops : Integer;

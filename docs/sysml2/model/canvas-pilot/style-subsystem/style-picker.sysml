@@ -31,5 +31,11 @@ package CanvasPilot_StylePicker {
 
         // Says whether a project is open.
         dependency StylePicker to ProjectService;
+
+        // Shows its view with Avalonia controls bound to the view model.
+        dependency StylePicker to OtsDependencies::Avalonia;
+
+        // Raises the change notifications of the view model with CommunityToolkit.Mvvm.
+        dependency StylePicker to OtsDependencies::CommunityToolkitMvvm;
     }
 }

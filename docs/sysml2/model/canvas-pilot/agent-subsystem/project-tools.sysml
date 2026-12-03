@@ -66,17 +66,17 @@ package CanvasPilot_ProjectTools {
         // Uses the filter that tells which files CanvasNet draws.
         dependency ProjectTools to ProjectExplorer;
 
-        // Reads PDF and Office documents with DocDown for document_extract.
-        dependency ProjectTools to DocDown;
-
         // Writes the metadata of each tool call to the log (hub supplier, omitted from the tools view).
         dependency ProjectTools to RollingFileLogger;
 
+        // Reads PDF and Office documents with DocDown for document_extract.
+        dependency ProjectTools to OtsDependencies::DocDown;
+
         // Makes the tool packs, confines them with the path policy, and returns tool results, with images, and refusals.
-        dependency ProjectTools to AgentKit;
+        dependency ProjectTools to OtsDependencies::AgentKit;
 
         // Derives the function type of each tool and carries the picture in the answer.
-        dependency ProjectTools to ExtensionsAi;
+        dependency ProjectTools to OtsDependencies::ExtensionsAi;
 
         // The most bytes that project_write writes into one file.
         attribute maxWriteBytes : Integer;

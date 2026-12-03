@@ -37,6 +37,8 @@ sections:
                   and models by identifier survives changes in the order of the lists, and keeping choices that
                   the page could not show means a machine without audio hardware does not erase the settings of
                   the user's other machine.
+                children:
+                  - CanvasPilot-OTS-Avalonia-BindControlsToViewModels
                 tests:
                   - SpeechSettingsPageViewModel_LoadApply_StoredSettings_RoundTrips
                   - SpeechSettingsPageViewModel_Apply_UserChoices_AreStored
@@ -54,6 +56,8 @@ sections:
                   Each model has its own settings. Remembering edits while the dialog is open lets the user
                   compare models without retyping, and discarding them when the dialog closes without saving
                   keeps Cancel meaningful.
+                children:
+                  - CanvasPilot-OTS-Speech-DescribeModelParameters
                 tests:
                   - SpeechSettingsPageViewModel_SelectModel_ShowsItsParametersAndRemembersEdits
                   - SpeechSettingsPageViewModel_Load_AfterEdits_ShowsStoredValuesAgain
@@ -107,6 +111,8 @@ sections:
                   A key that is refused here never takes effect, so a bad choice cannot take away a key that people need to
                   type or one that the system owns. The page tells the user at once, in words, and never leaves the
                   settings in a state that cannot be saved.
+                children:
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-NotifyPropertyChanges
                 tests:
                   - SpeechSettingsPageViewModel_PushToTalkKey_CaptureValidateResetAndStore
                   - SpeechSettingsPageViewModel_LoadApply_PushToTalkKey_RoundTripsAndUnsafeShowsDefault

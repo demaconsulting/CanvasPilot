@@ -26,6 +26,9 @@ sections:
                   kept, an empty update must cost nothing, and the end of the stream must be an event that the chat can
                   act on. A white space can lie between two words of two pieces, so it must not be dropped. Content that
                   the chat does not show must not be an event that it has to ignore.
+                children:
+                  - CanvasPilot-OTS-AgentFramework-StreamAnswerPieces
+                  - CanvasPilot-OTS-ExtensionsAi-JoinStreamedUpdates
                 tests:
                   - AgentEventMapper_Map_TextContent_JoinsPiecesAndDropsEmptyUpdates
                   - AgentEventMapper_Map_TextAroundACall_KeepsTheOrder
@@ -125,6 +128,8 @@ sections:
                 justification: |
                   Stop is a request of the user and not a fault. A provider may answer a canceled request with an exception
                   of any type, and the chat must not show an error for what the user asked for.
+                children:
+                  - CanvasPilot-OTS-AgentFramework-StopOnCancellation
                 tests:
                   - AgentEventMapper_MapAsync_CancelledByCaller_EndsWithoutFailureOrCompletion
                   - AgentEventMapper_MapAsync_CancelLikeExceptions_AreNotFailures

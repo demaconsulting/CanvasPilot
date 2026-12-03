@@ -23,6 +23,12 @@ package CanvasPilot_ModelCatalogPanel {
         dependency ModelCatalogPanel to SpeechModelService;
 
         // Shows the library's model identity and install state types.
-        dependency ModelCatalogPanel to Speech;
+        dependency ModelCatalogPanel to OtsDependencies::Speech;
+
+        // Shows its view with Avalonia controls bound to the view model.
+        dependency ModelCatalogPanel to OtsDependencies::Avalonia;
+
+        // Raises the change notifications and makes the commands of the view model with CommunityToolkit.Mvvm.
+        dependency ModelCatalogPanel to OtsDependencies::CommunityToolkitMvvm;
     }
 }

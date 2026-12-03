@@ -37,5 +37,11 @@ package CanvasPilot_StyleSettingsPage {
 
         // Asks the platform folder picker, which the main window supplies, for a folder.
         dependency StyleSettingsPage to ProjectService;
+
+        // Shows its view with Avalonia controls bound to the view model.
+        dependency StyleSettingsPage to OtsDependencies::Avalonia;
+
+        // Raises the change notifications and makes the commands of the view model with CommunityToolkit.Mvvm.
+        dependency StyleSettingsPage to OtsDependencies::CommunityToolkitMvvm;
     }
 }

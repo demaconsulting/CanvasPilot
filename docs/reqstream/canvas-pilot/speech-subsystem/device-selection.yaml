@@ -21,6 +21,10 @@ sections:
                   The device name is the only stable identity the audio library gives a device, so it is what is
                   stored. A headset that is unplugged must not silently lose the user's choice, and reading
                   devices only when the page loads keeps the audio system untouched at startup.
+                children:
+                  - CanvasPilot-OTS-Avalonia-BindControlsToViewModels
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-NotifyPropertyChanges
+                  - CanvasPilot-OTS-Speech-EnumerateAudioDevices
                 tests:
                   - DeviceSelectionViewModel_New_OffersSystemDefaultOnlyAndDoesNotEnumerate
                   - DeviceSelectionViewModel_Load_StoredDevicesPresent_SelectsThemByName

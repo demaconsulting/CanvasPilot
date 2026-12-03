@@ -28,6 +28,14 @@ sections:
                   Ollama loads a model at the window that a request names and at its own small default otherwise, so the
                   window of the settings must be on every request, not only the first. The agent may call the tools of the
                   project and nothing else.
+                children:
+                  - CanvasPilot-OTS-AgentKit-RunToolTurnOnChatClient
+                  - CanvasPilot-OTS-AgentKit-SizeOllamaContext
+                  - CanvasPilot-OTS-OllamaSharp-StreamTextAndToolCalls
+                  - CanvasPilot-OTS-OllamaSharp-SendContextLength
+                  - CanvasPilot-OTS-OllamaSharp-ReportMissingModel
+                  - CanvasPilot-OTS-ExtensionsAi-RunFunctionsInInvocationLoop
+                  - CanvasPilot-OTS-AgentFramework-StreamAnswerPieces
                 tests:
                   - AgentProviderFactory_Create_Ollama_SettingsReachTheWireAndAToolTurnRuns
                   - AgentProviderFactory_Create_Ollama_NoTools_ThrowsAndTheFactoryStillWorks
@@ -85,6 +93,8 @@ sections:
                   the level of thinking and the window with each request, and the size to the Copilot session. A server
                   that is not reachable must not stop a user who typed a model name that may be right, so the typed name is
                   tried as it was before.
+                children:
+                  - CanvasPilot-OTS-AgentKit-ValidateModelSettings
                 tests:
                   - AgentProviderFactory_Create_Copilot_ModelAndEffort_ReachTheAgentAsTheSelection
                   - AgentProviderFactory_Create_Copilot_ContextTier_ReachesTheAgentAsTheSelectionAndIsValidated

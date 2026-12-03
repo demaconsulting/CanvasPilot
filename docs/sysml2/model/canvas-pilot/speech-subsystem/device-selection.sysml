@@ -19,5 +19,14 @@ package CanvasPilot_DeviceSelection {
 
         // Lists devices and scans for changed hardware through the audio device service.
         dependency DeviceSelection to AudioDeviceService;
+
+        // Shows its view with Avalonia controls bound to the view model.
+        dependency DeviceSelection to OtsDependencies::Avalonia;
+
+        // Raises the change notifications and makes the commands of the view model with CommunityToolkit.Mvvm.
+        dependency DeviceSelection to OtsDependencies::CommunityToolkitMvvm;
+
+        // Lists the capture and playback devices that the Speech library describes.
+        dependency DeviceSelection to OtsDependencies::Speech;
     }
 }

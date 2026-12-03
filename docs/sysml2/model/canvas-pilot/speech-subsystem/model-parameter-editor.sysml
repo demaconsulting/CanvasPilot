@@ -19,6 +19,12 @@ package CanvasPilot_ModelParameterEditor {
         }
 
         // Reads the typed parameter descriptors that the library's models declare.
-        dependency ModelParameterEditor to Speech;
+        dependency ModelParameterEditor to OtsDependencies::Speech;
+
+        // Shows its view with Avalonia controls bound to the view model.
+        dependency ModelParameterEditor to OtsDependencies::Avalonia;
+
+        // Raises the change notifications of the editors with CommunityToolkit.Mvvm.
+        dependency ModelParameterEditor to OtsDependencies::CommunityToolkitMvvm;
     }
 }

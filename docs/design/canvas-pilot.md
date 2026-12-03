@@ -656,8 +656,10 @@ documented as OTS items (see *OTS Dependencies*). The units of the `Agent` subsy
 which brings the path policy and the tool framework, the Microsoft Agent Framework, Microsoft.Extensions.AI, and
 OllamaSharp, and the Copilot SDK, with which AgentKit talks to a Copilot CLI), which are documented as OTS items too;
 the Copilot runtime that the Copilot SDK would bundle is switched off for every project by `CopilotSkipCliDownload` in
-`Directory.Build.props` and is never shipped or downloaded. Build, documentation, and quality tools are documented in
-the OTS design documents. The Windows installer package is built from the published application by the WiX Toolset, also
+`Directory.Build.props` and is never shipped or downloaded. The `KnowledgeCatalog`, `KnowledgeTools`, and
+`AgentInstructions` units build, check, and answer the help cards with the `DemaConsulting.HelpCards` library, and the
+`ProjectTools` unit reads PDF and Office documents with the `DemaConsulting.DocDown` libraries; both are documented as
+OTS items too. The Windows installer package is built from the published application by the WiX Toolset, also
 documented as an OTS item; no run-time item depends on it.
 
 ## Risk Control Measures

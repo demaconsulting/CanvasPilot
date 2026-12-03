@@ -37,5 +37,11 @@ package CanvasPilot_ProjectWorkspace {
 
         // Takes the pane colors, the splitter look, and the look of the restore button from the tokens and control themes.
         dependency ProjectWorkspace to ThemeResources;
+
+        // Shows the explorer, the preview, the chat column, the splitters, and the menu of a file with Avalonia controls bound to the view model.
+        dependency ProjectWorkspace to OtsDependencies::Avalonia;
+
+        // Raises the change notifications and makes the commands of the view model with CommunityToolkit.Mvvm.
+        dependency ProjectWorkspace to OtsDependencies::CommunityToolkitMvvm;
     }
 }

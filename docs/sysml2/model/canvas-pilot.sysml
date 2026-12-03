@@ -56,11 +56,17 @@ package CanvasPilot {
         part textEditor : AvaloniaEdit;
         part viewModelToolkit : CommunityToolkitMvvm;
 
-        // CanvasNet is consumed at run time by the Preview, Project, Payload, Knowledge, and Style subsystems.
+        // CanvasNet is consumed at run time by the App Shell, Preview, Project, Payload, Knowledge, and Style subsystems.
         part canvasNet : CanvasNet;
 
         // The speech library is consumed at run time by the Speech subsystem.
         part speechLibrary : Speech;
+
+        // The help card library is consumed at run time by the Knowledge and Agent subsystems.
+        part helpCardLibrary : HelpCards;
+
+        // The document reading libraries are consumed at run time by the project tools of the AI copilot.
+        part documentReader : DocDown;
 
         // The AI libraries are consumed at run time by the AI copilot: the confined tools and agent factories, the
         // Copilot SDK that AgentKit drives (never bundled), the agent and streaming types, the tool, message, and

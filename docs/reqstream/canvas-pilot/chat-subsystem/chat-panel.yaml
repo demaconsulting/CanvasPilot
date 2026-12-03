@@ -314,6 +314,8 @@ sections:
                   provider that is not running or a model that is missing is an everyday event that the user can fix in
                   the settings. The panel does not know what shows the settings, so it raises a request, which keeps the
                   panel free of the application shell.
+                children:
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-FollowCommandAvailability
                 tests:
                   - ChatPanelViewModel_Stop_KeepsPartialTextMarksItStoppedAndFreesTheComposer
                   - ChatPanelViewModel_TurnFails_ShowsNoticeWithRemedyAndOpenSettingsRaisesTheRequest
@@ -387,6 +389,8 @@ sections:
                   header of the conversation, out of the way of the buttons that are used all the time, is not chosen
                   by accident; the notice tells what happened. A turn that runs belongs to the conversation that is
                   cleared, so it must not write into the next one.
+                children:
+                  - CanvasPilot-OTS-Avalonia-ShowMenusThatFollowCommands
                 tests:
                   - ChatPanelViewModel_ClearHistory_DeletesTheStoredHistoryEmptiesTheTranscriptAndResetsTheCopilot
                   - ChatPanelViewModel_ClearHistory_WhileTurnRuns_StopsItDropsItsRowsAndSavesNothing

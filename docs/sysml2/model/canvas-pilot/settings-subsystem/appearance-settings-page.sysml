@@ -23,5 +23,11 @@ package CanvasPilot_AppearanceSettingsPage {
 
         // Is hosted by the settings dialog through its page contract and merges into the settings records.
         dependency AppearanceSettingsPage to SettingsDialog;
+
+        // Shows its view with Avalonia controls bound to the view model.
+        dependency AppearanceSettingsPage to OtsDependencies::Avalonia;
+
+        // Raises the change notifications of the view model with CommunityToolkit.Mvvm.
+        dependency AppearanceSettingsPage to OtsDependencies::CommunityToolkitMvvm;
     }
 }

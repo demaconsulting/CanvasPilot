@@ -45,6 +45,12 @@ package CanvasPilot_CopilotRuntimeStarter {
         }
 
         // Starts the Copilot runtime on the installed CLI and makes agents on it with the factory of the Copilot package.
-        dependency CopilotRuntimeStarter to AgentKit;
+        dependency CopilotRuntimeStarter to OtsDependencies::AgentKit;
+
+        // Makes the agents of the Microsoft Agent Framework on the started runtime for the factory.
+        dependency CopilotRuntimeStarter to OtsDependencies::AgentFramework;
+
+        // Passes the tools of an agent to the runtime as functions of Microsoft.Extensions.AI.
+        dependency CopilotRuntimeStarter to OtsDependencies::ExtensionsAi;
     }
 }

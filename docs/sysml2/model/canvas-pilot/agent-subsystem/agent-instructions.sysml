@@ -29,6 +29,9 @@ package CanvasPilot_AgentInstructions {
         // Takes the recommended minimum context window and the provider from the AI provider settings to choose the tier.
         dependency AgentInstructions to SettingsService;
 
+        // Writes the index of the drawing knowledge from the HelpCards catalog and its presentation.
+        dependency AgentInstructions to OtsDependencies::HelpCards;
+
         // The most characters of the instructions of the full tier.
         attribute fullBudgetCharacters : Integer;
 

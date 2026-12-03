@@ -28,6 +28,9 @@ sections:
                   show the truth: the kit that the project file names, also when that kit is gone, and not a kit that was
                   clicked and refused. A kit that is hidden by a more local copy of the same id is not a different choice, and
                   a list with no project open would offer a choice that cannot be kept.
+                children:
+                  - CanvasPilot-OTS-Avalonia-BindControlsToViewModels
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-NotifyPropertyChanges
                 tests:
                   - StylePicker_Items_KitsOfTheCatalog_NoStyleFirstAndVisibleOnlyWithAProject
                   - StylePicker_Select_KitThenNoStyle_IsWrittenToTheProjectFile

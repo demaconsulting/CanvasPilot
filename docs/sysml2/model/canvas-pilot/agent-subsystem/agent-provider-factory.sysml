@@ -49,16 +49,16 @@ package CanvasPilot_AgentProviderFactory {
         dependency AgentProviderFactory to RollingFileLogger;
 
         // Makes the agents (for a chat client and for the Copilot runtime), sizes the context window of the Ollama client, and validates the model settings against a model catalog.
-        dependency AgentProviderFactory to AgentKit;
+        dependency AgentProviderFactory to OtsDependencies::AgentKit;
 
         // Talks to the Ollama server through its chat client.
-        dependency AgentProviderFactory to OllamaSharp;
+        dependency AgentProviderFactory to OtsDependencies::OllamaSharp;
 
         // Returns the agent type that the conversation runs on (hub supplier, omitted from the runtime view).
-        dependency AgentProviderFactory to AgentFramework;
+        dependency AgentProviderFactory to OtsDependencies::AgentFramework;
 
         // Carries the tools as functions and the chat client of the Ollama agent (hub supplier, omitted from the runtime view).
-        dependency AgentProviderFactory to ExtensionsAi;
+        dependency AgentProviderFactory to OtsDependencies::ExtensionsAi;
 
         // The name that the agent of the application carries.
         attribute agentName : String;

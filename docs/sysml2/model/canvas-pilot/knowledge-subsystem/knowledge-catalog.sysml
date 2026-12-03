@@ -16,9 +16,9 @@ package CanvasPilot_KnowledgeCatalog {
         }
 
         // Reads the help cards of the library and imports its source into the source of the cards of the application.
-        dependency KnowledgeCatalog to CanvasNet;
+        dependency KnowledgeCatalog to OtsDependencies::CanvasNet;
 
         // Holds the cards as a catalog, checks them, and leaves cards out by identifier.
-        dependency KnowledgeCatalog to HelpCards;
+        dependency KnowledgeCatalog to OtsDependencies::HelpCards;
     }
 }

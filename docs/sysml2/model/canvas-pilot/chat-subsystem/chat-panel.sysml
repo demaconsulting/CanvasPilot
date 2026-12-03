@@ -119,5 +119,11 @@ package CanvasPilot_ChatPanel {
 
         // Names the key that is held to talk in the key cap and the tip, following the speech settings.
         dependency ChatPanel to PushToTalkBinding;
+
+        // Shows the transcript, the menu of more actions, and the buttons with Avalonia controls bound to the view model.
+        dependency ChatPanel to OtsDependencies::Avalonia;
+
+        // Raises the change notifications and makes the commands of the view model with CommunityToolkit.Mvvm.
+        dependency ChatPanel to OtsDependencies::CommunityToolkitMvvm;
     }
 }

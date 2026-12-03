@@ -27,5 +27,11 @@ package CanvasPilot_AiProviderSettingsPage {
 
         // Is hosted by the settings dialog through its page contract and merges into the settings records.
         dependency AiProviderSettingsPage to SettingsDialog;
+
+        // Shows its view with Avalonia controls bound to the view model.
+        dependency AiProviderSettingsPage to OtsDependencies::Avalonia;
+
+        // Raises the change notifications and makes the commands of the view model with CommunityToolkit.Mvvm.
+        dependency AiProviderSettingsPage to OtsDependencies::CommunityToolkitMvvm;
     }
 }

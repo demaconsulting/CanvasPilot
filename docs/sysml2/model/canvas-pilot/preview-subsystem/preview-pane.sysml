@@ -43,5 +43,11 @@ package CanvasPilot_PreviewPane {
 
         // Reports unexpected render failures and watcher problems to the application log.
         dependency PreviewPane to RollingFileLogger;
+
+        // Shows the picture as an Avalonia writable bitmap, the menu of the picture, and the drag of the picture with Avalonia.
+        dependency PreviewPane to OtsDependencies::Avalonia;
+
+        // Raises the change notifications and makes the commands of the view model with CommunityToolkit.Mvvm.
+        dependency PreviewPane to OtsDependencies::CommunityToolkitMvvm;
     }
 }

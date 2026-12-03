@@ -24,6 +24,7 @@ sections:
                   explanations stop an empty area from looking like a defect.
                 children:
                   - CanvasPilot-OTS-Speech-DescribeModelParameters
+                  - CanvasPilot-OTS-Avalonia-BindControlsToViewModels
                 tests:
                   - ModelParameterEditorViewModel_Model_DeclaresAllKinds_BuildsEditorsAtDefaults
                   - ModelParameterEditorViewModel_Model_NoneOrWithoutParametersOrUnknownKind_ExplainsOrSkips
@@ -40,6 +41,8 @@ sections:
                   Values come from controls, from the settings file, and from a model that may have changed since
                   they were stored. A value the model did not declare could break speech synthesis later, so
                   invalid input is turned away where it enters.
+                children:
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-NotifyPropertyChanges
                 tests:
                   - NumericParameterViewModel_Value_OutOfRangeOrFractionOrNotFinite_IsConstrained
                   - ChoiceParameterViewModel_SelectedOption_UnknownOrNull_IsIgnored

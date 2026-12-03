@@ -21,6 +21,9 @@ sections:
                 justification: |
                   The user configures the AI provider once, and the choices must reach the stored
                   settings exactly. Leaving other values alone keeps pages independent.
+                children:
+                  - CanvasPilot-OTS-Avalonia-BindControlsToViewModels
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-NotifyPropertyChanges
                 tests:
                   - AiProviderSettingsPageViewModel_Load_DefaultSettings_ShowsDefaults
                   - AiProviderSettingsPageViewModel_LoadApply_AllValues_RoundTrips
@@ -244,6 +247,9 @@ sections:
                   The user should learn that the provider cannot be used at the dialog, where the fix is, and not on the
                   first message. The check owns no knowledge of the provider: the page asks through the interface that the
                   Settings subsystem owns, so it does not depend on the subsystem that implements it.
+                children:
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-FollowCommandAvailability
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-RunAsyncCommandsOnce
                 tests:
                   - AiProviderSettingsPageViewModel_CheckConnection_NoProviderCheck_IsNotOffered
                   - AiProviderSettingsPageViewModel_CheckConnection_ValidEntries_ChecksTheEntriesAndShowsTheAnswer

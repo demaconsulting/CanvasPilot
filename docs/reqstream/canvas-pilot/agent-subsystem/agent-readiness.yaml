@@ -99,6 +99,8 @@ sections:
                   model that cannot see pictures still works for text and file work, so that is a warning and not a stop.
                   A server that has just listed its models but cannot describe them must not make a setting that may be
                   right look wrong, so then the first turn finds the problem, if there is one.
+                children:
+                  - CanvasPilot-OTS-AgentKit-ValidateModelSettings
                 tests:
                   - AgentReadiness_Copilot_ModelSettingsTheCatalogRefuses_ReportModelSettingsInvalid
                   - AgentReadiness_Copilot_ModelWithoutVisionAndUnreadableCatalog_WarnsAndReportsTheRuntime
@@ -164,6 +166,8 @@ sections:
                   every failure of the conversation with the server is data. The context length is optional, since the
                   shape of the answer is an assumption that only a real server can confirm, so a missing or odd value
                   must degrade to "not known" and never to a failure.
+                children:
+                  - CanvasPilot-OTS-OllamaSharp-ListLocalModels
                 tests:
                   - OllamaProbe_ListModels_ServerAnswers_ReturnsTheNamesFromTags
                   - OllamaProbe_ListModels_NoModels_IsReachableAndEmpty

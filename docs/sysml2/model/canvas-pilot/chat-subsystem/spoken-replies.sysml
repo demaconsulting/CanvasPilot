@@ -25,10 +25,10 @@ package CanvasPilot_SpokenReplies {
         // Speaks the sentences, stops the speech, keeps the choice, and says whether replies can be read aloud.
         dependency SpokenReplies to ReplySpeaker;
 
-        // Notifies the button and the notice of changes of the state.
-        dependency SpokenReplies to CommunityToolkitMvvm;
-
         // Reports a failure to prepare the speech, never the spoken text, to the application log.
         dependency SpokenReplies to RollingFileLogger;
+
+        // Notifies the button and the notice of changes of the state.
+        dependency SpokenReplies to OtsDependencies::CommunityToolkitMvvm;
     }
 }

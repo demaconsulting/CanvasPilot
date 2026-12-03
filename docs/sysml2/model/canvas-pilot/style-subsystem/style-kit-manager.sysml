@@ -59,5 +59,11 @@ package CanvasPilot_StyleKitManager {
 
         // Draws the example images as small pictures.
         dependency StyleKitManager to ImageRenderService;
+
+        // Shows the kits and their example pictures with Avalonia controls and bitmaps bound to the view model.
+        dependency StyleKitManager to OtsDependencies::Avalonia;
+
+        // Raises the change notifications and makes the commands of the view model with CommunityToolkit.Mvvm.
+        dependency StyleKitManager to OtsDependencies::CommunityToolkitMvvm;
     }
 }

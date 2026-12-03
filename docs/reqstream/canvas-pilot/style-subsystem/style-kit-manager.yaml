@@ -27,6 +27,8 @@ sections:
                   the kit would tell an assistant, lets the user compare kits without opening a file. A kit that is missing
                   from the list must never be a mystery, so a folder that cannot be read and a kit that cannot be used are
                   said where the kit would have been, and a kit that another kit hides is shown, dimmed, with the reason.
+                children:
+                  - CanvasPilot-OTS-Avalonia-DisplayPixelBuffers
                 tests:
                   - StyleKitManager_Groups_PlacesKitsAndNotes_AreListedByPlace
                   - StyleKitManager_Groups_EmptyPlaces_SayWhatToDo
@@ -89,6 +91,8 @@ sections:
                   that cannot apply as unavailable, with the reason beside the kit, is clearer than letting the user try and
                   fail. A kit that another kit hides cannot be what the id of the project names, so it cannot be chosen as
                   the style of the project.
+                children:
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-FollowCommandAvailability
                 tests:
                   - StyleKitManager_Commands_BuiltInSharedAndOwnKits_EnableOnlyWhatApplies
                   - StyleKitManager_Groups_OverriddenKit_IsDimmedAndCannotBeUsed

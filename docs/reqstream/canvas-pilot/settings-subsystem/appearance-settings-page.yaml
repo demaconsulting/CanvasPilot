@@ -21,6 +21,9 @@ sections:
                   The look of the application is a personal choice, and people look for it in the settings. The page
                   shows what is stored, never blocks OK because every combination is valid, and leaves the choices of the
                   other pages alone because they share one settings file.
+                children:
+                  - CanvasPilot-OTS-Avalonia-BindControlsToViewModels
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-NotifyPropertyChanges
                 tests:
                   - AppearanceSettingsPage_New_ListsThemesInOrderAndShowsTheDefaultLook
                   - AppearanceSettingsPage_Load_StoredAppearance_IsShown

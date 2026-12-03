@@ -28,5 +28,11 @@ package CanvasPilot_PayloadInspector {
 
         // Writes the text that the window shows.
         dependency PayloadInspector to PayloadDescriber;
+
+        // Shows the description and the decoded pictures of the payload with Avalonia controls and bitmaps.
+        dependency PayloadInspector to OtsDependencies::Avalonia;
+
+        // Makes the command that closes the inspector with CommunityToolkit.Mvvm.
+        dependency PayloadInspector to OtsDependencies::CommunityToolkitMvvm;
     }
 }

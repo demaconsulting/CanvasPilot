@@ -29,6 +29,8 @@ sections:
                   whatever the current directory happens to be, so it is refused. The path policy of the AI library judges
                   a path by its spelling and does not follow folder links; a test pins that finding so that the tools
                   that read or write files, which must refuse links themselves, are not forgotten.
+                children:
+                  - CanvasPilot-OTS-AgentKit-ConfineToolPaths
                 tests:
                   - AgentToolRegistry_CreatePolicy_ProjectFolder_HasOneReadWriteGrantThatDeniesTheDataFolderAndProjectFiles
                   - AgentToolRegistry_CreatePolicy_PathsInsideTheProject_ArePermittedForReadAndWrite
@@ -63,6 +65,8 @@ sections:
                   the library and the model need, and a model reads exactly the name, the words, and the schema that the
                   description has, so none may change on the way. Checking a pack when it is made shows a mistake at the
                   start of a conversation and not in the middle of a turn.
+                children:
+                  - CanvasPilot-OTS-ExtensionsAi-RunFunctionsInInvocationLoop
                 tests:
                   - DescriptorToolPack_CreateTools_SchemaAndWordsOfTheDescription_ComeOutAsTheFunction
                   - DescriptorToolPack_CreateTools_RealKnowledgeDescriptor_RoundTripsSchemaAndAnswer
@@ -104,6 +108,8 @@ sections:
                   A tool answer that is too long fills the context window of the model and makes the next turn fail. The
                   library already knows how to refuse such an answer; wrapping every function with it, with the ceilings
                   that the policy carries, keeps one limit in one place.
+                children:
+                  - CanvasPilot-OTS-AgentKit-BoundToolResults
                 tests:
                   - DescriptorToolPack_Invoke_AnswerOverTheCeiling_IsRefusedByTheLimits
 
@@ -118,6 +124,8 @@ sections:
                   fixed and tested. The project tools need the project and more than the folder of the project (a
                   renderer, the project file), which only the code that builds them has, so they come from a supplier
                   that is given the context and not from the registry.
+                children:
+                  - CanvasPilot-OTS-AgentKit-ComposeToolPacks
                 tests:
                   - AgentToolRegistry_CreateTools_BuiltInPacks_OfferKnowledgeThenStyleToolsWithTheirSchemas
                   - AgentToolRegistry_CreateTools_ProjectPacks_AreGivenTheContextAndTheConfinedPolicyAndComeLast

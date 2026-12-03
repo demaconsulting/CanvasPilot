@@ -68,5 +68,7 @@ sections:
                   The window listens for the key, and the status bar, the welcome screen, and the chat panel tell the user
                   which key to hold, so all of them must name the key that really works at every moment, including right
                   after the user changes it.
+                children:
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-NotifyPropertyChanges
                 tests:
                   - PushToTalkSetting_FollowsTheSettingsAndStopsWhenDisposed

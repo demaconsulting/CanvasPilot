@@ -33,10 +33,10 @@ package CanvasPilot_AgentToolRegistry {
         dependency AgentToolRegistry to ProjectService;
 
         // Builds the path policy, composes the tool packs, wraps each function with the limits of the policy, and takes the names of the packs from the naming rule.
-        dependency AgentToolRegistry to AgentKit;
+        dependency AgentToolRegistry to OtsDependencies::AgentKit;
 
         // Derives the function type that carries a tool description, with its name, words, schema, and call.
-        dependency AgentToolRegistry to ExtensionsAi;
+        dependency AgentToolRegistry to OtsDependencies::ExtensionsAi;
 
         // The family prefix of the pack with the drawing knowledge.
         attribute canvasNetPrefix : String;

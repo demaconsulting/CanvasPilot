@@ -35,6 +35,7 @@
   <!-- Makes the test projects run one after the other when `dotnet test` starts their hosts together -->
   <ItemGroup>
     <Compile Include="..\SerializedTestRun.cs" Link="SerializedTestRun.cs" />
+    <Compile Include="..\ProcessStateCollection.cs" Link="ProcessStateCollection.cs" />
   </ItemGroup>
 
 </Project>

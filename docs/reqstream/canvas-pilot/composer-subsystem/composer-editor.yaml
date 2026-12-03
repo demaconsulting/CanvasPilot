@@ -138,6 +138,7 @@ sections:
                   whatever control has the focus.
                 children:
                   - CanvasPilot-OTS-AvaloniaEdit-DisableBuiltInUndoRedo
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-FollowCommandAvailability
                 tests:
                   - ComposerEditorView_TypeCharacters_EachCharacterIsOneStepUndoneByCtrlZ
                   - ComposerEditorView_RedoKeys_CtrlYAndCtrlShiftZ_RedoOneStepEach
@@ -158,6 +159,8 @@ sections:
                   never given a chance to act, and one drop or paste of any number of items is one undo step.
                 children:
                   - CanvasPilot-OTS-AvaloniaEdit-InterceptPasteAndDrop
+                  - CanvasPilot-OTS-Avalonia-TransferPicturesViaClipboard
+                  - CanvasPilot-OTS-Avalonia-DataTransferFileAndBitmap
                 tests:
                   - ComposerEditorView_DropOfFilesAndPicture_FourChipsOneStep
                   - ComposerEditorView_DropFiles_BecomesChipsInsteadOfPathText

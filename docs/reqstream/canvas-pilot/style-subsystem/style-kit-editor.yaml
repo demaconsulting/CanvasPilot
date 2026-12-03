@@ -26,6 +26,9 @@ sections:
                   part lets a person change anything about the look without knowing the file format, a color that can be set
                   by number or by text suits both a person who has a brand color as a code and one who judges by eye, and a
                   draft that is only a copy keeps the kit as it was until the person decides.
+                children:
+                  - CanvasPilot-OTS-Avalonia-BindControlsToViewModels
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-NotifyPropertyChanges
                 tests:
                   - StyleKitEditor_Open_KitWithEveryPart_DraftHoldsEveryFieldAndIsClean
                   - StyleKitEditor_Save_EveryFieldChanged_IsWrittenAndReadBack
@@ -51,6 +54,8 @@ sections:
                   that the file reader gives so that the same mistake reads the same in both places. A font that is not
                   bundled is a choice that a person may want, so it is said and not refused. A failed save must not leave half
                   a kit, and the kits of the program and of a team are not the user's to change.
+                children:
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-FollowCommandAvailability
                 tests:
                   - StyleKitEditor_Validate_WrongValues_GiveTheMessagesOfTheReaderAndStopTheSave
                   - StyleKitEditor_Validate_FontThatIsNotBundled_IsAWarningAndKitCanBeSaved

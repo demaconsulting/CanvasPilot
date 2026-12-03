@@ -20,6 +20,7 @@
 
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using DemaConsulting.CanvasPilot.TestSupport;
 using DemaConsulting.Speech.AudioSubsystem;
 using DemaConsulting.Speech.ModelManagementSubsystem;
 using DemaConsulting.Speech.RecognitionSubsystem;
@@ -35,6 +36,7 @@ namespace OtsSoftwareTests;
 ///     model store is a temporary folder, and downloads are only requested in ways the library refuses before any
 ///     transfer. They accept whatever audio hardware the machine has, including none.
 /// </summary>
+[Collection(ProcessStateCollection.Name)]
 public sealed class SpeechTests : IDisposable
 {
     /// <summary>

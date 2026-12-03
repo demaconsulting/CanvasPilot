@@ -15,6 +15,8 @@ the traceability evidence consumed by ReqStream.
 - TRX result file output
 - Assembly fixtures (`AssemblyFixture`), which the shared `SerializedTestRun` fixture uses to make the test projects run
   one after the other
+- Test collections (`[CollectionDefinition]` with `DisableParallelization`), which the shared `ProcessStateCollection`
+  uses to run the classes that touch process-wide state one at a time
 
 ### Integration Pattern
 
@@ -31,3 +33,9 @@ assembly fixture. Before its first test a host takes an exclusive lock on one fi
 releases the lock after its last test, so the projects run one after the other. The lock belongs to the operating
 system's open file, so a host that is killed releases it, and a host that cannot get the lock within ten minutes, or
 cannot use the file, runs its tests anyway.
+
+Within a project, xUnit runs the test classes in parallel. The classes that touch state the whole process shares (the
+console, the current directory, environment variables, or paths relative to the current directory) would race each other
+and the tests that read the same state, so they carry `[Collection(ProcessStateCollection.Name)]`. The one source file
+`test/ProcessStateCollection.cs`, compiled into each test project like `test/SerializedTestRun.cs`, declares that
+collection once with `DisableParallelization = true`, so its classes run one at a time and never beside another test.

@@ -37,5 +37,11 @@ package CanvasPilot_AppShellSubsystem {
         part statusBar : StatusBar;
         part providerPill : ProviderPill;
         part welcome : Welcome;
+
+        // Starts the desktop application, loads the Fluent theme and the shared styles, and makes the view of each view model with Avalonia.
+        dependency AppShellSubsystem to OtsDependencies::Avalonia;
+
+        // Loads the Fluent theme of the AvaloniaEdit text editor that the message composer uses.
+        dependency AppShellSubsystem to OtsDependencies::AvaloniaEdit;
     }
 }

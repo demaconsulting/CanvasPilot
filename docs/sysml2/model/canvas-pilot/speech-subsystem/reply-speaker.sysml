@@ -36,10 +36,10 @@ package CanvasPilot_ReplySpeaker {
         // Checks that the native speech files are present before an engine is loaded.
         dependency ReplySpeaker to DictationService;
 
-        // Synthesizes and plays the speech.
-        dependency ReplySpeaker to Speech;
-
         // Reports problems, never the spoken text, to the application log.
         dependency ReplySpeaker to RollingFileLogger;
+
+        // Synthesizes and plays the speech.
+        dependency ReplySpeaker to OtsDependencies::Speech;
     }
 }

@@ -94,6 +94,8 @@ sections:
                   Folders are where new files go and assets are part of the project, so they must be selectable, but only a
                   drawing can be previewed, renamed, or deleted. Selecting a folder must therefore leave no drawing
                   selected, or the preview and the file commands would act on a file the user did not choose.
+                children:
+                  - CanvasPilot-OTS-Avalonia-BindControlsToViewModels
                 tests:
                   - ProjectExplorerViewModel_SelectedNode_FolderFileAndAsset_FollowsTheSelectionOfTheFile
                   - ProjectExplorerView_FoldersAndFiles_ShowAsRowsWithBadgesAndIndent
@@ -137,6 +139,8 @@ sections:
                 justification: |
                   A watcher can miss changes, for example on a network drive, and the user needs a way to see the folder as
                   it is now without waiting or reopening the project.
+                children:
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-FollowCommandAvailability
                 tests:
                   - ProjectExplorerViewModel_AddFilesToFolderAndRefreshCommand_ShowTheNewFiles
                   - ProjectExplorerView_Header_ShowsLabelAndButtonsThatRunTheCommands

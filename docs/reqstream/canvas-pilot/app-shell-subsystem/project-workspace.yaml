@@ -70,6 +70,9 @@ sections:
                 justification: |
                   Deleting removes the user's work and renaming can fail, so the user must confirm a deletion,
                   choose the new name, and be told why an operation could not be done.
+                children:
+                  - CanvasPilot-OTS-Avalonia-ShowMenusThatFollowCommands
+                  - CanvasPilot-OTS-CommunityToolkitMvvm-FollowCommandAvailability
                 tests:
                   - ProjectWorkspace_DeleteSelected_ConfirmedDeletesAndDeclinedKeeps
                   - ProjectWorkspace_RenameSelected_NewName_RenamesFile

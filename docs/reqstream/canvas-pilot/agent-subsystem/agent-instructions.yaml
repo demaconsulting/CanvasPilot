@@ -59,6 +59,8 @@ sections:
                   The index tells the copilot which cards it can ask for, and the style tells it which colors and fonts to
                   use. The parts that do not change from project to project come first, so that a provider that caches the
                   start of a request can reuse it, and a text that is the same for the same input can be tested and compared.
+                children:
+                  - CanvasPilot-OTS-HelpCards-ProvideCatalog
                 tests:
                   - AgentInstructions_Build_FullTier_HasRoleIndexFactsAndStyleInOrder
                   - AgentInstructions_Build_SameInput_SameTextAndBadArgumentsAreRefused

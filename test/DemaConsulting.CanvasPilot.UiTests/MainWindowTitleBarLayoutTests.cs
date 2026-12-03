@@ -29,6 +29,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 using DemaConsulting.CanvasPilot.AppShellSubsystem;
+using DemaConsulting.CanvasPilot.TestSupport;
 
 namespace DemaConsulting.CanvasPilot.UiTests;
 
@@ -43,6 +44,7 @@ namespace DemaConsulting.CanvasPilot.UiTests;
 ///     <c>CANVASPILOT_SCREENSHOT_DIR</c> folder is set, the pictures are written there as well, so that a person can look
 ///     at them.
 /// </remarks>
+[Collection(ProcessStateCollection.Name)]
 public sealed class MainWindowTitleBarLayoutTests : IDisposable
 {
     /// <summary>
