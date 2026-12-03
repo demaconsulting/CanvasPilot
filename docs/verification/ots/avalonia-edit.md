@@ -9,7 +9,8 @@ AvaloniaEdit (the `Avalonia.AvaloniaEdit` package) draws a control in the line o
 character and treats it as one character for the caret and the deletion keys, reports each change of its text with an
 exact offset and the removed and inserted text, keeps no undo history when it is told not to and lets the application
 answer the undo and redo keys, lets the application replace its paste, copy, and cut commands and receive drops, and
-lets the application refuse typed text before it enters. The message composer relies on each of these behaviors, so each
+lets the application refuse typed text before it enters, and keeps at the address that the application includes a Fluent
+theme that gives the editor its text area and text view. The message composer relies on each of these behaviors, so each
 has a requirement and a test.
 
 ### Verification Approach
@@ -105,3 +106,13 @@ path as text is dropped on it.
 **Expected**: The application's handler saw the drop, and the text of the control is unchanged.
 
 **Requirement coverage**: `CanvasPilot-OTS-AvaloniaEdit-InterceptPasteAndDrop`.
+
+#### AvaloniaEdit_FluentTheme_IncludedByTheApplication_GivesTheEditorItsTemplate
+
+**Scenario**: The Fluent theme of the control is loaded from the address that `App.axaml` includes it from, the theme of
+the editor is looked up in it, and an editor is shown in the application.
+
+**Expected**: The theme holds a control theme for the editor, and the shown editor has its text area and text view in
+its visual tree with valid lines.
+
+**Requirement coverage**: `CanvasPilot-OTS-AvaloniaEdit-ProvideFluentTheme`.

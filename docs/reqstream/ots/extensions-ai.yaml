@@ -55,3 +55,28 @@ sections:
             tags: [ots]
             tests:
               - ExtensionsAi_ChatResponseUpdates_ToChatResponse_JoinsTextAndKeepsFunctionCalls
+
+          - id: CanvasPilot-OTS-ExtensionsAi-KeepMessageContentsInOrder
+            title: >-
+              A Microsoft.Extensions.AI chat message shall keep its contents in the order in which they were put into it,
+              so that a text content put at its start comes first in the text of the message and in what a chat client
+              receives, followed by the contents that were there before.
+            justification: |
+              The text of a restored conversation is given to a new provider session as a block at the start of the
+              user's first message, before the user's words and pictures, so that the model reads the earlier turns first.
+            tags: [ots]
+            tests:
+              - ExtensionsAi_ChatMessage_TextInsertedAtStart_LeadsTheMessageAndKeepsTheOtherContents
+
+          - id: CanvasPilot-OTS-ExtensionsAi-DescribeFunctionsToHosts
+            title: >-
+              A Microsoft.Extensions.AI function, whether made from a delegate or written as a class of its own, shall
+              give the name, the description, and the JSON schema of its parameters through the common function type, and
+              shall run with the arguments that the host that offers it to a model passes.
+            justification: |
+              The tools of an agent are handed to the Copilot runtime as a list of functions of the common type; the
+              runtime offers each to the model by its name, description, and schema, and runs it when the model calls it.
+            tags: [ots]
+            tests:
+              - ExtensionsAi_AIFunction_DelegateAndClass_GiveNameDescriptionAndSchemaToTheHost
+              - ExtensionsAi_AIFunction_Invoke_BindsNamedArgumentsFromJsonValues

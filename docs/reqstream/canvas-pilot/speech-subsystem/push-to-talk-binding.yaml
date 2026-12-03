@@ -28,6 +28,8 @@ sections:
                   changes the note of a mark in the message and renames a file, and the window listens for the talk key
                   before anything else, so a talk key of F2 would take both away. A key that is refused never takes
                   effect, so a bad choice cannot take away a key that people need.
+                children:
+                  - CanvasPilot-OTS-Avalonia-NameKeysAndModifiers
                 tests:
                   - PushToTalkBinding_Default_IsF9AndSafe
                   - PushToTalkBinding_Validate_SafeKeys_AreAccepted
@@ -44,6 +46,8 @@ sections:
                   The key is stored in the settings file, which a person can edit and an older release may have written, so
                   the text must read back to the same key and a bad value must never take effect or stop the application
                   from starting.
+                children:
+                  - CanvasPilot-OTS-Avalonia-NameKeysAndModifiers
                 tests:
                   - PushToTalkBinding_DisplayAndParse_RoundTripAndRefuseUnsafeText
                   - PushToTalkBinding_Stored_DefaultIsEmptyAndOldF8MeansTheDefault

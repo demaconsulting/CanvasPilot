@@ -141,6 +141,63 @@ public class ExtensionsAiTests
     }
 
     /// <summary>
+    ///     Test that a text content put at the start of a message comes first in the text of the message, keeps the
+    ///     contents that were there after it in their order, and reaches a chat client in that order.
+    /// </summary>
+    [Fact]
+    public async Task ExtensionsAi_ChatMessage_TextInsertedAtStart_LeadsTheMessageAndKeepsTheOtherContents()
+    {
+        // Arrange: a message with text and a picture, and a client that records what it gets
+        var picture = new DataContent(new byte[] { 0x89, 0x50, 0x4E, 0x47 }, "image/png");
+        var message = new ChatMessage(ChatRole.User, [new TextContent("Draw a box."), picture]);
+        var client = new ScriptedChatClient([new ChatResponseUpdate(ChatRole.Assistant, "Done.")]);
+
+        // Act: put a block of text at the start of the message and send it
+        message.Contents.Insert(0, new TextContent("Earlier: a circle.\n\n"));
+        await client.GetResponseAsync([message], cancellationToken: TestContext.Current.CancellationToken);
+
+        // Assert: the block leads the text, the other contents follow in order, and the client got them so
+        Assert.Equal("Earlier: a circle.\n\nDraw a box.", message.Text);
+        var sent = Assert.Single(Assert.Single(client.Requests)).Contents;
+        Assert.Equal(3, sent.Count);
+        Assert.Equal("Earlier: a circle.\n\n", Assert.IsType<TextContent>(sent[0]).Text);
+        Assert.Equal("Draw a box.", Assert.IsType<TextContent>(sent[1]).Text);
+        Assert.Same(picture, sent[2]);
+    }
+
+    /// <summary>
+    ///     Test that a function made from a delegate and a function that is a class of its own both give, through the
+    ///     common function type, the name, the description, and the schema of the parameters that a host offers to a
+    ///     model, and run with the arguments that the host passes.
+    /// </summary>
+    [Fact]
+    public async Task ExtensionsAi_AIFunction_DelegateAndClass_GiveNameDescriptionAndSchemaToTheHost()
+    {
+        // Arrange: the two kinds of function as a host receives them, as tools
+        AITool[] tools =
+        [
+            AIFunctionFactory.Create((string text) => text.ToUpperInvariant(), "demo_upper", "Makes the text upper case."),
+            new EchoFunction()
+        ];
+
+        // Act: read them as functions and run the class with an argument
+        var functions = tools.OfType<AIFunction>().ToArray();
+        var result = await functions[1].InvokeAsync(
+            new AIFunctionArguments { ["text"] = "hi" },
+            TestContext.Current.CancellationToken);
+
+        // Assert: each gives its name, description, and an object schema with its parameter, and the class ran
+        Assert.Equal(["demo_upper", "demo_echo"], functions.Select(function => function.Name));
+        Assert.Equal(["Makes the text upper case.", "Echoes the text."], functions.Select(function => function.Description));
+        Assert.All(functions, function =>
+        {
+            Assert.Equal("object", function.JsonSchema.GetProperty("type").GetString());
+            Assert.True(function.JsonSchema.GetProperty("properties").TryGetProperty("text", out _));
+        });
+        Assert.Equal("echo hi", result?.ToString());
+    }
+
+    /// <summary>
     ///     A function that is a class of its own, as the tools of the application's descriptors are, that echoes its
     ///     text argument and records what it received.
     /// </summary>

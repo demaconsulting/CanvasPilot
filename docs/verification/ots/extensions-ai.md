@@ -7,8 +7,9 @@ this OTS item are defined in the Microsoft.Extensions.AI OTS Software Requiremen
 
 Microsoft.Extensions.AI binds the named arguments of a function from JSON values and describes its parameters in a
 schema, runs a function that is a class of its own in its invocation loop and gives the result to the model, keeps the
-bytes and media type of picture content, and joins streamed updates into one response. The application's tools,
-messages, and pictures rely on each of these behaviors, so each has a requirement and a test.
+bytes and media type of picture content, joins streamed updates into one response, keeps the contents of a message in
+order, and gives the name, description, and schema of every function to the host that offers it. The application's
+tools, messages, and pictures rely on each of these behaviors, so each has a requirement and a test.
 
 ### Verification Approach
 
@@ -26,7 +27,8 @@ its schema is read.
 **Expected**: The result shows that both arguments were bound by name, and the schema names both parameters as
 properties and as required.
 
-**Requirement coverage**: `CanvasPilot-OTS-ExtensionsAi-BindFunctionArguments`.
+**Requirement coverage**: `CanvasPilot-OTS-ExtensionsAi-BindFunctionArguments` and
+`CanvasPilot-OTS-ExtensionsAi-DescribeFunctionsToHosts`.
 
 #### ExtensionsAi_FunctionInvokingChatClient_RunsSubclassedFunctionAndReturnsItsResult
 
@@ -54,3 +56,23 @@ content from bytes is a data address of the media type.
 **Expected**: The text of the response is the two pieces in order, and the call is kept in its messages.
 
 **Requirement coverage**: `CanvasPilot-OTS-ExtensionsAi-JoinStreamedUpdates`.
+
+#### ExtensionsAi_ChatMessage_TextInsertedAtStart_LeadsTheMessageAndKeepsTheOtherContents
+
+**Scenario**: A message holds a text and a picture; a block of text is put at its start, and the message is sent to a
+scripted chat client.
+
+**Expected**: The text of the message is the block followed by the text, and the client got the block, the text, and the
+picture in that order.
+
+**Requirement coverage**: `CanvasPilot-OTS-ExtensionsAi-KeepMessageContentsInOrder`.
+
+#### ExtensionsAi_AIFunction_DelegateAndClass_GiveNameDescriptionAndSchemaToTheHost
+
+**Scenario**: A function made from a delegate and a function that is a class of its own are held as tools, read as
+functions, and the class is run with an argument.
+
+**Expected**: Each gives its name, its description, and an object schema with its parameter, and the class returns its
+answer for the argument.
+
+**Requirement coverage**: `CanvasPilot-OTS-ExtensionsAi-DescribeFunctionsToHosts`.

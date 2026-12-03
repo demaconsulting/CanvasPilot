@@ -5,7 +5,8 @@
 # Avalonia.Fonts.Inter packages in the application, Avalonia.Desktop in the executable project, and
 # Avalonia.Headless.XUnit in the tests) as used by CanvasPilot at run time. The framework is a runtime
 # dependency, so each requirement is a child of the requirement of the unit that uses the feature
-# (MainWindowShell, PreviewPane, and ImageExporter) and is not a root requirement.
+# (MainWindowShell, PreviewPane, ImageExporter, ThemeResources, PushToTalkBinding, and the AppShell subsystem) and is
+# not a root requirement.
 
 sections:
   - title: OTS Software Requirements
@@ -87,3 +88,43 @@ sections:
             tags: [ots]
             tests:
               - Avalonia_DataTransfer_ItemWithFileAndBitmap_CarriesBothFormats
+
+          - id: CanvasPilot-OTS-Avalonia-ShowViewThroughDataTemplate
+            title: >-
+              Avalonia shall show a view model that is the content of a content control through the data template that
+              matches it, with the view model as the data context of the view that the template builds, and shall not use
+              the template for content that it does not match.
+            justification: |
+              The view locator of the application is a data template: the workspace, the dialogs, and the settings pages
+              hold view models, and their views are found and bound only through it. The application relies on the
+              framework to ask the template for each content and to bind the view it builds to the view model.
+            tags: [ots]
+            tests:
+              - Avalonia_ContentControl_ViewModelContent_IsShownThroughTheMatchingDataTemplate
+
+          - id: CanvasPilot-OTS-Avalonia-FollowThemeVariantResources
+            title: >-
+              Avalonia shall resolve a resource that is defined for each theme variant from the dictionary of the variant
+              in effect, and shall update a control that is already shown and refers to the resource when the theme
+              variant of the application changes.
+            justification: |
+              The design tokens hold one value for the dark and one for the light variant, and the theme choice of the
+              settings changes the variant of the application while its windows are open. The application relies on the
+              framework to give each control the value of the variant in effect without opening the window again.
+            tags: [ots]
+            tests:
+              - Avalonia_ThemeDictionaries_ShownControl_FollowsTheVariantOfTheApplication
+
+          - id: CanvasPilot-OTS-Avalonia-NameKeysAndModifiers
+            title: >-
+              Avalonia shall number the letter keys A to Z, the digit keys of the main keyboard, and the function keys F1
+              to F24 without a gap, shall give each of these keys and the other keys of a talk key a name that reads back
+              to the same key whatever its case, and shall report Ctrl, Alt, Shift, and the Windows key as separate
+              modifier flags.
+            justification: |
+              The talk key is stored in the settings as the names of its modifiers and its key, and the rules that refuse
+              an unsafe talk key test whether a key is a letter, a digit, or a function key by its place in these runs.
+              The application relies on the framework's names and numbers of the keys to stay as they are.
+            tags: [ots]
+            tests:
+              - Avalonia_Key_NamesAndRuns_ReadBackAndRunWithoutAGap

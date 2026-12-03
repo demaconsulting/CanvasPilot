@@ -93,6 +93,9 @@ sections:
                   as different accounts, and the user must be able to see which one the agents use. The runtime reports
                   the kind, the login, and the host and holds no secret in them, so the application can show them without
                   ever handling a token.
+                children:
+                  - CanvasPilot-OTS-AgentFramework-RunAgentsOfOtherLibraries
+                  - CanvasPilot-OTS-ExtensionsAi-DescribeFunctionsToHosts
                 tests:
                   - CopilotRuntimeStarter_StartAsync_RuntimeSignedIn_TheSourceCarriesTheSignIn
                   - CopilotSignInInfo_Describe_KnownParts_AreNamedAndUnknownPartsAreLeftOut

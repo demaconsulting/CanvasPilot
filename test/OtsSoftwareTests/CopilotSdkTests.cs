@@ -30,7 +30,8 @@ namespace OtsSoftwareTests;
 ///     AgentKit's Copilot package drives the GitHub Copilot CLI with. No Copilot CLI is started and no language model
 ///     is used; the tests check the facts that the use of an installed Copilot CLI in CanvasPilot rests on: the path
 ///     of a CLI that a connection names is the one that the SDK runs, and the oldest CLI that the library runs is not
-///     newer than the one that CanvasPilot asks the user to install.
+///     newer than the one that CanvasPilot asks the user to install; and they check that the events of the runtime that
+///     the event mapper reads are read into typed events with their values.
 /// </summary>
 [Collection(ProcessStateCollection.Name)]
 public class CopilotSdkTests
@@ -107,5 +108,42 @@ public class CopilotSdkTests
 
         // Assert: the error names the wrapper that is missing
         Assert.Contains("copilot-runtime", failure.ToString(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    ///     Test that the events that the Copilot runtime sends while a model works, written as the runtime writes them,
+    ///     are read into typed events with the values that the event mapper takes from them: the usage of a model call
+    ///     with its multiplier, reasoning tokens, and model; a piece of the arguments of a tool call with the id of the
+    ///     call, the name of the tool, and the piece; the total size of the answer so far; and a piece of reasoning.
+    /// </summary>
+    [Fact]
+    public void CopilotSdk_SessionEvent_FromJson_ReadsUsageAndProgressEvents()
+    {
+        // Arrange: the four events as the runtime writes them
+        const string Envelope = "\"id\":\"6d3455ce-8324-4de7-8fab-8f3c5251c1c5\",\"parentId\":null,\"timestamp\":\"2026-12-03T17:45:21+00:00\"";
+        var usageJson = """{"type":"assistant.usage","data":{"cost":1.5,"inputTokens":10,"model":"gpt-x","outputTokens":20,"reasoningTokens":7},""" + Envelope + "}";
+        var toolJson = """{"type":"assistant.tool_call_delta","data":{"inputDelta":"{\"path\":","toolCallId":"call-1","toolName":"project_write"},""" + Envelope + "}";
+        var streamingJson = """{"type":"assistant.streaming_delta","data":{"totalResponseSizeBytes":42},""" + Envelope + "}";
+        var reasoningJson = """{"type":"assistant.reasoning_delta","data":{"deltaContent":"hmm","reasoningId":"r-1"},""" + Envelope + "}";
+
+        // Act: read each event
+        var usage = SessionEvent.FromJson(usageJson);
+        var tool = SessionEvent.FromJson(toolJson);
+        var streaming = SessionEvent.FromJson(streamingJson);
+        var reasoning = SessionEvent.FromJson(reasoningJson);
+
+        // Assert: each is the typed event of its kind with the values that were sent
+        var usageData = Assert.IsType<AssistantUsageEvent>(usage).Data;
+#pragma warning disable MCPSDK001 // The multiplier is an experimental member, which the event mapper reads
+        Assert.Equal(1.5, usageData.Cost);
+#pragma warning restore MCPSDK001
+        Assert.Equal(7, usageData.ReasoningTokens);
+        Assert.Equal("gpt-x", usageData.Model);
+        var toolData = Assert.IsType<AssistantToolCallDeltaEvent>(tool).Data;
+        Assert.Equal("call-1", toolData.ToolCallId);
+        Assert.Equal("project_write", toolData.ToolName);
+        Assert.Equal("{\"path\":", toolData.InputDelta);
+        Assert.Equal(42, Assert.IsType<AssistantStreamingDeltaEvent>(streaming).Data.TotalResponseSizeBytes);
+        Assert.IsType<AssistantReasoningDeltaEvent>(reasoning);
     }
 }

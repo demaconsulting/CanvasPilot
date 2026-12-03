@@ -32,6 +32,11 @@ a third-party library from an unrelated program, so it is treated as OTS.
 - Drag and drop out of the application: `DataTransfer` and `DataTransferItem` with a file (`SetFile`, from
   `IStorageProvider.TryGetFileFromPathAsync`) and a bitmap (`SetBitmap`) in one item, and
   `DragDrop.DoDragDropAsync`, which the preview starts when the user drags the shown picture.
+- Theme variants: resource dictionaries that hold one value for each theme variant (`ThemeDictionaries`), the dynamic
+  resources that refer to them, and `Application.RequestedThemeVariant`, which the theme choice of the settings sets
+  while windows are open.
+- Keys: the `Key` and `KeyModifiers` enumerations, whose names the talk key is stored with and whose runs of letters,
+  digits, and function keys the rules of the talk key test.
 - Application startup: `AppBuilder` with the desktop platform, the Skia back end, and the Inter font.
 - The headless platform with `AvaloniaFact` tests, used by the user interface tests and by the OTS tests.
 

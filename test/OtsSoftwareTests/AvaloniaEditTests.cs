@@ -25,8 +25,11 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Input.Raw;
 using Avalonia.Interactivity;
+using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Platform.Storage;
+using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
@@ -45,6 +48,32 @@ public class AvaloniaEditTests
     ///     The character that stands for an inline object in the text.
     /// </summary>
     private const char Placeholder = '\uFFFC';
+
+    /// <summary>
+    ///     Test that the Fluent theme of the control, at the address that an application includes it from, holds the theme
+    ///     of the editor, and that an editor shown in an application that includes it gets its template: the text area and
+    ///     the text view that draw and edit the text.
+    /// </summary>
+    [AvaloniaFact]
+    public void AvaloniaEdit_FluentTheme_IncludedByTheApplication_GivesTheEditorItsTemplate()
+    {
+        // Arrange: the Fluent theme of the control at its address
+        var theme = new StyleInclude((Uri?)null) { Source = new Uri("avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml") };
+
+        // Act: look up the theme of the editor, and show an editor
+        var found = theme.TryGetResource(typeof(TextEditor), ThemeVariant.Default, out var editorTheme);
+        var (window, editor) = Show("text");
+        var parts = editor.GetVisualDescendants().ToList();
+
+        // Assert: the theme holds the look of the editor, and the shown editor has its text area and text view
+        Assert.True(found);
+        Assert.IsType<ControlTheme>(editorTheme);
+        Assert.Contains(editor.TextArea, parts);
+        Assert.Contains(editor.TextArea.TextView, parts);
+        Assert.True(editor.TextArea.TextView.VisualLinesValid);
+
+        window.Close();
+    }
 
     /// <summary>
     ///     Test that a placeholder character in the text is drawn as an inline element that holds a control, between the

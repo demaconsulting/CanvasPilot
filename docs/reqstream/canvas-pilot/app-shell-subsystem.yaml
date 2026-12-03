@@ -51,6 +51,7 @@ sections:
             children:
               - CanvasPilot-ProjectWorkspace-HostExplorerAndPreview
               - CanvasPilot-ProjectWorkspace-FollowOpenProject
+              - CanvasPilot-OTS-Avalonia-ShowViewThroughDataTemplate
             tests:
               - AppShellSubsystem_ManageFiles_RenameAndDelete_UpdateFolderAndExplorer
 
@@ -156,6 +157,7 @@ sections:
               - CanvasPilot-ThemeResources-ProvideControlThemes
               - CanvasPilot-ThemeResources-ProvideButtonLooks
               - CanvasPilot-ThemeResources-ProvideTreeRowLook
+              - CanvasPilot-OTS-AvaloniaEdit-ProvideFluentTheme
             tests:
               - AppShellSubsystem_Themes_PaletteThemesStockControlsInBothVariants
           - id: CanvasPilot-AppShell-ApplyThemeChoice
