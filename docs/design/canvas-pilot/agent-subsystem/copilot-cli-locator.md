@@ -92,9 +92,9 @@ The readiness checks map these results to their own statuses and messages.
 | `--version` output | "GitHub Copilot CLI {version}." and a line that suggests `copilot update` |
 | Version probe | Run with `--no-auto-update`, as the AI library does |
 | Library protocol | 4 to 4 (OTS item `CopilotSdk`, `DeclareSupportedCliVersion`) |
-| Older CLI | A release below the minimum reports protocol 3 and fails with the library (spike probe) |
-| Newer CLI | A release at or above the minimum reports protocol 4 and works (spike probe) |
-| Minimum version | `MinimumCliVersion`, the first release with protocol 4, found between the probed releases |
+| Older CLI | A probed release below the minimum reported protocol 3 and failed with the library (spike probe) |
+| Newer CLI | A probed release above the minimum reported protocol 4 and worked (spike probe) |
+| Minimum version | `MinimumCliVersion`, the first release with protocol 4, which lies between the two probed releases |
 | Library minimum | The AI library refuses a CLI below `CopilotCli.MinimumVersion`, the same limit |
 
 Paths on the development machine, where the user name is left out:

@@ -78,8 +78,8 @@ sections:
                 justification: |
                   A file that has the right size and place can still be damaged or be another program, and a CLI that
                   is too old speaks a protocol version that the AI library of the application does not understand
-                  (an older version reports protocol 3, the library needs 4, and a version at or above the minimum
-                  works). The library reads the
+                  (a version below the minimum speaks an older protocol, protocol 3 in a probe, the library needs 4, and
+                  a version at or above the minimum works). The library reads the
                   version with --no-auto-update, which is the version built into the executable and not a newer one that
                   the CLI cached, so the locator reads it the same way and never passes a CLI that the library then
                   refuses. Reading the version from the output, with a time limit, proves the program is the CLI and is

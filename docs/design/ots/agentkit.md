@@ -200,11 +200,11 @@ the library is used through its public API only.
   models the response is then buffered (7 deltas, ≈ 45 s silence, ≈ 4500 deltas in 0.4 s) and the runtime logs
   `Session event stream lagged … skipped:N`. Ask: (a) find why the session-level model-list fetch fails (GHE host? token
   routing?) and whether github.com accounts are affected; (b) let AgentKit pass the catalog's capabilities to the
-  session if (a) cannot be fixed: the referenced Copilot SDK has the member for it
+  session if (a) cannot be fixed: the Copilot SDK release in use has the member for it
   (`SessionOptionsBase.Inference.Capabilities`, a `ModelCapabilitiesOverride` with
   `Supports{ToolCalls, Vision, ReasoningEffort, AdaptiveThinking}` and
   `Limits{MaxContextWindowTokens, MaxOutputTokens, MaxPromptTokens, Vision}`, and the same type as
-  `ModelSwitchToRequest.ModelCapabilities`), but the referenced AgentKit version sets only `Inference.ReasoningEffort`
+  `ModelSwitchToRequest.ModelCapabilities`), but the AgentKit release in use sets only `Inference.ReasoningEffort`
   and `Inference.ContextTier` in `CopilotAgentFactory.CreateSessionConfig` (internal), has no option or callback that
   lets a host add to the session options, and does not set `Capabilities`; so the ask is that `CreateSessionConfig` and
   `BuildResumeSessionConfig` copy the capabilities and limits of the `ModelInfo` of a `ModelSelection` into
