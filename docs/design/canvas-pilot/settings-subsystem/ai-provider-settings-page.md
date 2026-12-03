@@ -137,7 +137,8 @@ a host. Shown, and validated, only while Ollama is selected (`IsOllamaSelected`)
 **CopilotCliPath**: `string` — the path of the GitHub Copilot command-line tool; empty means automatic discovery.
 Shown, and validated, only while GitHub Copilot is selected (`IsCopilotSelected`); the only check is that the text has
 no characters that are invalid in a file path. `CopilotCliPathNoteText` is shown under it: the installed `copilot.exe`
-of version 1.0.113 or later is used, a path set here wins over the search, and launcher shims are ignored (the rule is
+of at least the minimum version that `CopilotCliLocator` checks is used (the note names that version), a path set here
+wins over the search, and launcher shims are ignored (the rule is
 that of `CopilotCliLocator` of the `Agent` subsystem).
 
 **GitHubToken**: `string` — an optional GitHub token for the Copilot runtime; empty means that the runtime uses the

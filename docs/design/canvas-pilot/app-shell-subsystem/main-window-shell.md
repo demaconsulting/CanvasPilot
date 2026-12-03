@@ -183,7 +183,7 @@ guarded by the launch smoke test (`smoke.ps1`) and the manual launch check. The 
 title-bar layout tests put the real overlay of the drawn decorations (built from the theme, with three buttons) over the
 title bar of the real window and call the overload that takes the platform facts; see *MainWindowShell Verification*.
 
-**System title text**: on Windows and Linux, Avalonia 12 draws the title of the window at the left of the strip when the
+**System title text**: on Windows and Linux, Avalonia draws the title of the window at the left of the strip when the
 frame is extended, which would lie over the brand mark and the menu. A style in the window hides that text
 (WindowDrawnDecorations /template/ Panel#PART_TitleTextPanel > TextBlock); the strip shows its own centered title.
 

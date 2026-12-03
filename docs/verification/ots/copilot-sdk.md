@@ -27,7 +27,7 @@ CLI.
 #### CopilotSdk_AgentKitMinimumCliVersion_IsNotAboveCanvasPilotMinimum
 
 **Scenario**: The oldest version of the Copilot CLI that AgentKit runs (`CopilotCli.MinimumVersion`) is compared with
-the minimum CLI version that CanvasPilot documents and checks (`CopilotCliLocator.MinimumCliVersion`, 1.0.113, the first
+the minimum CLI version that CanvasPilot documents and checks (`CopilotCliLocator.MinimumCliVersion`, the first
 with the protocol that the SDK speaks).
 
 **Expected**: The minimum of the library is not above the minimum of CanvasPilot, so the version check that the user

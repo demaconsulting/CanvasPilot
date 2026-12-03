@@ -30,8 +30,8 @@ and the test of the shared runtime waits fifty milliseconds in its start functio
 - All unit tests pass with zero failures.
 - A start passes the installed CLI as the source of the runtime, the full path of the CLI that the locator found, the
   data folder, and the logger of the request to the library, and no token, no token provider, and no host, and leaves
-  the sign-in of the Copilot CLI on; it answers started with "GitHub Copilot CLI 1.0.114 is running." and the runtime
-  as the source of agents, and the source carries the sign-in that the runtime reported.
+  the sign-in of the Copilot CLI on; it answers started with "GitHub Copilot CLI {version} is running." (the version of
+  the request) and the runtime as the source of agents, and the source carries the sign-in that the runtime reported.
 - The sentence about a sign-in names the login, the host without its scheme and closing slash, and the kind of sign-in
   ("GitHub token", "token variable", "Copilot CLI sign-in", "stored sign-in", or "GitHub CLI sign-in"), leaves out
   whatever is not known, and is empty when nothing is known.
@@ -67,11 +67,11 @@ again." This scenario is tested by
 `CopilotRuntimeStarter_Constants_Rule_AreTheDocumentedSentences`.
 
 **CopilotRuntimeStarter_StartAsync_InstalledCli_PassesThePathTheFolderAndNoToken**: A starter with a data folder, a
-recording start function, and a request for CLI 1.0.114 with a logger. The answer is started with the sentence "GitHub
-Copilot CLI 1.0.114 is running." and the one fake runtime as its agents. The one set of options has the installed CLI as
-its source, the path of the request as the CLI, the folder of the starter, the logger of the request, no token, no token
-provider, no host, and the sign-in of the Copilot CLI allowed. This
-scenario is tested by `CopilotRuntimeStarter_StartAsync_InstalledCli_PassesThePathTheFolderAndNoToken`.
+recording start function, and a request for a CLI of a supported version with a logger. The answer is started with the
+sentence "GitHub Copilot CLI {version} is running." with the version of the request and the one fake runtime as its
+agents. The one set of options has the installed CLI as its source, the path of the request as the CLI, the folder of
+the starter, the logger of the request, no token, no token provider, no host, and the sign-in of the Copilot CLI
+allowed. This scenario is tested by `CopilotRuntimeStarter_StartAsync_InstalledCli_PassesThePathTheFolderAndNoToken`.
 
 **CopilotRuntimeStarter_StartAsync_RequestHasAToken_PassesItAndOtherTokenReplacesTheRuntime**: Three requests for the
 same CLI and folder with the tokens " first ", "first", and "second". Two runtimes are started: the second request
@@ -116,7 +116,7 @@ text and no agents; the second ask starts and answers started with the runtime. 
 
 **CopilotRuntimeStarter_StartAsync_LibraryFailure_BecomesTheMatchingStatusAndSentence**: Five messages of the library,
 each thrown by the start function: "not signed in" (with no numbered findings) gives `NotSignedIn` and the sign-in
-sentence alone; "version 1.0.106, which
+sentence alone; a message that names an old CLI version "which
 is too old" and "protocol version mismatch" give `CliTooOld` with the message of the library; a message that the starter
 does not recognize gives `Failed` with the message; a blank message gives `Failed` with the sentence to try again. No
 runtime is handed out in any case. This scenario is tested by

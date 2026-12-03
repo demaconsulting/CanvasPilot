@@ -34,8 +34,8 @@ take a few seconds because one of them waits for a time limit to end.
   Code name, any case, either separator), or is smaller than 20 MiB; a file of exactly 20 MiB is accepted.
 - A path in the settings is the only candidate, is not filtered, is validated with `--version`, and fails visibly
   without a fallback when it is missing, not an `.exe`, unreadable, or too old.
-- A candidate that cannot be started, times out, or prints no version is passed over; a version below 1.0.113 is
-  reported only when no candidate is new enough; 1.0.113 is accepted.
+- A candidate that cannot be started, times out, or prints no version is passed over; a version below the minimum
+  (`MinimumCliVersion`) is reported only when no candidate is new enough; the minimum itself is accepted.
 - The version is read from `GitHub Copilot CLI x.y.z.` with or without the update line, a suffix, or a trailing period.
 - Nothing that a program printed is kept in a message or a diagnostic.
 - The process runner returns the output, exit code, and both streams of a real command, passes an argument with spaces
@@ -44,14 +44,15 @@ take a few seconds because one of them waits for a time limit to end.
 
 #### Test Scenarios
 
-**CopilotCliLocator_TryParseVersion_OutputText_ReadsVersionOrNone**: Twelve texts are read: the output of CLI 1.0.114
+**CopilotCliLocator_TryParseVersion_OutputText_ReadsVersionOrNone**: Twelve texts are read: the output of a real CLI
 with and without the update line and with Windows line ends, a pre-release suffix, a warning line before the version,
 and the texts that have no version (only numbers, two numbers, letters, a number too large for an integer, other words,
 empty, and `null`). The first five give their three numbers and the others give none. This scenario is tested by
 `CopilotCliLocator_TryParseVersion_OutputText_ReadsVersionOrNone`.
 
-**CopilotCliLocator_IsSupportedVersion_Versions_AcceptsOnlyTheMinimumAndNewer**: Versions 1.0.106, 1.0.112, and 0.9.999
-are too old; 1.0.113, 1.0.114, 1.1.0, and 2.0.0 are accepted; the minimum constant is 1.0.113. This scenario is tested
+**CopilotCliLocator_IsSupportedVersion_Versions_AcceptsOnlyTheMinimumAndNewer**: Versions below the minimum (older
+patch releases and an older major version) are too old; the minimum and later patch, minor, and major versions are
+accepted; the minimum constant is the documented minimum. This scenario is tested
 by `CopilotCliLocator_IsSupportedVersion_Versions_AcceptsOnlyTheMinimumAndNewer`.
 
 **CopilotCliLocator_IsShimPath_Paths_MatchesTheShimFolderList**: Each of the four shim folder names, the start of the VS
@@ -64,13 +65,13 @@ prefix, the size limit, and the time limit are exactly those of the rule. This s
 `CopilotCliLocator_ShimDirectoryNames_Rule_ListsTheDocumentedNames`.
 
 **CopilotCliLocator_Locate_DevelopmentMachine_FindsTheRealCliAndNotTheShim**: On the layout and `PATH` of the
-development machine, with a version answer for both the real CLI and the shim, the real CLI is found with version
-1.0.114, the shim is the single rejected candidate with the reason shim, and exactly one program is run: the real CLI,
-with the arguments `--no-auto-update --version` and a limit of 10 seconds. This scenario is tested by
+development machine, with a version answer for both the real CLI and the shim, the real CLI is found with the version
+that it answered, the shim is the single rejected candidate with the reason shim, and exactly one program is run: the
+real CLI, with the arguments `--no-auto-update --version` and a limit of 10 seconds. This scenario is tested by
 `CopilotCliLocator_Locate_DevelopmentMachine_FindsTheRealCliAndNotTheShim`.
 
 **CopilotCliLocator_Locate_ShimFirstOnPath_StillRejectsTheShim**: A `PATH` that names the shim folder before the package
-folder still yields the real CLI at version 1.0.113, and the shim is not run. This scenario is tested by
+folder still yields the real CLI at the minimum version, and the shim is not run. This scenario is tested by
 `CopilotCliLocator_Locate_ShimFirstOnPath_StillRejectsTheShim`.
 
 **CopilotCliLocator_Locate_OnlyShimOnPath_NotFoundWithShimHint**: With only the npm and shim folders on the `PATH`, the
@@ -105,8 +106,9 @@ the folder whose name sorts last is used, and the other is never run. This scena
 `CopilotCliLocator_Locate_TwoPackageFolders_TriesTheLastNameFirst`.
 
 **CopilotCliLocator_Locate_OverrideInShimFolder_WinsWithoutFiltersOrFallback**: The real CLI is installed, but the
-settings name the shim, which answers with version 1.0.120: the shim is found with that version, and only the shim is
-run. This scenario is tested by `CopilotCliLocator_Locate_OverrideInShimFolder_WinsWithoutFiltersOrFallback`.
+settings name the shim, which answers with a version newer than the real CLI: the shim is found with that version, and
+only the shim is run. This scenario is tested by
+`CopilotCliLocator_Locate_OverrideInShimFolder_WinsWithoutFiltersOrFallback`.
 
 **CopilotCliLocator_Locate_OverrideInQuotes_IsTrimmed**: A path in quotes with a space after it is used as the path
 inside the quotes. This scenario is tested by `CopilotCliLocator_Locate_OverrideInQuotes_IsTrimmed`.
@@ -120,18 +122,19 @@ gives the status not an executable, a message that says it is not an `.exe` file
 is tested by `CopilotCliLocator_Locate_OverrideNotExe_NotAnExecutableWithoutFallback`.
 
 **CopilotCliLocator_Locate_OverrideFailsValidation_ReportsItWithoutFallback**: An existing path whose program prints no
-version gives unreadable, and one that prints 1.0.112 gives too old; in both the path is reported and only that program
-is run. This scenario is tested by `CopilotCliLocator_Locate_OverrideFailsValidation_ReportsItWithoutFallback`.
+version gives unreadable, and one that prints a version below the minimum gives too old; in both the path is reported
+and only that program is run. This scenario is tested by
+`CopilotCliLocator_Locate_OverrideFailsValidation_ReportsItWithoutFallback`.
 
 **CopilotCliLocator_Locate_FirstCandidateUnreadable_FallsThroughToTheNext**: Two large CLIs on the `PATH`, the first of
 which cannot be started, does not answer in time, or prints no version: the second is used, the first is listed as
 unreadable with the matching reason (could not be started, within 10 seconds, has no version), and both were run in
 order. This scenario is tested by `CopilotCliLocator_Locate_FirstCandidateUnreadable_FallsThroughToTheNext`.
 
-**CopilotCliLocator_Locate_OldCli_IsReportedOnlyWhenNoLaterCandidatePasses**: An unreadable CLI, one of version 1.0.112,
-and one of version 1.0.114 are on the `PATH`: the last is used and the other two are listed as unreadable and too old.
-With the last one removed, the result is too old at the second path with version 1.0.112 and the sentence "Copilot CLI
-1.0.112 is older than 1.0.113. Run `winget upgrade GitHub.Copilot`." This scenario is tested by
+**CopilotCliLocator_Locate_OldCli_IsReportedOnlyWhenNoLaterCandidatePasses**: An unreadable CLI, one just below the
+minimum version, and one above it are on the `PATH`: the last is used and the other two are listed as unreadable and too
+old. With the last one removed, the result is too old at the second path with its version and the sentence "Copilot CLI
+{version} is older than {minimum}. Run `winget upgrade GitHub.Copilot`." This scenario is tested by
 `CopilotCliLocator_Locate_OldCli_IsReportedOnlyWhenNoLaterCandidatePasses`.
 
 **CopilotCliLocator_Locate_AllCandidatesUnreadable_ReportsTheFirst**: Two large CLIs that cannot be started give

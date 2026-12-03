@@ -132,7 +132,7 @@ package OtsDependencies {
         }
     }
     part def WiX {
-        doc /* WiX Toolset v5 (WixToolset.Sdk and the Util extension) that builds the published win-x64 application into the Windows Installer (MSI) package; the installer project is built by CI and is not part of the solution. */
+        doc /* WiX Toolset (WixToolset.Sdk and the Util extension) that builds the published win-x64 application into the Windows Installer (MSI) package; the installer project is built by CI and is not part of the solution. */
 
         metadata info : SoftwareInfo {
             designFiles = ("docs/design/ots/wix.md");

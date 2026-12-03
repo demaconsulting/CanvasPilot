@@ -80,9 +80,9 @@ Windows SmartScreen can warn that the publisher is unknown because the package i
 Installing a newer (or older) package replaces the installed version. If CanvasPilot is running, the installer asks it
 to close first. Uninstalling removes the application and leaves your projects, settings, and logs in place.
 
-The name of the downloaded file carries the full version, including a prerelease label such as `0.2.0-beta.3`. Windows
+The name of the downloaded file carries the full version, including a prerelease label such as `X.Y.Z-beta.N`. Windows
 Installer versions can only be numbers, so *Installed apps* (Add/Remove Programs) shows the numeric part, for example
-`0.2.0` for `0.2.0-beta.3`.
+`X.Y.Z` for `X.Y.Z-beta.N`.
 
 # The CanvasPilot Window
 
@@ -691,7 +691,8 @@ real models has to be done by a person before a release (see the verification of
 ## Setting Up GitHub Copilot
 
 **GitHub Copilot runs through the GitHub Copilot command-line tool (the Copilot CLI) that you installed.** CanvasPilot
-never ships or downloads that tool. It needs version 1.0.113 or later, which CanvasPilot finds automatically (for
+never ships or downloads that tool. It needs at least the minimum version that CanvasPilot checks (an older one is
+reported with the version it needs), which CanvasPilot finds automatically (for
 example a `winget install GitHub.Copilot` installation) or which you choose in Settings. CanvasPilot starts one Copilot
 runtime when it is first needed, and the **Check connection** button and the chat share it.
 
@@ -716,12 +717,13 @@ that fails:
 1. **The Copilot CLI is found.** CanvasPilot looks for the real `copilot.exe` (see *Which Copilot CLI Is Used*). If it
    cannot find one: "The GitHub Copilot CLI was not found. Install it with `winget install GitHub.Copilot` or set its
    path in Settings." When only the launcher of an editor was found, the message says so.
-2. **Its version is 1.0.113 or later.** CanvasPilot reads the version with `copilot --no-auto-update --version`, which
-   is the version that is built into the installed program. Otherwise: "Copilot CLI {version} is older than 1.0.113.
-   Run `winget upgrade GitHub.Copilot`."
+2. **Its version is at least the minimum that CanvasPilot supports.** CanvasPilot reads the version with
+   `copilot --no-auto-update --version`, which is the version that is built into the installed program. Otherwise:
+   "Copilot CLI {version} is older than {minimum}. Run `winget upgrade GitHub.Copilot`.", where {minimum} is the oldest
+   version that CanvasPilot supports.
 3. **The runtime starts on that CLI and signs in.** The start of the runtime decides the sign-in, so there is no
    separate check of credentials; the first start can take a few seconds longer than before. Then the check says what it
-   found, for example "GitHub Copilot CLI 1.0.114 is ready. Signed in as octocat on github.com (Copilot CLI sign-in)."
+   found, for example "GitHub Copilot CLI {version} is ready. Signed in as octocat on github.com (Copilot CLI sign-in)."
    (with the version that was found, the account, the host, and how it signed in: "Copilot CLI sign-in", "token
    variable", or "GitHub CLI sign-in"; never the token itself). Otherwise it shows one of these:
    - The CLI is too old: the message says to upgrade the Copilot CLI itself and lists the commands. Running `copilot
@@ -852,10 +854,10 @@ If you keep the tool somewhere else, enter its full path in **GitHub Copilot com
 enter wins over the search and is the only candidate: it must be an existing `.exe`, CanvasPilot checks its version, and
 if it fails the message says why and CanvasPilot does not fall back to the search. Leave the field empty to search.
 
-*Verified:* short real turns with Copilot CLI 1.0.114 listed the project files and rendered a picture, with the runtime
-signed in through the GitHub CLI and through the sign-in of the Copilot CLI (`/login`, on a GitHub Enterprise Cloud
-host, with no GitHub CLI and no token variable). Other setups, such as a token variable and other versions, have not
-been checked on a real machine.
+*Verified:* short real turns with the installed Copilot CLI listed the project files and rendered a picture, with the
+runtime signed in through the GitHub CLI and through the sign-in of the Copilot CLI (`/login`, on a GitHub Enterprise
+Cloud host, with no GitHub CLI and no token variable). Other setups, such as a token variable and other versions, have
+not been checked on a real machine.
 
 ## Check Connection and the Banner
 
@@ -863,11 +865,11 @@ been checked on a real machine.
 or Apply, and it always looks again: it does not reuse the earlier search for the Copilot CLI. The button is unavailable
 while an entry is invalid (the page marks it in red) or a check is running, and the result is removed when you change an
 entry. For GitHub Copilot that can be used, the result also says which account the copilot uses, for example "GitHub
-Copilot CLI 1.0.114 is ready. Signed in as octocat on github.com (Copilot CLI sign-in)." The pill in the title bar shows
-the same sentence when you pause the pointer on it. If that is not the account that you expect, see the topics about
-signing in in *Troubleshooting*. The conversation pane shows the result of the check for the saved settings in its
-**banner**, with **Open
-Settings** and **Check again**. After you change the provider settings, the banner checks again by itself.
+Copilot CLI {version} is ready. Signed in as octocat on github.com (Copilot CLI sign-in)." The pill in the title bar
+shows the same sentence when you pause the pointer on it. If that is not the account that you expect, see the topics
+about signing in in *Troubleshooting*. The conversation pane shows the result of the check for the saved settings in its
+**banner**, with **Open Settings** and **Check again**. After you change the provider settings, the banner checks again
+by itself.
 
 # Working with the Copilot
 
@@ -1560,8 +1562,8 @@ full path of the installed `copilot.exe` in the settings. If the message says th
 found, the real tool is missing: the launcher that Visual Studio Code puts on the `PATH` is not accepted (see *Which
 Copilot CLI Is Used*).
 
-**The banner says Copilot CLI is older than 1.0.113.** Run `winget upgrade GitHub.Copilot`, then choose **Check
-connection**.
+**The banner says Copilot CLI is older than the minimum version.** Run `winget upgrade GitHub.Copilot`, then choose
+**Check connection**.
 
 **The banner says Copilot is not signed in for CanvasPilot.** Sign in with the Copilot CLI: run `copilot` in a terminal,
 type `/login`, and follow the steps, then choose **Check connection** (you do not need to restart CanvasPilot).
@@ -1583,9 +1585,10 @@ token variable that holds a token that your GitHub host does not accept (for exa
 refused and stops the search, so the sign-in of the Copilot CLI is not tried. Clear the variable, and close and start
 CanvasPilot again.
 
-**The banner says the Copilot CLI is too old.** The Copilot runtime needs version 1.0.113 or later. Upgrade the Copilot
-CLI itself with the commands that the banner lists (for example `winget upgrade GitHub.Copilot`), then choose **Check
-connection**. `copilot update` alone may not change the version that runs.
+**The banner says the Copilot CLI is too old.** The Copilot runtime needs at least the minimum version that CanvasPilot
+checks. Upgrade the Copilot CLI itself with the commands that the banner lists (for example
+`winget upgrade GitHub.Copilot`), then choose **Check connection**. `copilot update` alone may not change the version
+that runs.
 
 **The banner says the Copilot runtime could not be started.** Choose **Check connection** to try again. If it keeps
 failing, check that the Copilot CLI starts on its own, that the path in Settings (if you entered one) is the full path

@@ -16,7 +16,8 @@ environment and runs its own programs, and the sign-in is decided by the runtime
 
 **CopilotCliLocator**: `sealed class`. The constructor takes the three seams (`IProcessRunner`, `ICliFileSystem`,
 `IEnvironmentReader`), each defaulting to the real implementation. The locator keeps one cached answer and the setting
-it was found for. Constants of the rule: `MinimumCliVersion` (1.0.113), `MinimumCliBytes` (20 MiB),
+it was found for. Constants of the rule: `MinimumCliVersion` (the oldest CLI that speaks the protocol of the
+library, see *Evidence*), `MinimumCliBytes` (20 MiB),
 `VersionProbeTimeout` (10 seconds), `ShimDirectoryNames` (`copilot-shim`, `.vscode`, `.vscode-insiders`,
 `github.copilot-chat`), and `ShimDirectoryPrefix` (`Microsoft VS Code`).
 
@@ -61,10 +62,10 @@ itself when it is not a link), and `EnumerateDirectories(parent, pattern)`. **IE
    pre-release suffix do not matter). The option `--no-auto-update` makes the CLI report the version built into the
    executable and not a newer one that it cached; that is the probe that the AI library runs, so the locator cannot
    accept a CLI that the library then refuses. A candidate that cannot be started, times out, or has no version is
-   recorded as `Unreadable`
-   and the next one is tried; a candidate whose version is below 1.0.113 is recorded as `TooOld` and the next one is
-   tried. The first candidate with a new enough version is `Found`. When none is, the result is `TooOld` (the first old
-   candidate) if any was old, else `Unreadable` (the first unreadable candidate), else `NotFound`.
+   recorded as `Unreadable` and the next one is tried; a candidate whose version is below `MinimumCliVersion` is
+   recorded as `TooOld` and the next one is tried. The first candidate with a new enough version is `Found`. When none
+   is, the result is `TooOld` (the first old candidate) if any was old, else `Unreadable` (the first unreadable
+   candidate), else `NotFound`.
 5. **Result.** `CopilotCliInfo` with the sentences below. The answer is cached until the setting changes or a refresh is
    asked for (the connection check of the settings page); a cancelled search caches nothing.
 
@@ -74,7 +75,8 @@ itself when it is not a link), and `EnumerateDirectories(parent, pattern)`. **IE
   at {path}." when a shim was rejected; for a path of the settings, "The Copilot CLI path in Settings ({path}) does not
   exist." with the advice to choose the installed copilot.exe or to clear the path.
 - **NotAnExecutable**: "The Copilot CLI path in Settings ({path}) is not an .exe file." with the same advice.
-- **TooOld**: "Copilot CLI {version} is older than 1.0.113. Run `winget upgrade GitHub.Copilot`."
+- **TooOld**: "Copilot CLI {version} is older than {minimum}. Run `winget upgrade GitHub.Copilot`.", where {minimum} is
+  `MinimumCliVersion`.
 - **Unreadable**: "The Copilot CLI at {path} did not report its version ({reason})." with the way to reinstall it or to
   choose another file.
 
@@ -87,13 +89,13 @@ The readiness checks map these results to their own statuses and messages.
 | Real CLI size | 196,113,184 bytes (development machine) |
 | VS Code shim size | 791,904 bytes (development machine) |
 | Size limit | 20 MiB = 20,971,520 bytes, between the two with a wide margin |
-| `--version` output | "GitHub Copilot CLI 1.0.114." and a line that suggests `copilot update` |
+| `--version` output | "GitHub Copilot CLI {version}." and a line that suggests `copilot update` |
 | Version probe | Run with `--no-auto-update`, as the AI library does |
 | Library protocol | 4 to 4 (OTS item `CopilotSdk`, `DeclareSupportedCliVersion`) |
-| CLI 1.0.106 | reports protocol 3 and fails with the library (spike probe) |
-| CLI 1.0.114 | reports protocol 4 and works (spike probe) |
-| Minimum version | 1.0.113, the first with protocol 4, between the probed 1.0.106 and 1.0.114 |
-| Library minimum | The AI library refuses a CLI below 1.0.113 (`CopilotCli.MinimumVersion`), the same limit |
+| Older CLI | A release below the minimum reports protocol 3 and fails with the library (spike probe) |
+| Newer CLI | A release at or above the minimum reports protocol 4 and works (spike probe) |
+| Minimum version | `MinimumCliVersion`, the first release with protocol 4, found between the probed releases |
+| Library minimum | The AI library refuses a CLI below `CopilotCli.MinimumVersion`, the same limit |
 
 Paths on the development machine, where the user name is left out:
 
