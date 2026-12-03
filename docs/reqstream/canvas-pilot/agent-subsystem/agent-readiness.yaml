@@ -18,7 +18,7 @@ sections:
               - id: CanvasPilot-AgentReadiness-CheckCopilotInOrder
                 title: >-
                   The AgentReadiness shall check GitHub Copilot in this order and report the first check that fails:
-                  the Copilot CLI is found, the CLI is version 1.0.113 or later, the starter of the Copilot runtime
+                  the Copilot CLI is found, the CLI is at least the supported minimum version, the starter of the Copilot runtime
                   starts the runtime, or reuses the one that runs, on that CLI (which is where a runtime that is not
                   signed in is found), and the model settings are valid for that runtime; each failure shall be
                   one sentence that names what to do, a CLI that is not usable shall not lead to a start of the runtime,

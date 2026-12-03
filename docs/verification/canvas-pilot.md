@@ -261,7 +261,7 @@ steps are in the verification of the unit or subsystem named at each check.
     Copilot CLI by step 10, and steps 2 to 4 need a machine in another state).* Choose GitHub Copilot and use **Check
     connection**, the banner, and a conversation. (Verification of the `Agent` subsystem and of the `CopilotCliLocator`,
     `CopilotRuntimeStarter`, `AgentReadiness`, and `AgentProviderFactory` units.)
-    1. With the winget CLI at the minimum version that CanvasPilot checks or later and the Copilot CLI signed in (run
+    1. With the latest Copilot CLI installed through winget and signed in (run
        `copilot`, then type `/login`), or `gh auth login` done, or one of `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`,
        `GITHUB_TOKEN` set: the check ends with "GitHub Copilot CLI {version} is ready." followed by "Signed in as
        {login} on {host} ({kind of sign-in})." (for example "(Copilot CLI sign-in)" for the sign-in of the CLI, "(token

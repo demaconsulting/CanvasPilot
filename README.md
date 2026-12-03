@@ -100,7 +100,7 @@ CanvasPilot needs 64-bit Windows. Nothing else is required to render pictures.
      if you want the copilot to see your marks and pictures, enter the endpoint (default `http://localhost:11434`),
      choose the model from the list (or type its name), and keep the context window at 32,768 tokens or more
      (CanvasPilot warns below 16,384). No GitHub account is needed.
-   - **GitHub Copilot**: Install the GitHub Copilot CLI (at least the minimum version that CanvasPilot checks) and sign
+   - **GitHub Copilot**: Install the latest GitHub Copilot CLI (CanvasPilot reports an error if it is too old) and sign
      in: run `copilot`, then type `/login` (or sign in with the GitHub CLI, `gh auth login`, or set
      `COPILOT_GITHUB_TOKEN`; `GH_TOKEN` or `GITHUB_TOKEN` also work). CanvasPilot finds the CLI, checks its version, and
      starts it, and the runtime signs in from a token variable first, then from the sign-in of the Copilot CLI, then

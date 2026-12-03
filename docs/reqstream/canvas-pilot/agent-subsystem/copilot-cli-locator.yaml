@@ -72,7 +72,8 @@ sections:
                   The CopilotCliLocator shall run each remaining candidate with --no-auto-update --version, allow it
                   10 seconds, read the version from the text GitHub Copilot CLI x.y.z, continue with the next candidate
                   when the candidate cannot be started, does not answer in time, or does not report a version, and accept
-                  the first candidate whose version is 1.0.113 or later; a version that is too old shall be reported only
+                  the first candidate whose version is at least the supported minimum; a version that is too old shall be
+                  reported only
                   when no candidate is new enough.
                 justification: |
                   A file that has the right size and place can still be damaged or be another program, and a CLI that
