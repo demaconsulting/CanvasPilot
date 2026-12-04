@@ -21,6 +21,7 @@
 using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using DemaConsulting.CanvasPilot.LoggingSubsystem;
@@ -337,6 +338,11 @@ public sealed class AgentEventMapper
     ///     updates end, with <see cref="AgentEvent.Failed" /> when an exception or an error ends them, and without either
     ///     when the turn is canceled.
     /// </summary>
+    /// <remarks>
+    ///     The updates are read with the token that the mapper was made with; a token that the consumer passes with
+    ///     <see cref="TaskAsyncEnumerableExtensions.WithCancellation{T}(IAsyncEnumerable{T}, CancellationToken)" /> is joined
+    ///     to it, so that either one cancels the reading of the updates.
+    /// </remarks>
     /// <param name="updates">The updates of the agent.</param>
     /// <returns>The events of the turn.</returns>
     /// <exception cref="ArgumentNullException">Thrown when the updates are <see langword="null" />.</exception>
@@ -344,17 +350,23 @@ public sealed class AgentEventMapper
     {
         ArgumentNullException.ThrowIfNull(updates);
 
-        return MapUpdatesAsync(updates);
+        return MapUpdatesAsync(updates, _cancellationToken);
     }
 
     /// <summary>
     ///     Maps the updates of a turn one by one; the iterator behind <see cref="MapAsync" />.
     /// </summary>
     /// <param name="updates">The updates of the agent.</param>
+    /// <param name="cancellationToken">
+    ///     The token that cancels the turn: the token of the mapper, joined by the compiler with a token that the consumer
+    ///     passes to the enumerator.
+    /// </param>
     /// <returns>The events of the turn.</returns>
-    private async IAsyncEnumerable<AgentEvent> MapUpdatesAsync(IAsyncEnumerable<AgentResponseUpdate> updates)
+    private async IAsyncEnumerable<AgentEvent> MapUpdatesAsync(
+        IAsyncEnumerable<AgentResponseUpdate> updates,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        await using var enumerator = updates.GetAsyncEnumerator(_cancellationToken);
+        await using var enumerator = updates.GetAsyncEnumerator(cancellationToken);
         while (true)
         {
             AgentResponseUpdate? current = null;
@@ -398,7 +410,7 @@ public sealed class AgentEventMapper
             {
                 yield return failure;
             }
-            else if (ended && !faulted && !_cancellationToken.IsCancellationRequested)
+            else if (ended && !faulted && !cancellationToken.IsCancellationRequested)
             {
                 Write(LogLevel.Info, $"Turn completed: provider={_provider} textEvents={_textEvents} toolCalls={_calls.Count} turn={_turn}");
                 yield return new AgentEvent.Completed();

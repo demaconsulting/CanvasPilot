@@ -62,14 +62,23 @@ public sealed partial class TranscriptEntryView : UserControl
     /// <summary>
     ///     Gets the chip controls shown in the rows of the message, in the order of the message.
     /// </summary>
-    public IReadOnlyList<ChipView> Chips =>
+    /// <remarks>
+    ///     A method, not a property, because each call walks the laid-out controls and returns a new list, which does
+    ///     not change when the entry is laid out again.
+    /// </remarks>
+    /// <returns>The chip controls; empty when the message has no chips.</returns>
+    public IReadOnlyList<ChipView> GetChips() =>
         [.. MessageBlocks.Children.OfType<WrapPanel>().SelectMany(row => row.Children).OfType<ChipView>()];
 
     /// <summary>
     ///     Gets the text blocks of the message, in the order of the message. Each holds one run of words; the words of
     ///     a message that has chips between them are in more than one block.
     /// </summary>
-    public IReadOnlyList<SelectableTextBlock> TextBlocks => [.. MessageBlocks.Children.OfType<SelectableTextBlock>()];
+    /// <remarks>
+    ///     A method, not a property, because each call walks the laid-out controls and returns a new list.
+    /// </remarks>
+    /// <returns>The text blocks; empty when the message has no words.</returns>
+    public IReadOnlyList<SelectableTextBlock> GetTextBlocks() => [.. MessageBlocks.Children.OfType<SelectableTextBlock>()];
 
     /// <inheritdoc />
     protected override void OnDataContextChanged(EventArgs e)

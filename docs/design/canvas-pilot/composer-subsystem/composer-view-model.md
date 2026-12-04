@@ -21,10 +21,11 @@ display: the editing control only reports and shows.
   sets while the copilot works), `CanUndo`, `CanRedo`, `IsSending`, `StatusText` and `HasStatus` (one
   sentence about the last action), `DictationState` (`Idle`, `Starting`, `Listening`, `Finishing`), `IsDictating`, and
   `LivePartialText` (the words recognized so far while the talk control is held), `IsDictationStarting` (the engine is
-  starting), `DictationText` (the sentence for the strip while dictating), `MarkChipIds` (the marks that are part
-  of the message), and `ShowsPlaceholder` (a project is open and the message has neither text nor chips, so the
-  editing control shows its hint). The constant `PlaceholderText` is "Describe a change, or mark the picture…".
-  `HasContent`, `ShowsPlaceholder`, `CanEdit`, and `CanSend` are announced with every change of the message.
+  starting), `DictationText` (the sentence for the strip while dictating), and `ShowsPlaceholder` (a project is open
+  and the message has neither text nor chips, so the editing control shows its hint). The constant `PlaceholderText` is
+  "Describe a change, or mark the picture…". `HasContent`, `ShowsPlaceholder`, `CanEdit`, and `CanSend` are announced
+  with every change of the message. The method `GetMarkChipIds()` returns a new list of the marks that are part of the
+  message, in the order of their chips; it is a method because each call copies the chips of the message.
 - Commands: `UndoCommand`, `RedoCommand`, and `SendCommand`, whose `CanExecute` follows the state above.
 - Events: `Changed` (once for each action that changed the message, the caret, or what can be undone),
   `UndoRedoStateChanged` (from `IUndoRedoTarget`), `MessageSent` with a `SentMessage`, `MarkNoteChanged` (the

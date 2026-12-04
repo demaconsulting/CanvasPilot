@@ -342,7 +342,7 @@ public sealed class ChatPanelTests : IDisposable
         // Arrange: a message with a mark
         var mark = _marks.Add(_source.CurrentImage!, MarkKind.Rectangle, [new RenderPoint(5, 5), new RenderPoint(40, 30)]);
         _composer.AddMark(mark);
-        _annotation.SetActiveMarkIds(_composer.MarkChipIds);
+        _annotation.SetActiveMarkIds(_composer.GetMarkChipIds());
         Assert.Single(_annotation.VisibleMarks);
 
         // Act: send it
@@ -808,7 +808,7 @@ public sealed class ChatPanelTests : IDisposable
         // Act: ask to change the note of a mark from its chip
         var mark = _marks.Add(_source.CurrentImage!, MarkKind.Rectangle, [new RenderPoint(5, 5), new RenderPoint(40, 30)], "note");
         composer.AddMark(mark);
-        annotation.SetActiveMarkIds(composer.MarkChipIds);
+        annotation.SetActiveMarkIds(composer.GetMarkChipIds());
         var requested = composer.RequestMarkNoteEdit(mark.Id);
 
         // Assert: the composer passed the request on, but the layer did not follow

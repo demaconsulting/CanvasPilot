@@ -192,10 +192,10 @@ sees no mark. Nothing in the unit performs I/O.
   the picture can neither be dragged out nor open its menu while a tool is chosen), puts it in the overlay slot of the
   pane and its tool bar view model in the slot that floats over the stage of the pane, and hands it to the chat panel.
 - `ChatPanelViewModel` joins the layer to the message. Whenever the composer reports a change (and once when it is
-  made), it sets `IsDrawingAllowed` from `ComposerViewModel.CanEdit` and calls `SetActiveMarkIds` with `MarkChipIds`. It
-  adds the chip of each mark that `MarkAdded` reports with `ComposerViewModel.AddMark`, which makes it one undo step.
-  It handles `ClearMarksRequested` by calling `ComposerViewModel.DeleteMarkChips`, which removes the chips of all marks,
-  hidden ones included, with one undo step for each chip. It handles `ComposerViewModel.MarkNoteEditRequested` by
-  calling `BeginEditNote` with the mark of the chip.
+  made), it sets `IsDrawingAllowed` from `ComposerViewModel.CanEdit` and calls `SetActiveMarkIds` with
+  `GetMarkChipIds()`. It adds the chip of each mark that `MarkAdded` reports with `ComposerViewModel.AddMark`, which
+  makes it one undo step. It handles `ClearMarksRequested` by calling `ComposerViewModel.DeleteMarkChips`, which removes
+  the chips of all marks, hidden ones included, with one undo step for each chip. It handles
+  `ComposerViewModel.MarkNoteEditRequested` by calling `BeginEditNote` with the mark of the chip.
 - The view locator finds the two views from the two view models by their names.
 - `AnnotationToolbarView` depends on `PreviewPaneView` only to take the tool keys from it.

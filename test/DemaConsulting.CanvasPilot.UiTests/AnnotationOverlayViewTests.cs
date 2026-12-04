@@ -369,8 +369,8 @@ public sealed class AnnotationOverlayViewTests
             Assert.Equal(kind, mark.Kind);
             AssertPoint(100, 80, mark.Geometry.Points[0]);
             AssertPoint(300, 200, mark.Geometry.Points[^1]);
-            Assert.Equal(index + 1, harness.Composition.Composer.MarkChipIds.Count);
-            Assert.Equal(mark.Id, harness.Composition.Composer.MarkChipIds[^1]);
+            Assert.Equal(index + 1, harness.Composition.Composer.GetMarkChipIds().Count);
+            Assert.Equal(mark.Id, harness.Composition.Composer.GetMarkChipIds()[^1]);
             Assert.Equal(index + 1, harness.FindAll<Path>("AnnotationMarkShape").Count);
             var badge = harness.FindAll<Border>("AnnotationMarkBadge")[^1];
             Assert.Equal((index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), Assert.IsType<TextBlock>(badge.Child).Text);
@@ -532,7 +532,7 @@ public sealed class AnnotationOverlayViewTests
         Assert.Equal((false, false), afterSecond);
         Assert.Empty(harness.Overlay.VisibleMarks);
         Assert.Empty(harness.Composition.Marks.Marks);
-        Assert.Empty(harness.Composition.Composer.MarkChipIds);
+        Assert.Empty(harness.Composition.Composer.GetMarkChipIds());
         Assert.Equal(AnnotationTool.Rectangle, harness.Overlay.CurrentTool);
     }
 
@@ -661,7 +661,7 @@ public sealed class AnnotationOverlayViewTests
         Assert.Equal((0, true, "1 mark of the message was made on another picture and is hidden here."), onGreen);
         Assert.Equal(2, secondOnGreen.Number);
         Assert.Equal((1, 1), backOnBlue);
-        Assert.Equal(2, harness.Composition.Composer.MarkChipIds.Count);
+        Assert.Equal(2, harness.Composition.Composer.GetMarkChipIds().Count);
         Assert.Equal(2, harness.Composition.Marks.Marks.Length);
     }
 
@@ -728,7 +728,7 @@ public sealed class AnnotationOverlayViewTests
         var mark = Assert.Single(harness.Overlay.VisibleMarks);
         AssertPoint(416, 200, mark.Geometry.Points[0]);
         AssertPoint(456, 208, mark.Geometry.Points[1]);
-        Assert.Single(harness.Composition.Composer.MarkChipIds);
+        Assert.Single(harness.Composition.Composer.GetMarkChipIds());
     }
 
     /// <summary>
@@ -908,7 +908,7 @@ public sealed class AnnotationOverlayViewTests
         harness.SkipNote();
         harness.Drag((400, 80), (500, 200));
         harness.SkipNote();
-        var chipsBefore = harness.Composition.Composer.MarkChipIds.Count;
+        var chipsBefore = harness.Composition.Composer.GetMarkChipIds().Count;
 
         // Act: use the clear button
         SettingsUiHelpers.Click(harness.Window, clear);
@@ -917,7 +917,7 @@ public sealed class AnnotationOverlayViewTests
         // Assert
         Assert.False(offWithoutMarks);
         Assert.Equal(2, chipsBefore);
-        Assert.Empty(harness.Composition.Composer.MarkChipIds);
+        Assert.Empty(harness.Composition.Composer.GetMarkChipIds());
         Assert.Empty(harness.Overlay.VisibleMarks);
         Assert.False(clear.IsEffectivelyEnabled);
     }
@@ -1172,7 +1172,7 @@ public sealed class AnnotationOverlayViewTests
         Assert.False(harness.Overlay.IsNoteEditing);
         var now = Assert.Single(harness.Overlay.VisibleMarks);
         Assert.Equal((mark.Id, mark.Number, "door is blocked"), (now.Id, now.Number, now.Note));
-        Assert.Equal([mark.Id], harness.Composition.Composer.MarkChipIds);
+        Assert.Equal([mark.Id], harness.Composition.Composer.GetMarkChipIds());
         Assert.Single(harness.Composition.Marks.Marks);
     }
 
@@ -1213,7 +1213,7 @@ public sealed class AnnotationOverlayViewTests
         Assert.Equal("saved", harness.Composition.Marks.Find(mark.Id)!.Note);
         Assert.True(stage.IsFocused);
         Assert.False(harness.Overlay.IsNoteEditing);
-        Assert.Single(harness.Composition.Composer.MarkChipIds);
+        Assert.Single(harness.Composition.Composer.GetMarkChipIds());
     }
 
     /// <summary>

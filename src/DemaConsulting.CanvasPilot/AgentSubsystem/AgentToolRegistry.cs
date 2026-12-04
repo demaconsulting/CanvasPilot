@@ -128,7 +128,10 @@ public sealed class AgentToolRegistry
     ///     Supplies the packs that depend on the project (the project tools); <see langword="null" /> for
     ///     none.
     /// </param>
-    /// <param name="optionalPacks">The catalog of optional packs; <see langword="null" /> for the empty catalog.</param>
+    /// <param name="optionalPacks">
+    ///     The catalog of optional packs; <see langword="null" /> for the empty catalog. The catalog is fixed for the life of
+    ///     the registry: its identifiers are listed once, here, for <see cref="OptionalPackIds" />.
+    /// </param>
     /// <param name="limits">The ceilings for the tools; <see langword="null" /> for the defaults of the AI library.</param>
     /// <param name="hostCapabilities">The abilities of the model and provider; none by default.</param>
     /// <exception cref="ArgumentNullException">Thrown when a list of descriptions is <see langword="null" />.</exception>
@@ -148,6 +151,7 @@ public sealed class AgentToolRegistry
         _styleTools = [.. styleTools];
         _projectPacks = projectPacks;
         _optionalPacks = optionalPacks ?? new Dictionary<string, OptionalPackEntry>();
+        OptionalPackIds = [.. _optionalPacks.Keys.Order(StringComparer.Ordinal)];
         _limits = limits ?? ToolLimits.Default;
         _hostCapabilities = hostCapabilities;
 
@@ -157,9 +161,10 @@ public sealed class AgentToolRegistry
     }
 
     /// <summary>
-    ///     Gets the identifiers of the optional packs that can be chosen, in order; empty in this version.
+    ///     Gets the identifiers of the optional packs that can be chosen, in order; empty in this version. The list is
+    ///     made once, when the registry is made, and every read returns the same unchangeable list.
     /// </summary>
-    public IReadOnlyList<string> OptionalPackIds => [.. _optionalPacks.Keys.Order(StringComparer.Ordinal)];
+    public IReadOnlyList<string> OptionalPackIds { get; }
 
     /// <summary>
     ///     Gets the optional packs that can be chosen, by identifier.

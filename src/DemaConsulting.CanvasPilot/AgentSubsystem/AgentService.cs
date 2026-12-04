@@ -432,7 +432,7 @@ public sealed class AgentService : IAgentService
         var stats = new TurnStats(_time);
         try
         {
-            await foreach (var item in RunAttemptAsync(request, turn, stats, canRecover: true).ConfigureAwait(false))
+            await foreach (var item in RunAttemptAsync(request, turn, stats, canRecover: true).WithCancellation(turn.Token).ConfigureAwait(false))
             {
                 yield return item;
             }
@@ -442,7 +442,7 @@ public sealed class AgentService : IAgentService
             if (stats.RecoveryReason is { } reason)
             {
                 Write(LogLevel.Warning, $"Session recovered: turn={turn.Number} reason={reason}");
-                await foreach (var item in RunAttemptAsync(request, turn, stats, canRecover: false).ConfigureAwait(false))
+                await foreach (var item in RunAttemptAsync(request, turn, stats, canRecover: false).WithCancellation(turn.Token).ConfigureAwait(false))
                 {
                     yield return item;
                 }
@@ -502,8 +502,19 @@ public sealed class AgentService : IAgentService
     /// <param name="turn">The turn.</param>
     /// <param name="stats">What is counted for the log and decides the recovery.</param>
     /// <param name="canRecover">Whether a failure before the first event of an interrupted conversation may be recovered from.</param>
+    /// <param name="cancellationToken">
+    ///     The token that stops the attempt: the token of the turn, which the caller passes with
+    ///     <see cref="TaskAsyncEnumerableExtensions.WithCancellation{T}(IAsyncEnumerable{T}, CancellationToken)" />. It is
+    ///     the provider's token and starts the <see cref="StopGrace" />; it ends the attempt as the provider's stream ends,
+    ///     never with an exception to the caller.
+    /// </param>
     /// <returns>The events of the attempt.</returns>
-    private async IAsyncEnumerable<AgentEvent> RunAttemptAsync(AgentTurnRequest request, TurnState turn, TurnStats stats, bool canRecover)
+    private async IAsyncEnumerable<AgentEvent> RunAttemptAsync(
+        AgentTurnRequest request,
+        TurnState turn,
+        TurnStats stats,
+        bool canRecover,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         Task pump = Task.CompletedTask;
         Conversation? conversation = null;
@@ -515,7 +526,7 @@ public sealed class AgentService : IAgentService
 
         // After a cancellation the provider has StopGrace to end its stream; then the caller stops waiting for it
         using var grace = new CancellationTokenSource(Timeout.InfiniteTimeSpan, _time);
-        using var graceRegistration = turn.Token.Register(static state => ((CancellationTokenSource)state!).CancelAfter(StopGrace), grace);
+        using var graceRegistration = cancellationToken.Register(static state => ((CancellationTokenSource)state!).CancelAfter(StopGrace), grace);
         try
         {
             var prepared = await PrepareAsync(request, turn).ConfigureAwait(false);
@@ -538,8 +549,8 @@ public sealed class AgentService : IAgentService
             sessionBefore = _factory.DescribeSession(conversation.Session).Id;
             var model = _settings.Current.AiProvider.ModelName;
             var contextSize = ContextSizeOf(conversation.Provider, _settings.Current.AiProvider);
-            var mapper = new AgentEventMapper(conversation.Provider, model, _logger, turn.Token, _time, turn.Number);
-            var updates = conversation.Agent.RunStreamingAsync(prepared.Message!, conversation.Session, cancellationToken: turn.Token);
+            var mapper = new AgentEventMapper(conversation.Provider, model, _logger, cancellationToken, _time, turn.Number);
+            var updates = conversation.Agent.RunStreamingAsync(prepared.Message!, conversation.Session, cancellationToken: cancellationToken);
 
             // The provider is read on a thread of the pool and its events wait in the coalescer, so that a consumer that is
             // slow (the user interface) never holds the provider's stream back, and a burst of progress events reaches it as
@@ -609,7 +620,7 @@ public sealed class AgentService : IAgentService
                 yield return mapped;
             }
 
-            if (turn.Token.IsCancellationRequested)
+            if (cancellationToken.IsCancellationRequested)
             {
                 stats.Outcome = "Canceled";
             }
@@ -771,7 +782,7 @@ public sealed class AgentService : IAgentService
     {
         try
         {
-            await foreach (var mapped in mapper.MapAsync(updates).ConfigureAwait(false))
+            await foreach (var mapped in mapper.MapAsync(updates).WithCancellation(turn.Token).ConfigureAwait(false))
             {
                 while (turn.Writes.TryDequeue(out var written))
                 {

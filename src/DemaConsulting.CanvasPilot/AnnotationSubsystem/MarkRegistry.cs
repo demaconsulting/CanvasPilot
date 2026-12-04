@@ -64,7 +64,7 @@ public sealed class MarkNoteChangedEventArgs : EventArgs
 ///         A mark's number is the largest number in the registry plus one and is never changed afterwards, so a mark
 ///         that the user undid and drew again does not take over the number of the one that was undone. The registry
 ///         is emptied when the message is sent. It is not safe for concurrent use: the user interface thread owns it;
-///         <see cref="Marks" /> gives an immutable copy that other threads may read.
+///         <see cref="Marks" /> gives an immutable array that other threads may read.
 ///     </para>
 ///     <para>
 ///         A mark's number, geometry, and picture never change. Its note may be changed while the mark is in the
@@ -81,9 +81,10 @@ public sealed class MarkRegistry
     public const int MaximumNoteLength = 200;
 
     /// <summary>
-    ///     The marks, in the order they were made.
+    ///     The marks, in the order they were made. The array is immutable and is replaced as a whole on every change,
+    ///     so <see cref="Marks" /> can hand it out without a copy and a reader never sees a change it did not ask for.
     /// </summary>
-    private readonly List<Mark> _marks = [];
+    private ImmutableArray<Mark> _marks = [];
 
     /// <summary>
     ///     The source of the time of creation; the system clock by default, a fixed clock in tests.
@@ -100,10 +101,11 @@ public sealed class MarkRegistry
     }
 
     /// <summary>
-    ///     Gets an unchangeable copy of all marks that were made since the registry was last cleared, in the order they
-    ///     were made, whether or not their chips are still in the message.
+    ///     Gets all marks that were made since the registry was last cleared, in the order they were made, whether or
+    ///     not their chips are still in the message. The array is unchangeable: a later change of the registry makes a
+    ///     new array and leaves the one returned here as it was.
     /// </summary>
-    public ImmutableArray<Mark> Marks => [.. _marks];
+    public ImmutableArray<Mark> Marks => _marks;
 
     /// <summary>
     ///     Occurs after the note of a mark changed through <see cref="ChangeNote" />. Raised on the thread of the
@@ -135,9 +137,9 @@ public sealed class MarkRegistry
         var geometry = MarkGeometry.Create(kind, points, snapshot.Width, snapshot.Height);
 
         // The number is one more than the largest number so far, so a number is never used twice in a draft
-        var number = (_marks.Count == 0 ? 0 : _marks.Max(mark => mark.Number)) + 1;
+        var number = (_marks.IsEmpty ? 0 : _marks.Max(mark => mark.Number)) + 1;
         var mark = new Mark(Guid.NewGuid(), number, geometry, CleanNote(note), snapshot, _timeProvider.GetUtcNow());
-        _marks.Add(mark);
+        _marks = _marks.Add(mark);
         return mark;
     }
 
@@ -170,7 +172,7 @@ public sealed class MarkRegistry
     public Mark? ChangeNote(Guid markId, string? note)
     {
         // Find the mark; an unknown one changes nothing
-        var index = _marks.FindIndex(mark => mark.Id == markId);
+        var index = IndexOf(markId);
         if (index < 0)
         {
             return null;
@@ -186,9 +188,27 @@ public sealed class MarkRegistry
 
         // Replace the mark at its place with a new instance of the same identity, then tell the observers
         var changed = new Mark(old.Id, old.Number, old.Geometry, cleaned, old.Snapshot, old.CreatedUtc);
-        _marks[index] = changed;
+        _marks = _marks.SetItem(index, changed);
         NoteChanged?.Invoke(this, new MarkNoteChangedEventArgs(changed));
         return changed;
+    }
+
+    /// <summary>
+    ///     Finds the place of a mark in the order the marks were made.
+    /// </summary>
+    /// <param name="markId">The identity of the mark.</param>
+    /// <returns>The index of the mark, or -1 when the registry holds no such mark.</returns>
+    private int IndexOf(Guid markId)
+    {
+        for (var index = 0; index < _marks.Length; index++)
+        {
+            if (_marks[index].Id == markId)
+            {
+                return index;
+            }
+        }
+
+        return -1;
     }
 
     /// <summary>
@@ -226,7 +246,7 @@ public sealed class MarkRegistry
     /// </summary>
     public void Clear()
     {
-        _marks.Clear();
+        _marks = [];
     }
 
     /// <summary>
