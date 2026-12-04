@@ -287,7 +287,8 @@ when they change); the `AgentToolRegistry`, `AgentInstructions`, `PayloadMessage
 `AgentReadiness`, `ProjectTools`, and `AgentProviderFactory` units and the contract of the same subsystem;
 `IActiveStyle` of the `Style` subsystem (the style of the project, for the instructions); `RollingFileLogger` of the
 `Logging` subsystem; `TimeProvider` of .NET (the clock of the grace period and of the times in the log); the Microsoft
-Agent Framework (`AIAgent`, `AgentSession`) and Microsoft.Extensions.AI (`ChatMessage`, `TextContent`). The factory is
+Agent Framework (`AIAgent`, `AgentSession`), Microsoft.Extensions.AI (`ChatMessage`, `TextContent`), and
+Microsoft.Extensions.Logging (`ILogger`, which the adapter implements). The factory is
 asked through `IAgentFactory` for the agent, for the deletion of a session, and for the description of a session
 (`DescribeSession`, which gives the identifier and the events file for the log).
 

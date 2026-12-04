@@ -22,14 +22,17 @@ using System.Runtime.InteropServices;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Platform.Storage;
+using Avalonia.Styling;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace OtsSoftwareTests;
@@ -248,6 +251,140 @@ public class AvaloniaTests
         {
             File.Delete(path);
             window.Close();
+        }
+    }
+
+    /// <summary>
+    ///     Test that a content control shows a view model through the data template that matches it, which the view
+    ///     locator of the application is, with the view model as the data context of the view it builds, and that the
+    ///     template is not used for content that it does not match.
+    /// </summary>
+    [AvaloniaFact]
+    public void Avalonia_ContentControl_ViewModelContent_IsShownThroughTheMatchingDataTemplate()
+    {
+        // Arrange: a window with a data template for one view model type and two content controls
+        var model = new BoundModel { Caption = "preview" };
+        var matched = new ContentControl { Content = model };
+        var other = new ContentControl { Content = "plain text" };
+        var window = new Window { Width = 300, Height = 200, Content = new StackPanel { Children = { matched, other } } };
+        var template = new ViewForModel();
+        window.DataTemplates.Add(template);
+        window.Show();
+        window.UpdateLayout();
+
+        // Act: read what each content control shows
+        var shown = matched.Presenter?.Child;
+        var otherShown = other.Presenter?.Child;
+
+        // Assert: the template built the view for the view model, bound to it, and left the other content alone
+        var view = Assert.IsType<TextBlock>(shown);
+        Assert.Equal("view", view.Name);
+        Assert.Same(model, view.DataContext);
+        Assert.Equal("preview", view.Text);
+        Assert.NotNull(otherShown);
+        Assert.False(otherShown is TextBlock { Name: "view" });
+        Assert.Equal(1, template.Built);
+
+        window.Close();
+    }
+
+    /// <summary>
+    ///     Test that a resource that is defined once for each theme variant is resolved from the dictionary of the
+    ///     variant in effect, and that a control that is already shown and refers to it follows a change of the theme
+    ///     variant of the application.
+    /// </summary>
+    [AvaloniaFact]
+    public void Avalonia_ThemeDictionaries_ShownControl_FollowsTheVariantOfTheApplication()
+    {
+        // Arrange: a brush defined for the dark and the light variant, and a shown border that refers to it
+        var application = Application.Current ?? throw new InvalidOperationException("The test application is not running.");
+        var original = application.RequestedThemeVariant;
+        var resources = new ResourceDictionary();
+        resources.ThemeDictionaries[ThemeVariant.Dark] = new ResourceDictionary { ["OtsProbeBrush"] = new SolidColorBrush(Colors.Black) };
+        resources.ThemeDictionaries[ThemeVariant.Light] = new ResourceDictionary { ["OtsProbeBrush"] = new SolidColorBrush(Colors.White) };
+        var border = new Border { Width = 20, Height = 20 };
+        var window = new Window { Content = border };
+        window.Resources.MergedDictionaries.Add(resources);
+        border.Bind(Border.BackgroundProperty, border.GetResourceObservable("OtsProbeBrush"));
+        window.Show();
+        try
+        {
+            // Act: make the application dark, then light
+            application.RequestedThemeVariant = ThemeVariant.Dark;
+            var dark = (border.Background as ISolidColorBrush)?.Color;
+            application.RequestedThemeVariant = ThemeVariant.Light;
+            var light = (border.Background as ISolidColorBrush)?.Color;
+
+            // Assert: the shown border took the brush of each variant in turn
+            Assert.Equal(Colors.Black, dark);
+            Assert.Equal(Colors.White, light);
+        }
+        finally
+        {
+            application.RequestedThemeVariant = original;
+            window.Close();
+        }
+    }
+
+    /// <summary>
+    ///     Test that the keys are named and numbered as the talk key relies on: the letter keys A to Z, the digit keys of
+    ///     the main keyboard, and the function keys F1 to F24 run without a gap, each key name reads back to the same key
+    ///     whatever its case, and Ctrl, Alt, Shift, and the Windows key are separate modifier flags.
+    /// </summary>
+    [Fact]
+    public void Avalonia_Key_NamesAndRuns_ReadBackAndRunWithoutAGap()
+    {
+        // Act: name the keys of each run
+        var letters = Enumerable.Range(0, 26).Select(index => (Key.A + index).ToString()).ToArray();
+        var digits = Enumerable.Range(0, 10).Select(index => (Key.D0 + index).ToString()).ToArray();
+        var functions = Enumerable.Range(0, 24).Select(index => (Key.F1 + index).ToString()).ToArray();
+        string[] others = ["Space", "OemPlus", "OemComma", "NumPad5", "Multiply"];
+
+        // Assert: each run is unbroken, and every name reads back to its key in any case
+        Assert.Equal(Enumerable.Range(0, 26).Select(index => ((char)('A' + index)).ToString()), letters);
+        Assert.Equal(Enumerable.Range(0, 10).Select(index => $"D{index}"), digits);
+        Assert.Equal(Enumerable.Range(1, 24).Select(index => $"F{index}"), functions);
+        Assert.All(letters.Concat(digits).Concat(functions).Concat(others), name =>
+        {
+            Assert.True(Enum.TryParse<Key>(name.ToLowerInvariant(), ignoreCase: true, out var lower), name);
+            Assert.True(Enum.TryParse<Key>(name.ToUpperInvariant(), ignoreCase: true, out var upper), name);
+            Assert.Equal(name, lower.ToString());
+            Assert.Equal(lower, upper);
+        });
+
+        // Assert: the four modifiers are separate flags that combine
+        KeyModifiers[] modifiers = [KeyModifiers.Control, KeyModifiers.Alt, KeyModifiers.Shift, KeyModifiers.Meta];
+        Assert.Equal(4, modifiers.Distinct().Count());
+        Assert.All(modifiers, modifier => Assert.Equal(1, System.Numerics.BitOperations.PopCount((uint)modifier)));
+        var chord = KeyModifiers.Control | KeyModifiers.Shift;
+        Assert.True(chord.HasFlag(KeyModifiers.Control) && chord.HasFlag(KeyModifiers.Shift));
+        Assert.False(chord.HasFlag(KeyModifiers.Alt) || chord.HasFlag(KeyModifiers.Meta));
+    }
+
+    /// <summary>
+    ///     Data template that builds a named text block for a <see cref="BoundModel" />, as the view locator builds the
+    ///     view of a view model.
+    /// </summary>
+    private sealed class ViewForModel : IDataTemplate
+    {
+        /// <summary>
+        ///     Gets the number of views that the template built.
+        /// </summary>
+        public int Built { get; private set; }
+
+        /// <inheritdoc />
+        public Control? Build(object? param)
+        {
+            Built++;
+            var view = new TextBlock { Name = "view" };
+            view.Bind(TextBlock.TextProperty, new Binding(nameof(BoundModel.Caption)));
+            return view;
+        }
+
+        /// <inheritdoc />
+        public bool Match(object? data)
+        {
+            return data is BoundModel;
         }
     }
 

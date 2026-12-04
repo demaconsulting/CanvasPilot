@@ -44,3 +44,15 @@ sections:
             tags: [ots]
             tests:
               - AgentFramework_ChatClientAgent_RunStreaming_CancelledMidStream_ThrowsOperationCanceled
+
+          - id: CanvasPilot-OTS-AgentFramework-RunAgentsOfOtherLibraries
+            title: >-
+              The Agent Framework shall run an agent that another library implements as a class derived from its agent
+              type through the same calls as its own agents: a session that the agent makes, and a streamed turn that
+              hands the message and that session to the agent and yields the agent's updates in order.
+            justification: |
+              The agent of GitHub Copilot is made by the Copilot package of AgentKit on the started runtime, not by the
+              framework, and the chat runs it with the same session and streaming calls as the agent of Ollama.
+            tags: [ots]
+            tests:
+              - AgentFramework_AIAgent_DerivedAgent_RunsThroughTheCommonCalls

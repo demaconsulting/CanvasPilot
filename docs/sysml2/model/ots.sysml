@@ -112,6 +112,16 @@ package OtsDependencies {
         }
     }
 
+    part def ExtensionsLogging {
+        doc /* Microsoft.Extensions.Logging.Abstractions NuGet dependency, which arrives transitively with the AI libraries and is published beside the application, that provides the logger interface of the Microsoft.Extensions.Logging namespace through which the Copilot runtime writes its log to a logger of the application. */
+
+        metadata info : SoftwareInfo {
+            designFiles = ("docs/design/ots/extensions-logging.md");
+            verificationFiles = ("docs/verification/ots/extensions-logging.md");
+            requirementFiles = ("docs/reqstream/ots/extensions-logging.yaml");
+        }
+    }
+
     part def OllamaSharp {
         doc /* OllamaSharp NuGet dependency, the client of the Ollama server that lists the installed models and streams chat answers with tool calls for the Ollama provider. */
 
@@ -122,7 +132,7 @@ package OtsDependencies {
         }
     }
     part def WiX {
-        doc /* WiX Toolset v5 (WixToolset.Sdk and the Util extension) that builds the published win-x64 application into the Windows Installer (MSI) package; the installer project is built by CI and is not part of the solution. */
+        doc /* WiX Toolset (WixToolset.Sdk and the Util extension) that builds the published win-x64 application into the Windows Installer (MSI) package; the installer project is built by CI and is not part of the solution. */
 
         metadata info : SoftwareInfo {
             designFiles = ("docs/design/ots/wix.md");

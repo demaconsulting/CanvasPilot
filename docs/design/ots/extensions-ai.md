@@ -18,7 +18,10 @@ program.
   carried by a function class of their own.
 - `FunctionInvokingChatClient`, the loop that runs the functions a model calls and gives the results back to the model.
 - `DataContent` for pictures, with its bytes, media type, top-level media type, and data address.
-- `ChatMessage`, `ChatResponseUpdate`, and `ToChatResponse`, which joins streamed updates into one response.
+- `ChatMessage`, whose contents keep their order (the block of a restored conversation is put at the start of the first
+  message), `ChatResponseUpdate`, and `ToChatResponse`, which joins streamed updates into one response.
+- The name, description, and JSON schema of a function, which the Copilot runtime reads from the functions that it is
+  given as the tools of an agent.
 - `IChatClient`, which the Ollama client implements and which AgentKit's decorators wrap.
 
 ### Integration Pattern
@@ -28,5 +31,7 @@ Agent subsystem uses the types directly where it builds messages and tools. The 
 `test/OtsSoftwareTests/ExtensionsAiTests.cs` use the types the way the subsystem does, without a language model: a
 function bound from JSON values, a function class run by the invocation loop with a scripted client, picture content,
 and the joining of updates. A library upgrade re-runs them before it is accepted. The package also brings
-`Microsoft.Extensions.AI.Evaluation`, `Microsoft.Extensions.Logging.Abstractions`, and the dependency injection
-abstractions as transitive dependencies; they are not called by CanvasPilot and are not tested.
+`Microsoft.Extensions.AI.Evaluation` and the dependency injection abstractions as transitive dependencies; they are not
+called by CanvasPilot and are not tested. It also brings `Microsoft.Extensions.Logging.Abstractions`, whose logger
+interface the Copilot runtime writes its log through; that package is an OTS item of its own (see
+*Microsoft.Extensions.Logging*).

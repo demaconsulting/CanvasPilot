@@ -21,6 +21,10 @@ program.
   names what is missing.
 - **The CLI version it is built for**: the protocol it speaks is the one of one CLI version, and the AgentKit Copilot
   package states the oldest CLI that matches it as `CopilotCli.MinimumVersion`.
+- **Events of the runtime**: the typed session events (`AssistantUsageEvent` with the model multiplier `Cost`, which is
+  an experimental member, the reasoning tokens, and the model; `AssistantToolCallDeltaEvent`;
+  `AssistantStreamingDeltaEvent`; and `AssistantReasoningDeltaEvent`) that AgentKit carries as the raw representation
+  of an update and that the event mapper of CanvasPilot reads.
 - **Build targets**: with `CopilotSkipCliDownload` set to `true`, the targets neither download nor copy a runtime.
 
 ### Integration Pattern
@@ -29,7 +33,8 @@ The package is a transitive reference of the application library through AgentKi
 reference it directly either: it reaches the client types through the application library, so the OTS tests test the
 version that the application ships. The tests in
 `test/OtsSoftwareTests/CopilotSdkTests.cs` start no Copilot CLI and use no model: they start clients that must fail, and
-they check the documented minimum CLI version of CanvasPilot against `CopilotCli.MinimumVersion` of AgentKit. The facts
+they check the supported minimum CLI version of CanvasPilot (`CopilotCliLocator.MinimumCliVersion`) against
+`CopilotCli.MinimumVersion` of AgentKit. The facts
 that they pin are those on which the use of the installed CLI rests (see the AgentKit design): an explicit path wins,
 the CLI path is read from the connection's own environment and not from the process, and no runtime is present. The SDK
 is started in the application through AgentKit, which runs the CLI that the user installed at the path that the locator

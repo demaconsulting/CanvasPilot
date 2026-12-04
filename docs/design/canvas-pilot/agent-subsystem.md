@@ -456,6 +456,9 @@ the project.
 - **GitHub Copilot SDK** (OTS, brought in by AgentKit): the raw events that the Copilot agent carries next to its
   content (the usage of a call with its experimental model multiplier, the arguments of a tool call that the model is
   writing, the size of a response, reasoning), which the event mapper reads and the usage adapter isolates.
+- **Microsoft.Extensions.Logging** (OTS, brought in by the AI libraries): the logger interface (`ILogger`) of the
+  adapter that the service gives the Copilot runtime, which the provider factory and the starter pass on to the options
+  of the runtime.
 - **Settings** subsystem: the AI provider choices (`SettingsService`), the recommended minimum context window that
   chooses the tier of the instructions, and the `IProviderCheck` and `IProviderModelSource` interfaces that
   `AgentReadiness` and `ProviderModelCatalog` implement (documented with `AiProviderSettingsPage`); `Settings` does not

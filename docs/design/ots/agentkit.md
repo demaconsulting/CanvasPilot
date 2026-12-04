@@ -66,7 +66,7 @@ the runtime with `CopilotRuntime.StartAsync`. These are the rules of the library
 - `cliPath` must be an absolute path and must not be a `.cmd` or `.bat` file; the library refuses anything else with an
   `ArgumentException` when the options are built. The variable `COPILOT_CLI_PATH` is ignored.
 - The library checks the version of the CLI by running it with `--no-auto-update --version` and refuses a CLI older than
-  `CopilotCli.MinimumVersion` (1.0.113). The locator of CanvasPilot uses the same probe and minimum, and an OTS test
+  `CopilotCli.MinimumVersion`. The locator of CanvasPilot uses the same probe and minimum, and an OTS test
   asserts that the minimum of the library is never above the one of the locator.
 - The runtime signs in from the first source that applies, in this order: a token or token provider that the host passes
   (unused: CanvasPilot passes `null` and keeps no token), the variables `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, and
@@ -102,7 +102,8 @@ checked in the same build.
 
 The `ProviderModelCatalog` unit lists models from the two catalogs, and the readiness check and the factory validate
 with them. These are the rules of the library that the design relies on (read from the source of the library and
-verified on 2026-11-22 against a Copilot CLI 1.0.114 that was signed in through the GitHub CLI, which listed 23 models):
+verified on 2026-11-22 against the Copilot CLI installed on the development machine, signed in through the GitHub CLI,
+which listed 23 models):
 
 - A catalog lists `ModelInfo` for the signed-in account. `ModelQuery.IncludeUnusable` also lists the models that the
   provider disables for the account, each with the reason; the plain list leaves them out. `RefreshAsync` makes the
@@ -135,10 +136,10 @@ verified on 2026-11-22 against a Copilot CLI 1.0.114 that was signed in through 
   to the session as `config.Inference.ContextTier` (the SDK's `Model.SupportedContextTiers` and
   `ModelSwitchToRequest.ContextTier` are the same idea). `CopilotModelCatalog` derives the sizes from the billing of the
   model (`default`, named "Standard", and `long_context`, named "Long context", when the model has token prices for a
-  long-context tier) and from the tiers that the model declares. Verified on 2026-11-23 against the Copilot CLI 1.0.114
-  of the machine: `claude-opus-5.5` lists `default` at a window of 328,000 tokens and `long_context` at 1,000,000 (the
-  window of a size is its prompt budget plus the output limit of the model, capped at the maximum of the model), and the
-  events file of a session that was created with the larger size records `session.start` with
+  long-context tier) and from the tiers that the model declares. Verified on 2026-11-23 against the Copilot CLI
+  installed on the machine: `claude-opus-5.5` lists `default` at a window of 328,000 tokens and `long_context` at
+  1,000,000 (the window of a size is its prompt budget plus the output limit of the model, capped at the maximum of the
+  model), and the events file of a session that was created with the larger size records `session.start` with
   `contextTier: long_context`, which is the runtime's own confirmation. The library publishes no price for a size, only
   that the larger one is billed separately. A usage event of the provider does not name the size, so CanvasPilot shows
   the size that it asked for.
@@ -193,18 +194,19 @@ the library is used through its public API only.
   runtime turn running (follow-up waited 37 s); dispose happened to end it in the app.
 - **U3 — investigation request (the Copilot CLI, the Copilot SDK, and the AgentKit release in use).** Repro: start
   `CopilotRuntime`, create a session through `BuildSessionConfig`, send any prompt with any model, account on
-  `*.ghe.com`: runtime logs `turn model is in neither the picker nor the unfiltered catalog … falling back to default
-  capabilities and the chat-completions wire {latest_model_list_fetch_succeeded:false}` while `Rpc.Models.ListAsync`
-  succeeds and passing `gitHubTokenProvider`+`gitHubHost` changes nothing. For Claude models the response is then
-  buffered (7 deltas, ≈ 45 s silence, ≈ 4500 deltas in 0.4 s) and the runtime logs `Session event stream lagged …
-  skipped:N`. Ask: (a) find why the session-level model-list fetch fails (GHE host? token routing?) and whether
-  github.com accounts are affected; (b) let AgentKit pass the catalog's capabilities to the session if (a) cannot be
-  fixed: the SDK 2.0.1 has the member for it (`SessionOptionsBase.Inference.Capabilities`, a
-  `ModelCapabilitiesOverride` with `Supports{ToolCalls, Vision, ReasoningEffort, AdaptiveThinking}` and
+  `*.ghe.com`: runtime logs
+  `turn model is in neither the picker nor the unfiltered catalog … falling back to default capabilities and the chat-completions wire {latest_model_list_fetch_succeeded:false}`
+  while `Rpc.Models.ListAsync` succeeds and passing `gitHubTokenProvider`+`gitHubHost` changes nothing. For Claude
+  models the response is then buffered (7 deltas, ≈ 45 s silence, ≈ 4500 deltas in 0.4 s) and the runtime logs
+  `Session event stream lagged … skipped:N`. Ask: (a) find why the session-level model-list fetch fails (GHE host? token
+  routing?) and whether github.com accounts are affected; (b) let AgentKit pass the catalog's capabilities to the
+  session if (a) cannot be fixed: the Copilot SDK release in use has the member for it
+  (`SessionOptionsBase.Inference.Capabilities`, a `ModelCapabilitiesOverride` with
+  `Supports{ToolCalls, Vision, ReasoningEffort, AdaptiveThinking}` and
   `Limits{MaxContextWindowTokens, MaxOutputTokens, MaxPromptTokens, Vision}`, and the same type as
-  `ModelSwitchToRequest.ModelCapabilities`), but AgentKit 0.1.0-beta.5 sets only `Inference.ReasoningEffort` and
-  `Inference.ContextTier` in `CopilotAgentFactory.CreateSessionConfig` (internal), has no option or callback that lets a
-  host add to the session options, and does not set `Capabilities`; so the ask is that `CreateSessionConfig` and
+  `ModelSwitchToRequest.ModelCapabilities`), but the AgentKit release in use sets only `Inference.ReasoningEffort`
+  and `Inference.ContextTier` in `CopilotAgentFactory.CreateSessionConfig` (internal), has no option or callback that
+  lets a host add to the session options, and does not set `Capabilities`; so the ask is that `CreateSessionConfig` and
   `BuildResumeSessionConfig` copy the capabilities and limits of the `ModelInfo` of a `ModelSelection` into
   `Inference.Capabilities` (or that `CopilotAgentRequest` accepts an `Action<SessionOptionsBase>` hook). Whether this
   also stops the fall-back to the chat-completions wire is not known (UNVERIFIED: the runtime message says the model is

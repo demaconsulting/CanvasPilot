@@ -1839,6 +1839,14 @@ reviews:
       - "docs/verification/ots/extensions-ai.md"
       - "test/OtsSoftwareTests/ExtensionsAiTests.cs"
 
+  - id: OTS-ExtensionsLogging
+    title: Review of Microsoft.Extensions.Logging OTS verification evidence
+    paths:
+      - "docs/reqstream/ots/extensions-logging.yaml"
+      - "docs/design/ots/extensions-logging.md"
+      - "docs/verification/ots/extensions-logging.md"
+      - "test/OtsSoftwareTests/ExtensionsLoggingTests.cs"
+
   - id: OTS-OllamaSharp
     title: Review of OllamaSharp OTS verification evidence
     paths:

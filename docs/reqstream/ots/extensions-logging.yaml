@@ -1,0 +1,30 @@
+---
+# Microsoft.Extensions.Logging OTS Software Requirements
+#
+# Requirements for the Microsoft.Extensions.Logging.Abstractions package, the logger interface of the
+# Microsoft.Extensions.Logging namespace, as used by CanvasPilot at run time. The package arrives transitively through
+# the AI libraries and is published beside the application. The Copilot runtime writes its log through a logger of this
+# interface that the application implements (the adapter of the AgentService) and passes on through the
+# AgentProviderFactory and the CopilotRuntimeStarter. The package is a runtime dependency, so each requirement is a
+# child of the requirements of the units that use it and is not a root requirement.
+
+sections:
+  - title: OTS Software Requirements
+    sections:
+      - title: Extensions Logging Requirements
+        requirements:
+          - id: CanvasPilot-OTS-ExtensionsLogging-DeliverEntriesToApplicationLogger
+            title: >-
+              Microsoft.Extensions.Logging shall deliver an entry that a library writes through its logging extension
+              methods to the Log method of a logger that the application implements, with the level, the event id, the
+              exception, and a formatter that gives the message with its values in place, and shall write an entry
+              through a precompiled log message only when the logger says that its level is enabled.
+            justification: |
+              The Copilot runtime writes its log through the logger that the application gives it, and the application
+              records the level, the event id, and the type of the exception of each entry in its own log, without the
+              message. The application relies on the interface to bring each entry to its logger with these values, and
+              on its logger's answer to decide which entries are written at all.
+            tags: [ots]
+            tests:
+              - ExtensionsLogging_LoggerExtensions_EntryReachesTheApplicationLogger
+              - ExtensionsLogging_LoggerMessage_LevelNotEnabled_DoesNotReachTheLogger

@@ -52,5 +52,8 @@ package CanvasPilot_CopilotRuntimeStarter {
 
         // Passes the tools of an agent to the runtime as functions of Microsoft.Extensions.AI.
         dependency CopilotRuntimeStarter to OtsDependencies::ExtensionsAi;
+
+        // Passes the logger of the request, a logger of Microsoft.Extensions.Logging, to the options of the runtime.
+        dependency CopilotRuntimeStarter to OtsDependencies::ExtensionsLogging;
     }
 }

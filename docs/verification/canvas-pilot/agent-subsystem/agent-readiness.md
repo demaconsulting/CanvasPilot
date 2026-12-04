@@ -42,12 +42,12 @@ the probe wait for a limit of a tenth of a second.
 
 - All unit tests pass with zero failures.
 - On the development machine layout, a machine with no Copilot CLI, only the shim, a path in the settings that does not
-  exist, a CLI that does not answer, and a CLI older than 1.0.113 each give their exact sentence and status, and no
-  check after the failed one runs (no start).
-- Version 1.0.113 is accepted and goes on to the starter.
+  exist, a CLI that does not answer, and a CLI older than the minimum version each give their exact sentence and status,
+  and no check after the failed one runs (no start).
+- The minimum version itself is accepted and goes on to the starter.
 - The check looks for no credentials of its own: a machine with no token variable and no GitHub CLI (signed in only
   through the Copilot CLI) is not turned away, and only the CLI itself is run.
-- With a starter that starts the runtime the report is ready and usable with "GitHub Copilot CLI 1.0.114 is ready.",
+- With a starter that starts the runtime the report is ready and usable with "GitHub Copilot CLI {version} is ready.",
   followed by the sign-in sentence of the runtime ("Signed in as octocat on github.com (Copilot CLI sign-in).": the
   login, the host without its scheme, and the kind of sign-in), and the starter is asked once with the path and the
   version of the CLI that the locator found. A runtime that does not say how it signed in leaves the sentence as it was.
@@ -97,13 +97,13 @@ installed. This scenario is tested by `AgentReadiness_Copilot_OverridePathMissin
 `CopilotCliMissing` with advice that includes `winget install GitHub.Copilot`. This scenario is tested by
 `AgentReadiness_Copilot_CliDoesNotAnswer_ReportsMissingWithReinstallAdvice`.
 
-**AgentReadiness_Copilot_CliTooOld_ReportsTooOldWithTheUpgradeSentence**: A CLI that reports 1.0.112 gives
-`CopilotCliTooOld` with the exact upgrade sentence, is not usable, and only the version was asked for. This scenario is
-tested by `AgentReadiness_Copilot_CliTooOld_ReportsTooOldWithTheUpgradeSentence`.
+**AgentReadiness_Copilot_CliTooOld_ReportsTooOldWithTheUpgradeSentence**: A CLI that reports a version just below the
+minimum gives `CopilotCliTooOld` with the exact upgrade sentence, is not usable, and only the version was asked for.
+This scenario is tested by `AgentReadiness_Copilot_CliTooOld_ReportsTooOldWithTheUpgradeSentence`.
 
-**AgentReadiness_Copilot_MinimumVersion_IsAcceptedAndGoesOnToTheStarter**: A CLI that reports exactly 1.0.113 passes
-the version check, the starter is asked with that version, and the result is ready. This scenario is tested by
-`AgentReadiness_Copilot_MinimumVersion_IsAcceptedAndGoesOnToTheStarter`.
+**AgentReadiness_Copilot_MinimumVersion_IsAcceptedAndGoesOnToTheStarter**: A CLI that reports exactly the minimum
+version passes the version check, the starter is asked with that version, and the result is ready. This scenario is
+tested by `AgentReadiness_Copilot_MinimumVersion_IsAcceptedAndGoesOnToTheStarter`.
 
 **AgentReadiness_Copilot_StarterNotSignedIn_ReportsTheSentenceOfTheStarter**: A good CLI and a starter that answers
 that the runtime is not signed in give `CopilotNotSignedIn` with the sentence of the starter unchanged (`copilot`,
@@ -116,13 +116,13 @@ whose runtime signed in through the Copilot CLI is ready and usable, and only th
 is never asked. This scenario is tested by `AgentReadiness_Copilot_OnlyTheCopilotCliIsSignedIn_IsNotRejected`.
 
 **AgentReadiness_Copilot_Ready_NamesTheAccountTheHostAndTheKindOfSignIn**: A runtime that signed in as `octocat` on
-`https://github.com` through the Copilot CLI gives the sentence "GitHub Copilot CLI 1.0.114 is ready. Signed in as
+`https://github.com` through the Copilot CLI gives the sentence "GitHub Copilot CLI {version} is ready. Signed in as
 octocat on github.com (Copilot CLI sign-in).", with the host shown without its scheme, and a token variable that holds a
 sentinel token appears nowhere in the sentence. This scenario is tested by
 `AgentReadiness_Copilot_Ready_NamesTheAccountTheHostAndTheKindOfSignIn`.
 
 **AgentReadiness_Copilot_Ready_SignInUnknown_AddsNothing**: A runtime that gives no sign-in information, and one that
-reports an unknown source with no login and no host, each leave the sentence exactly "GitHub Copilot CLI 1.0.114 is
+reports an unknown source with no login and no host, each leave the sentence exactly "GitHub Copilot CLI {version} is
 ready." This scenario is tested by `AgentReadiness_Copilot_Ready_SignInUnknown_AddsNothing`.
 
 **AgentReadiness_Copilot_StarterRefuses_ReportsTheMatchingStatusAndSentence**: A starter that answers CLI
@@ -131,22 +131,22 @@ respectively, each with the sentence of the starter unchanged, and the report is
 `AgentReadiness_Copilot_StarterRefuses_ReportsTheMatchingStatusAndSentence`.
 
 **AgentReadiness_Copilot_StarterStarted_ReportsReadyAndAsksWithTheCliThatWasFound**: With a starter that can start, the
-status is ready and usable with the sentence "GitHub Copilot CLI 1.0.114 is ready.", and the single request has the path
-and the version of the CLI that the locator found. This scenario is tested by
+status is ready and usable with the sentence "GitHub Copilot CLI {version} is ready.", and the single request has the
+path and the version of the CLI that the locator found. This scenario is tested by
 `AgentReadiness_Copilot_StarterStarted_ReportsReadyAndAsksWithTheCliThatWasFound`.
 
 **AgentReadiness_Copilot_ModelOfTheSettings_IsValidatedByTheRuntimeCatalogAndNamedWhenReady**: A runtime whose catalog
 offers `claude-haiku-5.5` with the efforts `low` and `xhigh`. Settings that name that model with the effort `xhigh` give
-ready with "GitHub Copilot CLI 1.0.114 is ready with the model claude-haiku-5.5."; settings with no model give the plain
-ready sentence. This scenario is tested by
+ready with "GitHub Copilot CLI {version} is ready with the model claude-haiku-5.5."; settings with no model give the
+plain ready sentence. This scenario is tested by
 `AgentReadiness_Copilot_ModelOfTheSettings_IsValidatedByTheRuntimeCatalogAndNamedWhenReady`.
 
 **AgentReadiness_Copilot_ContextTierChosen_IsNamedInTheReadySentence**: A runtime whose catalog offers `claude-opus-5.5`
 with the sizes `default` (Standard, 328,000 tokens) and `long_context` (Long context, 1,000,000). Settings with the
-larger size give "GitHub Copilot CLI 1.0.114 is ready with the model claude-opus-5.5 at the Long context size (1,000,000
-tokens)." followed by the sign-in sentence; the standard size by its id names the Standard size with 328,000 tokens; a
-size that the model does not offer is `ModelSettingsInvalid`; no size gives the sentence without a size. This scenario
-is tested by `AgentReadiness_Copilot_ContextTierChosen_IsNamedInTheReadySentence`.
+larger size give "GitHub Copilot CLI {version} is ready with the model claude-opus-5.5 at the Long context size
+(1,000,000 tokens)." followed by the sign-in sentence; the standard size by its id names the Standard size with 328,000
+tokens; a size that the model does not offer is `ModelSettingsInvalid`; no size gives the sentence without a size. This
+scenario is tested by `AgentReadiness_Copilot_ContextTierChosen_IsNamedInTheReadySentence`.
 
 **AgentReadiness_Copilot_ModelSettingsTheCatalogRefuses_ReportModelSettingsInvalid**: Four settings against a catalog of
 three models: a model that cannot call tools ("does not support tool calling"), a model that the catalog does not have

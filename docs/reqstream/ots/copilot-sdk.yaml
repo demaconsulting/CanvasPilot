@@ -2,10 +2,11 @@
 # Microsoft.Copilot.SDK OTS Software Requirements
 #
 # Requirements for the Microsoft.Copilot.SDK package, the client library for the GitHub Copilot CLI that AgentKit's
-# Copilot package drives, as used by CanvasPilot at run time. CanvasPilot uses no part of it directly; the requirements
-# record the facts on which the use of an installed Copilot CLI rests. The library is a runtime
+# Copilot package drives, as used by CanvasPilot at run time. CanvasPilot reads the usage and progress events of the
+# runtime in the AgentEventMapper and uses no other part of it directly; the other requirements record the facts on
+# which the use of an installed Copilot CLI rests. The library is a runtime
 # dependency, so each requirement is a child of the requirement of the item that uses the feature (the system
-# requirement about using only an installed Copilot CLI) and is not a root requirement.
+# requirement about using only an installed Copilot CLI, and the AgentEventMapper) and is not a root requirement.
 
 sections:
   - title: OTS Software Requirements
@@ -39,12 +40,26 @@ sections:
           - id: CanvasPilot-OTS-CopilotSdk-DeclareSupportedCliVersion
             title: >-
               The AgentKit Copilot package, built on the Copilot SDK, shall declare the oldest Copilot CLI version that it
-              runs, and that version shall not be newer than the minimum CLI version that CanvasPilot documents and
-              checks.
+              runs, and that version shall not be newer than the supported minimum CLI version that CanvasPilot checks.
             justification: |
-              CanvasPilot tells its users which Copilot CLI to install and checks the version itself. The minimum it
-              names must never be below what the library needs, or the check would pass a CLI that the library then
-              refuses; a new version of the library that raises its minimum fails this requirement and is noticed.
+              CanvasPilot tells its users to install the latest Copilot CLI and checks the version itself against its
+              supported minimum. That minimum must never be below what the library needs, or the check would pass a CLI
+              that the library then refuses; a new version of the library that raises its minimum fails this
+              requirement and is noticed.
             tags: [ots]
             tests:
               - CopilotSdk_AgentKitMinimumCliVersion_IsNotAboveCanvasPilotMinimum
+
+          - id: CanvasPilot-OTS-CopilotSdk-ReadUsageAndProgressEvents
+            title: >-
+              The Copilot SDK shall read the events that the Copilot runtime sends while a model works into typed events:
+              the usage of a model call with its multiplier, its reasoning tokens, and its model; a piece of the arguments
+              of a tool call with the id of the call, the name of the tool, and the piece; the total size of the answer
+              so far; and a piece of reasoning.
+            justification: |
+              The chat shows the progress of a turn (the file that a tool call is writing, the size of the answer, and
+              that the model is thinking) and the premium requests that a turn counts, and these come only from the raw
+              events of the runtime, which the event mapper reads by their type and their values.
+            tags: [ots]
+            tests:
+              - CopilotSdk_SessionEvent_FromJson_ReadsUsageAndProgressEvents

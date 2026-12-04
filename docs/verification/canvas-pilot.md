@@ -261,12 +261,13 @@ steps are in the verification of the unit or subsystem named at each check.
     Copilot CLI by step 10, and steps 2 to 4 need a machine in another state).* Choose GitHub Copilot and use **Check
     connection**, the banner, and a conversation. (Verification of the `Agent` subsystem and of the `CopilotCliLocator`,
     `CopilotRuntimeStarter`, `AgentReadiness`, and `AgentProviderFactory` units.)
-    1. With the winget CLI at version 1.0.113 or later and the Copilot CLI signed in (run `copilot`, then type
-       `/login`), or `gh auth login` done, or one of `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, `GITHUB_TOKEN` set: the check
-       ends with "GitHub Copilot CLI {version} is ready." followed by "Signed in as {login} on {host}
-       ({kind of sign-in})." (for example "(Copilot CLI sign-in)" for the sign-in of the CLI, "(token variable)", or
-       "(GitHub CLI sign-in)"), the tooltip of the provider pill shows the same sentence, no token is shown, the banner
-       of the chat panel is hidden, and a sent message gets an answer.
+    1. With the Copilot CLI of the winget package `GitHub.Copilot` at a version that passes the version check of
+       `CopilotCliLocator` (the latest release), and that Copilot CLI signed in (run
+       `copilot`, then type `/login`), or `gh auth login` done, or one of `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`,
+       `GITHUB_TOKEN` set: the check ends with "GitHub Copilot CLI {version} is ready." followed by "Signed in as
+       {login} on {host} ({kind of sign-in})." (for example "(Copilot CLI sign-in)" for the sign-in of the CLI, "(token
+       variable)", or "(GitHub CLI sign-in)"), the tooltip of the provider pill shows the same sentence, no token is
+       shown, the banner of the chat panel is hidden, and a sent message gets an answer.
     2. With no token variable, no `gh`, and a Copilot CLI that is not signed in (or a data folder with no sign-in): the
        "not signed in" sentence, which tells the user to run `copilot` and type `/login` and names `gh auth login` and
        the variables as alternatives, followed by "What was found:" and a digest of what the library looked at; the
@@ -276,16 +277,17 @@ steps are in the verification of the unit or subsystem named at each check.
        the settings): the "not found" sentence ends with "Only the VS Code copilot shim was found at ...". With the path
        of the real `copilot.exe` in the settings the CLI is found. With the path of the shim in the settings the choice
        is accepted as the user's own and only its version is checked.
-    4. With a CLI at version 1.0.112 or older: the "older than 1.0.113" sentence with `winget upgrade GitHub.Copilot`.
+    4. With a Copilot CLI older than the supported minimum (`CopilotCliLocator.MinimumCliVersion`): the sentence
+       "Copilot CLI {version} is older than {minimum}." with `winget upgrade GitHub.Copilot`.
     5. The installed MSI holds no file whose name starts with `copilot` and no `runtime.node` anywhere in the install
        folder, the size of `CanvasPilot.exe` is within the range that `Copilot_RuntimeNotPublished` asserts (about 125
        MB), and the banner is clear on a machine that is signed in. (This repeats part of check 6.)
-    6. *Live runs on the installed CLI.* On 2026-11-22, on the development machine (Windows, Copilot CLI 1.0.114 in the
-       winget package folder, the GitHub CLI signed in to github.com, no token variable), the opt-in tests
+    6. *Live runs on the installed CLI.* On 2026-11-22, on the development machine (Windows, the installed Copilot CLI
+       in the winget package folder, the GitHub CLI signed in to github.com, no token variable), the opt-in tests
        `LiveCopilotTurn_AgentService_ListsProjectFilesAndRendersAPicture` and
-       `LiveCopilotTurn_ComposedApplication_ChatWritesADrawingOnTheSharedRuntime`
-       (`LiveCopilotTurnTests.cs`; skipped unless `CANVASPILOT_LIVE_COPILOT` is `1`; the model is taken from
-       `CANVASPILOT_LIVE_COPILOT_MODEL`, and empty means the default of the runtime) passed:
+       `LiveCopilotTurn_ComposedApplication_ChatWritesADrawingOnTheSharedRuntime` (`LiveCopilotTurnTests.cs`; skipped
+       unless `CANVASPILOT_LIVE_COPILOT` is `1`; the model is taken from `CANVASPILOT_LIVE_COPILOT_MODEL`, and empty
+       means the default of the runtime) passed:
        1. *Run 1 (the agent service with the real factory and starter, model `claude-haiku-5.5`).* The tools
           `project_list` and then `render_image` were called, the final text was "I found one file, `box.svg` (114
           bytes), and the picture is 80 x 40 pixels: a plain blue rectangle.", and the turn was `Completed` in about 21
@@ -329,25 +331,24 @@ steps are in the verification of the unit or subsystem named at each check.
           application runs. What this run does not show is a refusal by the permission handler itself, because the
           model never asked for a tool that it was not offered; the permission handler is the library's own and is not
           reached in this run.
-    7. *Packaging with beta.4 (final build).* On 2026-11-22 the win-x64 single-file publish of this change was made as
-       the pipeline does (`dotnet publish` with
-       `--runtime win-x64 --self-contained true --property:PublishSingleFile=true`, then the `.pdb` and `.xml` files
-       removed) and the MSI was built from it with the WiX project (version 0.0.1). The published folder holds 19 files
-       (`CanvasPilot.exe`, six native libraries for graphics, text shaping, speech and audio, and the three style
-       kits with four files each) and no file whose name
-       starts with `copilot` or `libcopilot`, no `runtime.node`, and no `.copilot-explicit-cli`. `CanvasPilot.exe` is
-       131,489,762 bytes (125.4 MB; 131.3 MB with AgentKit 0.1.0-beta.3). The MSI is 58,281,984 bytes (55.6 MB; 55.5 MB
-       with beta.3), and its file table lists 19 files (the executable, the six libraries, and the twelve style kit
-       files) and none of those names. `dotnet fileassert installer` passed all four assertions (`WiX_MsiPackage`,
+    7. *Packaging (final build).* On 2026-11-22 the win-x64 single-file publish of this change was made as the pipeline
+       does (`dotnet publish` with `--runtime win-x64 --self-contained true --property:PublishSingleFile=true`, then the
+       `.pdb` and `.xml` files removed) and the MSI was built from it with the WiX project (with a placeholder version
+       number). The published folder holds 19 files (`CanvasPilot.exe`, six native libraries for graphics, text shaping,
+       speech and audio, and the three style kits with four files each) and no file whose name starts with `copilot` or
+       `libcopilot`, no `runtime.node`, and no `.copilot-explicit-cli`. `CanvasPilot.exe` is 131,489,762 bytes (125.4
+       MB; 131.3 MB with the previous AgentKit beta). The MSI is 58,281,984 bytes (55.6 MB; 55.5 MB with the previous
+       beta), and its file table lists 19 files (the executable, the six libraries, and the twelve style kit files) and
+       none of those names. `dotnet fileassert installer` passed all four assertions (`WiX_MsiPackage`,
        `Speech_NativeRuntimePublished`, `Copilot_RuntimeNotPublished`, and `StyleKits_BuiltInPublished`). The build
        output of the application and of the three test projects holds no Copilot runtime file either (no file that
        starts with `copilot` or `libcopilot`, no `runtime.node`, and no file over 100 MB other than an executable).
-       *Re-measured after the upgrade of the AI libraries to beta.5 (2026-11-23).* The same publish (without the MSI,
-       which was not rebuilt) holds 20 files (the 19 above and `THIRD-PARTY-NOTICES.md`) and no file whose name starts
-       with `copilot` or `libcopilot`, no `runtime.node`, and no `.copilot-explicit-cli`. `CanvasPilot.exe` is
-       131,943,394 bytes (125.8 MB, 0.4 MB more than with beta.4), well below the limit of 160 MB, so the limit stays.
-       The FileAssert assertion `Copilot_RuntimeNotPublished` passed on this folder, and `smoke.ps1` passed (the main
-       window "CanvasPilot" after 10 seconds and no error in the log).
+       *Re-measured after the next upgrade of the AI libraries (2026-11-23).* The same publish (without the MSI, which
+       was not rebuilt) holds 20 files (the 19 above and `THIRD-PARTY-NOTICES.md`) and no file whose name starts with
+       `copilot` or `libcopilot`, no `runtime.node`, and no `.copilot-explicit-cli`. `CanvasPilot.exe` is 131,943,394
+       bytes (125.8 MB, 0.4 MB more than before the upgrade), well below the limit of 160 MB, so the limit stays. The
+       FileAssert assertion `Copilot_RuntimeNotPublished` passed on this folder, and `smoke.ps1` passed (the main window
+       "CanvasPilot" after 10 seconds and no error in the log).
     8. *The published application starts (the window was not used).* On 2026-11-22 the published `CanvasPilot.exe` was
        started from `publish\win-x64`: after 10 seconds the process was alive and responding, its window was titled
        "CanvasPilot", it used about 199 MB of working set and had started no child process, the log
@@ -365,8 +366,8 @@ steps are in the verification of the unit or subsystem named at each check.
        that no `copilot` process that the application started remains after it is closed. In that turn ask the copilot
        to run a shell command: the transcript shows no tool line for a tool that is not one of the tools of the
        application (run 5 shows this through the agent service without a window).
-    10. *Copilot CLI sign-in live runs.* On 2026-11-23, on the development machine (Windows, Copilot CLI 1.0.114), the
-        five opt-in live tests of `LiveCopilotTurnTests.cs` passed in both runs below, in 36 to 37 seconds each run:
+    10. *Copilot CLI sign-in live runs.* On 2026-11-23, on the development machine (Windows, the installed Copilot CLI),
+        the five opt-in live tests of `LiveCopilotTurnTests.cs` passed in both runs below, in 36 to 37 seconds each run:
         `LiveCopilotTurn_AgentService_ListsProjectFilesAndRendersAPicture`,
         `LiveCopilotTurn_AgentService_ShellCommandRequest_IsRefusedAndRunsNothing`,
         `LiveCopilotTurn_ComposedApplication_ChatWritesADrawingOnTheSharedRuntime`,
@@ -377,7 +378,7 @@ steps are in the verification of the unit or subsystem named at each check.
            (the same account), no token variable was set, and `COPILOT_HOME` was not set. The runtime reported the
            sign-in source `CopilotCli`, the login `<login>`, and the host `<GitHub Enterprise host>`. Check connection
            (the readiness check over the real locator and starter) was usable in 3.5 seconds, with the sentence "GitHub
-           Copilot CLI 1.0.114 is ready. Signed in as <login> on <GitHub Enterprise host> (Copilot CLI sign-in)."
+           Copilot CLI {version} is ready. Signed in as <login> on <GitHub Enterprise host> (Copilot CLI sign-in)."
         2. *Run 2 (only the sign-in of the Copilot CLI is left).* `gh` was hidden from the `PATH`,
            `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, and `GITHUB_TOKEN` were cleared, and
            `CANVASPILOT_LIVE_COPILOT_EXPECT_SIGNIN` was `CopilotCli`, so the test failed unless that source was used.
@@ -428,10 +429,11 @@ steps are in the verification of the unit or subsystem named at each check.
 ### Live verification record (agent turns)
 
 **Date and environment.** 2026-11-23. A real Copilot turn through the composed application (real `AgentService`,
-`AgentProviderFactory`, and Copilot runtime, with the renderer, the preview, and the chat panel). Copilot CLI 1.0.114,
-AgentKit 0.1.0-beta.5, Copilot SDK 2.0.1. Sign-in was the existing Copilot CLI login on a ghe.com data-residency account
-(GitHub Enterprise Cloud). Model `claude-opus-5.5`, reasoning effort `high`. One run of each scenario (a) to (c); all
-three passed. Scenario (d) is recorded after them.
+`AgentProviderFactory`, and Copilot runtime, with the renderer, the preview, and the chat panel), on the Copilot CLI
+installed on the development machine and the AgentKit and Copilot SDK versions that the project file referenced on that
+date. Sign-in was the existing Copilot CLI login on a ghe.com data-residency account (GitHub Enterprise Cloud). Model
+`claude-opus-5.5`, reasoning effort `high`. One run of each scenario (a) to (c); all three passed. Scenario (d) is
+recorded after them.
 
 **(a) Long first turn, empty project.** A 1200 by 900 marketing SVG (a robot with a monkey). Test time 3 min 20 s, turn
 196.9 s.
@@ -482,7 +484,7 @@ word.
   of the model, as AgentKit derives it; it is not 200K.) The test chose the larger size from that list, as the settings
   page stores it (`long_context`), and did not name the size itself.
 - *What the application did.* The readiness sentence, which is the tooltip of the provider pill, read "GitHub Copilot
-  CLI 1.0.114 is ready with the model claude-opus-5.5 at the Long context size (1,000,000 tokens). Signed in as ...
+  CLI {version} is ready with the model claude-opus-5.5 at the Long context size (1,000,000 tokens). Signed in as ...
   (Copilot CLI sign-in)." The log said `Agent created: ... model=claude-opus-5.5 effort=low contextTier=long_context`
   and `Turn started: ... contextTier=long_context`.
 - *The turn.* It completed in 1.7 s and 3.1 s (wall time of the two runs; the first byte of text after 1.5 s and 2.7 s)
@@ -921,7 +923,7 @@ installation (GitHub Copilot) are loaded by a settings service and checked on th
 is good, with a starter that says that the runtime finds no sign-in: the status is not signed in and the sentence names
 `/login`, `gh auth login`, and `COPILOT_GITHUB_TOKEN`. After the starter is changed to start a runtime that signed in as
 `octocat` on `https://github.com` through the Copilot CLI (the user signed in), the same check reports Copilot ready
-with "GitHub Copilot CLI 1.0.114 is ready. Signed in as octocat on github.com (Copilot CLI sign-in)." A settings file
+with "GitHub Copilot CLI {version} is ready. Signed in as octocat on github.com (Copilot CLI sign-in)." A settings file
 that holds an Ollama choice with a window of 8,192 tokens is saved and loaded by a new service; against a scripted
 server that has the model, the result is the warning status, which can run a turn, with the sentence that tells the user
 to raise the window in Settings to the recommended 32,768. This scenario is tested by
@@ -942,7 +944,7 @@ settings dialog of the composed application is opened and the AI Provider page c
 stand-in server has: Check connection says that Ollama is running with the model; with the server not answering it says
 that Ollama did not answer. With GitHub Copilot chosen on the fake machine, with a starter that finds no sign-in, it
 names `/login` and `gh auth login`; after the starter is changed to start a runtime that signed in through the Copilot
-CLI it says "GitHub Copilot CLI 1.0.114 is ready. Signed in as octocat on github.com (Copilot CLI sign-in)."; with a
+CLI it says "GitHub Copilot CLI {version} is ready. Signed in as octocat on github.com (Copilot CLI sign-in)."; with a
 path of a file that does not exist it names the path. The stored settings are the same afterwards. This scenario is
 tested by `CanvasPilot_ReportProviderReadiness_CheckConnection_OllamaStubAndCopilotFakeMachine_ShowOneSentenceEach`.
 

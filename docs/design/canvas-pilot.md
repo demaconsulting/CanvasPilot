@@ -209,18 +209,16 @@ folder, refuses links, the hidden `.canvaspilot` folder, and the project file, a
 with no backup and no question, and says `created` or `replaced`. `AgentReadiness` answers whether the chosen provider
 can be used, for the chat banner and for the connection check of the settings dialog: for Ollama it checks the settings,
 the server, the model, the model settings (the model can call tools and the window and level fit it), and the context
-window (a warning below 16,384 tokens), and for GitHub Copilot it checks in order
-that the Copilot CLI is found (`CopilotCliLocator`, which finds the real `copilot.exe`, never an editor's shim), that
-its version is 1.0.113 or later, that the one shared Copilot runtime (`CopilotRuntimeStarter`) starts on that CLI and
-is signed in (the runtime start decides the sign-in, so there is no check of credentials of its own), and that the model
-settings are valid for it. The sentence of a provider that can be used also names the account that the runtime signed
-in as, the host, and the kind of sign-in, never a token.
-`ProviderModelCatalog` lists the models of the provider for the AI Provider page. `AgentService` never writes into a
-project except through
-`project_write`, keeps the data of the Copilot runtime in a folder of its own and the restored history in memory, and
-logs metadata only. The `Agent` subsystem depends on `Settings`, `Project`, `Payload`, `Knowledge`, `Style`, `Preview`,
-`Logging`, and the AI libraries, and not on `Chat` or `AppShell`; `AppShell` builds it, and `Settings` does not depend
-on it (see *AI Provider Seam*).
+window (a warning below 16,384 tokens), and for GitHub Copilot it checks in order that the Copilot CLI is found
+(`CopilotCliLocator`, which finds the real `copilot.exe`, never an editor's shim), that its version is at least the
+minimum that the locator checks, that the one shared Copilot runtime (`CopilotRuntimeStarter`) starts on that CLI and is
+signed in (the runtime start decides the sign-in, so there is no check of credentials of its own), and that the model
+settings are valid for it. The sentence of a provider that can be used also names the account that the runtime signed in
+as, the host, and the kind of sign-in, never a token. `ProviderModelCatalog` lists the models of the provider for the AI
+Provider page. `AgentService` never writes into a project except through `project_write`, keeps the data of the Copilot
+runtime in a folder of its own and the restored history in memory, and logs metadata only. The `Agent` subsystem depends
+on `Settings`, `Project`, `Payload`, `Knowledge`, `Style`, `Preview`, `Logging`, and the AI libraries, and not on `Chat`
+or `AppShell`; `AppShell` builds it, and `Settings` does not depend on it (see *AI Provider Seam*).
 
 `KnowledgeCatalog` holds the knowledge of how to draw and how to work in a project as a tree of cards: the help of
 CanvasNet, without the few cards that are only about the host program, extended with cards of CanvasPilot that are
@@ -344,10 +342,11 @@ the AI library runs at the explicit path that `CopilotCliLocator` found (the pat
 never bundles, copies, or downloads the Copilot runtime: `CopilotSkipCliDownload` is set for every project, the
 installed CLI is the only source that is ever chosen (the `Bundled` source is not), and the build asserts that neither
 the published output nor the installer holds a Copilot file. The readiness checks run in order: the real CLI is located
-by a rule that rejects the launchers (shims) of editors, its version must be 1.0.113 or later, the shared runtime must
-start (which includes the sign-in; a token is never stored, shown, or logged), and the model settings must be valid for
-it. The readiness check looks for no credentials of its own and runs no `gh`: the runtime start is the authoritative
-check of the CLI and the sign-in, and it goes through the single seam `ICopilotRuntimeStarter`.
+by a rule that rejects the launchers (shims) of editors, its version must be at least the minimum that the locator
+checks, the shared runtime must start (which includes the sign-in; a token is never stored, shown, or logged), and the
+model settings must be valid for it. The readiness check looks for no credentials of its own and runs no `gh`: the
+runtime start is the authoritative check of the CLI and the sign-in, and it goes through the single seam
+`ICopilotRuntimeStarter`.
 
 - *One shared runtime.* The `CopilotRuntimeStarter` starts one runtime, and the readiness check ("Check connection"),
   the agent factory for every conversation, and the list of models all get that same running runtime. A start is
@@ -595,13 +594,13 @@ made in the project when the message is sent.
 
 - *Direction*: Output (built by the release pipeline) and input (to the user's Windows Installer).
 - *Type*: One per-machine, 64-bit MSI file named `CanvasPilot-{version}-win-x64.msi` with the full build version,
-  including any prerelease suffix (for example `CanvasPilot-0.2.0-beta.3-win-x64.msi`), built by the WiX Toolset from
+  including any prerelease suffix (for example `CanvasPilot-X.Y.Z-beta.N-win-x64.msi`), built by the WiX Toolset from
   the installer project, which is not part of the solution.
 - *Format*: The package carries the self-contained single-file `CanvasPilot.exe` publish output, the native libraries
   that stay beside it (the Skia, text shaping, and ANGLE graphics libraries and the speech inference runtime, Sherpa
   interface, and audio library), the `StyleKits` folder of the three style kits that come with the program, a Start Menu
   shortcut, and the Add/Remove Programs icon and links; its version is the numeric part of the build version, because
-  the MSI `ProductVersion` must be numeric, so Add/Remove Programs shows, for example, `0.2.0` for `0.2.0-beta.3`.
+  the MSI `ProductVersion` must be numeric, so Add/Remove Programs shows, for example, `X.Y.Z` for `X.Y.Z-beta.N`.
 - *Constraints*: Installing a package replaces any installed version, older or newer, and asks a running
   `CanvasPilot.exe` to close first. The package contains no user data, and uninstalling leaves the user's settings,
   logs, and projects in place. The package contains no GitHub Copilot runtime: the application never ships or
@@ -653,14 +652,14 @@ audio devices and speech models, download models, create capture devices, and lo
 `DemaConsulting.Speech` library and its Sherpa model package, whose native speech runtime is shipped with the
 application, and the speech descriptor types are shown by the other units of the `Speech` subsystem; both libraries are
 documented as OTS items (see *OTS Dependencies*). The units of the `Agent` subsystem use the AI libraries (AgentKit,
-which brings the path policy and the tool framework, the Microsoft Agent Framework, Microsoft.Extensions.AI, and
-OllamaSharp, and the Copilot SDK, with which AgentKit talks to a Copilot CLI), which are documented as OTS items too;
-the Copilot runtime that the Copilot SDK would bundle is switched off for every project by `CopilotSkipCliDownload` in
-`Directory.Build.props` and is never shipped or downloaded. The `KnowledgeCatalog`, `KnowledgeTools`, and
-`AgentInstructions` units build, check, and answer the help cards with the `DemaConsulting.HelpCards` library, and the
-`ProjectTools` unit reads PDF and Office documents with the `DemaConsulting.DocDown` libraries; both are documented as
-OTS items too. The Windows installer package is built from the published application by the WiX Toolset, also
-documented as an OTS item; no run-time item depends on it.
+which brings the path policy and the tool framework, the Microsoft Agent Framework, Microsoft.Extensions.AI,
+Microsoft.Extensions.Logging, which carries the log of the Copilot runtime, and OllamaSharp, and the Copilot SDK, with
+which AgentKit talks to a Copilot CLI), which are documented as OTS items too; the Copilot runtime that the Copilot SDK
+would bundle is switched off for every project by `CopilotSkipCliDownload` in `Directory.Build.props` and is never
+shipped or downloaded. The `KnowledgeCatalog`, `KnowledgeTools`, and `AgentInstructions` units build, check, and answer
+the help cards with the `DemaConsulting.HelpCards` library, and the `ProjectTools` unit reads PDF and Office documents
+with the `DemaConsulting.DocDown` libraries; both are documented as OTS items too. The Windows installer package is
+built from the published application by the WiX Toolset, also documented as an OTS item; no run-time item depends on it.
 
 ## Risk Control Measures
 
