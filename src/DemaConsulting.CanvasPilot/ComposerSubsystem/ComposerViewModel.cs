@@ -351,7 +351,14 @@ public sealed partial class ComposerViewModel : ObservableObject, IUndoRedoTarge
     ///     Gets the identities of the marks whose chips are in the message, in the order of the chips. The overlay on the
     ///     picture shows exactly these marks.
     /// </summary>
-    public IReadOnlyList<Guid> MarkChipIds => [.. _document.Chips.OfType<MarkChip>().Select(chip => chip.MarkId)];
+    /// <remarks>
+    ///     A method, not a property, because each call reads the chips of the message and returns a new list: a list
+    ///     taken before a change of the message keeps the marks it had. Every change of the message raises
+    ///     <see cref="System.ComponentModel.INotifyPropertyChanged.PropertyChanged" /> for <see cref="Document" />, which
+    ///     is when the list may be different.
+    /// </remarks>
+    /// <returns>The identities; empty when the message has no mark chips.</returns>
+    public IReadOnlyList<Guid> GetMarkChipIds() => [.. _document.Chips.OfType<MarkChip>().Select(chip => chip.MarkId)];
 
     /// <summary>
     ///     Gets a value indicating whether a project is open, which is what the message needs.
@@ -1431,7 +1438,6 @@ public sealed partial class ComposerViewModel : ObservableObject, IUndoRedoTarge
     private void NotifyDocumentChanged()
     {
         OnPropertyChanged(nameof(Document));
-        OnPropertyChanged(nameof(MarkChipIds));
         OnPropertyChanged(nameof(HasContent));
         OnPropertyChanged(nameof(ShowsPlaceholder));
         OnPropertyChanged(nameof(CanEdit));

@@ -46,7 +46,8 @@ characters without splitting a surrogate pair, and returns `null` when nothing i
 
 **ActiveMarks(markIds)**: the marks whose identity is among the given identities, in the order of their numbers; unknown
 and repeated identities are ignored. **VisibleMarks(markIds, snapshotKey)**: the active marks whose picture has the
-given key. **Find(markId)**, **Marks** (an immutable copy) and **Clear()**.
+given key. **Find(markId)**, **Marks** (an immutable array, replaced as a whole on every change, so it is handed out
+without a copy) and **Clear()**.
 
 #### Error Handling
 

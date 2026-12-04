@@ -299,7 +299,7 @@ public sealed class ComposerViewModelTests : IDisposable
         // Assert: no chip was made and the placeholder was removed
         Assert.Empty(_vm.Document.Chips);
         Assert.Equal("see [Mark 1] now", _vm.Document.FlatText);
-        Assert.Empty(_vm.MarkChipIds);
+        Assert.Empty(_vm.GetMarkChipIds());
     }
 
     /// <summary>
@@ -385,16 +385,16 @@ public sealed class ComposerViewModelTests : IDisposable
 
         // Act: add the mark's chip, undo, redo
         var added = _vm.AddMark(mark);
-        var idsAfterAdd = _vm.MarkChipIds.ToList();
+        var idsAfterAdd = _vm.GetMarkChipIds().ToList();
         _vm.Undo();
-        var idsAfterUndo = _vm.MarkChipIds.ToList();
+        var idsAfterUndo = _vm.GetMarkChipIds().ToList();
         _vm.Redo();
 
         // Assert: one chip with the mark's number at the caret, gone after undo, back after redo
         Assert.True(added);
         Assert.Equal([mark.Id], idsAfterAdd);
         Assert.Empty(idsAfterUndo);
-        Assert.Equal([mark.Id], _vm.MarkChipIds);
+        Assert.Equal([mark.Id], _vm.GetMarkChipIds());
         Assert.Equal(new MarkChip(mark.Id, mark.Number), _vm.Document.Chips.Single());
         Assert.Equal(Chip + "\nsee ", _vm.Document.FlatText);
         Assert.Equal(Chip.Length + 1 + "see ".Length, _vm.CaretOffset);
@@ -420,7 +420,7 @@ public sealed class ComposerViewModelTests : IDisposable
 
         // Assert: the row, one line feed, and the words; the caret was below the row before the words were typed
         Assert.Equal(Chip + Chip + "\nwords", _vm.Document.FlatText);
-        Assert.Equal([first.Id, second.Id], _vm.MarkChipIds);
+        Assert.Equal([first.Id, second.Id], _vm.GetMarkChipIds());
         Assert.Equal(3, caretBeforeTyping);
         Assert.Equal(_vm.Document.Length, _vm.CaretOffset);
     }
@@ -1135,7 +1135,7 @@ public sealed class ComposerViewModelTests : IDisposable
         Assert.False(_vm.CanSend);
         Assert.False(_vm.IsSending);
         Assert.Empty(_marks.Marks);
-        Assert.Empty(_vm.MarkChipIds);
+        Assert.Empty(_vm.GetMarkChipIds());
         _stores[_project].Received(1).RemoveLeftovers(Arg.Is<IReadOnlyCollection<string>>(keep => keep.Count == 0));
     }
 

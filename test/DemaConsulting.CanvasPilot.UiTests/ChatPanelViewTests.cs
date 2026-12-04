@@ -147,7 +147,7 @@ public sealed class ChatPanelViewTests
 
         // Assert: both chips are in the transcript with their names and no delete button, and the summary names them
         var entry = Assert.Single(harness.Entries);
-        var chips = entry.Chips;
+        var chips = entry.GetChips();
         Assert.Equal(2, chips.Count);
         Assert.Equal("Mark 1", chips[0].FindControl<TextBlock>("LabelText")!.Text);
         Assert.Equal("notes.txt", chips[1].FindControl<TextBlock>("LabelText")!.Text);
@@ -179,8 +179,8 @@ public sealed class ChatPanelViewTests
         var bubble = entry.FindControl<Border>("MessageBubble")!;
         var blocks = entry.FindControl<StackPanel>("MessageBlocks")!;
         var row = Assert.Single(blocks.Children.OfType<WrapPanel>());
-        var chip = Assert.Single(entry.Chips);
-        var words = Assert.Single(entry.TextBlocks);
+        var chip = Assert.Single(entry.GetChips());
+        var words = Assert.Single(entry.GetTextBlocks());
         Assert.Equal("Chart downloads by month", ChatHarness.TextOf(entry));
         Assert.True(row.Bounds.Height >= chip.Bounds.Height - 0.5, $"The row is {row.Bounds.Height} high, the chip {chip.Bounds.Height}.");
         Assert.True(words.Bounds.Top >= row.Bounds.Bottom, "The words must be below the row of chips.");
@@ -494,7 +494,7 @@ public sealed class ChatPanelViewTests
         harness.Layout();
 
         // Assert: the sent chip shows the note in its tooltip and help text, and the note cannot be changed from it
-        var sentChip = Assert.Single(Assert.Single(harness.Entries).Chips);
+        var sentChip = Assert.Single(Assert.Single(harness.Entries).GetChips());
         Assert.Equal("Mark 1 on the picture: the door is blocked", ToolTip.GetTip(sentChip));
         Assert.Equal("Mark 1 on the picture: the door is blocked", AutomationProperties.GetHelpText(sentChip));
         Assert.False(sentChip.IsNoteEditable);
@@ -594,7 +594,7 @@ public sealed class ChatPanelViewTests
         harness.ClickSend();
 
         // Assert: the transcript text has a typed run without a background and a dictated run with one
-        var runs = harness.Entries.Single().TextBlocks.Single().Inlines!.OfType<Avalonia.Controls.Documents.Run>().ToList();
+        var runs = harness.Entries.Single().GetTextBlocks().Single().Inlines!.OfType<Avalonia.Controls.Documents.Run>().ToList();
         Assert.Equal(2, runs.Count);
         Assert.Null(runs[0].Background);
         var dictated = Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(runs[1].Background);

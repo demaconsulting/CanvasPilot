@@ -937,7 +937,7 @@ public sealed partial class ChatPanelViewModel : ObservableObject, IPushToTalkTa
     private void JoinAnnotationToComposer()
     {
         _annotation.IsDrawingAllowed = _composer.CanEdit;
-        _annotation.SetActiveMarkIds(_composer.MarkChipIds);
+        _annotation.SetActiveMarkIds(_composer.GetMarkChipIds());
     }
 
     /// <summary>

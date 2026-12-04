@@ -1495,7 +1495,7 @@ public sealed class CanvasPilotTests : IDisposable
         await composition.Preview.RenderCompletion;
         composition.Shell.Workspace.Explorer.SelectFile(picture);
         await composition.Preview.RenderCompletion;
-        var onNewPicture = (overlay.VisibleMarks.Count, overlay.HiddenMarkCount, composition.Composer.MarkChipIds.Count);
+        var onNewPicture = (overlay.VisibleMarks.Count, overlay.HiddenMarkCount, composition.Composer.GetMarkChipIds().Count);
         overlay.SelectTool(AnnotationTool.None);
         var dragOutAfterTool = composition.Preview.IsDragOutEnabled;
         composition.Dispose();
@@ -2406,7 +2406,7 @@ public sealed class CanvasPilotTests : IDisposable
         var onSamePicture = (composition.Annotation.VisibleMarks.Count, composition.Annotation.HiddenMarkCount);
         await File.WriteAllTextAsync(diagram, "flowchart LR\n  A[Begin with a much longer title] --> B[End]\n", token);
         var edited = await ShowDiagramAgainAsync(composition, diagram);
-        var onNewPicture = (composition.Annotation.VisibleMarks.Count, composition.Annotation.HiddenMarkCount, composition.Composer.MarkChipIds.Count);
+        var onNewPicture = (composition.Annotation.VisibleMarks.Count, composition.Annotation.HiddenMarkCount, composition.Composer.GetMarkChipIds().Count);
         var afterEdit = (mark.Snapshot, mark.Geometry.Points.ToList());
         await composition.Chat.SendCommand.ExecuteAsync(null);
         var payload = Assert.Single(composition.Chat.SentEntries).Payload!;
