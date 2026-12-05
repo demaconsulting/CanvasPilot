@@ -343,8 +343,8 @@ public sealed partial class PreviewPaneView : UserControl
             else
             {
                 // The Viewbox is as large as the zoomed picture, and scales the surface to that size.
-                PreviewViewbox.Width = image.Width * percent / 100.0;
-                PreviewViewbox.Height = image.Height * percent / 100.0;
+                PreviewViewbox.Width = (double)image.Width * percent / 100.0;
+                PreviewViewbox.Height = (double)image.Height * percent / 100.0;
                 PreviewViewbox.Stretch = Stretch.Uniform;
                 PreviewViewbox.StretchDirection = StretchDirection.Both;
             }
