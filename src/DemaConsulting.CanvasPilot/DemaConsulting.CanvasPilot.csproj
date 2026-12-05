@@ -18,8 +18,8 @@
     <PackageReference Include="DemaConsulting.CanvasNet.Viewer" Version="0.2.0-beta.16" />
     <!-- The document readers of the document_extract tool: PDF, and Word, Excel, PowerPoint, and Visio. Page pictures
          come from the CanvasNet viewer above, so the DocDown rendering add-ons are not referenced. -->
-    <PackageReference Include="DemaConsulting.DocDown.Pdf" Version="0.3.0-beta.8" />
-    <PackageReference Include="DemaConsulting.DocDown.Office" Version="0.3.0-beta.8" />
+    <PackageReference Include="DemaConsulting.DocDown.Pdf" Version="0.3.0-beta.9" />
+    <PackageReference Include="DemaConsulting.DocDown.Office" Version="0.3.0-beta.9" />
     <!-- The AI agent library. Core gives the confined tool framework, Agents.Copilot the GitHub Copilot agent factory
          and the runtime that runs the Copilot CLI that the user installed (its own bundled runtime is never shipped, see
          CopilotSkipCliDownload in Directory.Build.props), Agents.ChatClient the agent factory for any chat client, and
@@ -46,7 +46,7 @@
   <ItemGroup>
     <!-- The help cards of CanvasPilot are the files below the Help folder; DemaConsulting.HelpCards embeds them from
          its build targets (a direct reference is needed, the targets are not transitive). -->
-    <PackageReference Include="DemaConsulting.HelpCards" Version="0.1.0-beta.6" />
+    <PackageReference Include="DemaConsulting.HelpCards" Version="0.1.0-beta.7" />
   </ItemGroup>
 
   <ItemGroup>
