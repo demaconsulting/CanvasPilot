@@ -49,6 +49,17 @@ This user guide covers:
 - Where CanvasPilot keeps its settings, logs, chat history, speech models, and attachments
 - Troubleshooting
 
+## Planned Features
+
+These features are planned and are not available yet:
+
+- **Selectable tool packs**: Choose which further tools the copilot may use
+- **Spoken replies**: Text-to-speech for the copilot's answers
+- **Variations**: Compare alternative drafts side by side
+- **Export profiles and batch export**: Export many pictures at once, in the sizes and formats each use needs
+- **Undo a copilot turn**: Restore the files it changed and tell the copilot
+- **Linux and macOS builds**: CanvasPilot is built and installed for 64-bit Windows only today
+
 # Continuous Compliance
 
 CanvasPilot follows the
