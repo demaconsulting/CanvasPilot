@@ -13,7 +13,7 @@ has a requirement and a test.
 
 HelpCards has no self-validation mode. It is verified by tests in `test/OtsSoftwareTests/HelpCardsTests.cs` that use a
 small source of cards made with `HelpSource.FromFiles`, with the same calls the application uses (`HelpCatalog.Create`,
-`Without`, `RenderIndex`, `HelpCardValidator`, and `HelpAgentTools.Create`). The tests are the evidence that the library
+`Without`, `RenderIndex`, `HelpCardValidator`, and `HelpAgentTool.Create`). The tests are the evidence that the library
 behaves as the application relies on, and they are run again before a version upgrade is accepted. The tests of the
 Knowledge subsystem repeat part of this evidence through the application's own catalog.
 

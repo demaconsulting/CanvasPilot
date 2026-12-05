@@ -95,7 +95,7 @@ public class HelpCardsTests
     {
         // Arrange: a tool over the catalog of the small source
         var catalog = HelpCatalog.Create(builder => builder.AddSource(HelpSource.FromFiles(Files)));
-        var tool = HelpAgentTools.Create(catalog, new HelpAgentToolOptions { Name = "sample_help" });
+        var tool = HelpAgentTool.Create(catalog, new HelpAgentToolOptions { Name = "sample_help" });
 
         // Act
         var index = tool.Invoke("{}");
