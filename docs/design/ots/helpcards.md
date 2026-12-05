@@ -16,7 +16,7 @@ from an unrelated program, so it is treated as OTS.
 - `HelpCatalog` (`Create`, `Without`, `Find`, `Cards`, `Roots`, `GetChildren`, `GetSeeAlso`, `RenderIndex`) — the
   immutable catalog, with cards left out by identifier.
 - `HelpCardValidator` — the check of the cards of a source or a catalog, which the tests of the cards run.
-- `HelpAgentTools` — the tool that answers the index, a card, an example, and a search as text from a catalog.
+- `HelpAgentTool` — the tool that answers the index, a card, an example, and a search as text from a catalog.
 - The build targets of the package, which embed the `Help` folder of the application library as resources.
 
 ### Integration Pattern
