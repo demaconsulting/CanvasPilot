@@ -114,6 +114,70 @@ public class HelpCardsTests
     }
 
     /// <summary>
+    ///     Test that a card longer than the output limit is answered in parts that each fit the limit, and that following
+    ///     the next offset each part advertises returns the whole answer, every paragraph of the card exactly once and in
+    ///     order.
+    /// </summary>
+    [Fact]
+    public void HelpCards_AgentTool_LongCard_PagesWithinTheLimitAndReturnsTheWholeCardOnce()
+    {
+        // Arrange: a card of 80 numbered paragraphs (about 6,000 characters), a tool with the smallest limit, and the
+        // full answer from a tool whose limit the card does not reach
+        const int MaxOutputChars = 1000;
+        const int ParagraphCount = 80;
+        var paragraphs = Enumerable.Range(1, ParagraphCount)
+            .Select(number => $"Paragraph P{number:D3}Q of the long card, written to fill one line of the answer.")
+            .ToList();
+        var files = new Dictionary<string, string>
+        {
+            ["_source.md"] = "---\nname: demo\nschema: 2\n---\n",
+            ["long.md"] = "---\ntitle: Long\nsummary: A card longer than the output limit.\n---\n" + string.Join("\n\n", paragraphs) + "\n"
+        };
+        var catalog = HelpCatalog.Create(builder => builder.AddSource(HelpSource.FromFiles(files)));
+        var tool = HelpAgentTool.Create(catalog, new HelpAgentToolOptions { Name = "sample_help", MaxOutputChars = MaxOutputChars });
+        var full = HelpAgentTool.Create(catalog, new HelpAgentToolOptions { Name = "sample_help", MaxOutputChars = 200_000 })
+            .InvokeResult("{\"topic\":\"long\"}");
+
+        // Act: read the card from the start, then with each next offset until there is none
+        var parts = new List<(int Offset, HelpAgentResult Result)>();
+        int? offset = 0;
+        while (offset is not null && parts.Count <= ParagraphCount)
+        {
+            var arguments = offset == 0 ? "{\"topic\":\"long\"}" : $"{{\"topic\":\"long\",\"offset\":{offset}}}";
+            var result = tool.InvokeResult(arguments);
+            parts.Add((offset.Value, result));
+            offset = result.NextOffset;
+        }
+
+        // Assert: the full answer is longer than the limit, so it came in several parts that each fit the limit,
+        // advertise the offset they report, and hold the slice of the full answer from their offset to the next one
+        Assert.False(full.IsError);
+        Assert.Null(full.NextOffset);
+        Assert.True(full.Text.Length > MaxOutputChars);
+        Assert.True(parts.Count > 1);
+        Assert.Null(offset);
+        for (var index = 0; index < parts.Count; index++)
+        {
+            var (start, result) = parts[index];
+            var end = result.NextOffset ?? full.Text.Length;
+            Assert.False(result.IsError);
+            Assert.True(result.Text.Length <= MaxOutputChars, $"Part {index} has {result.Text.Length} characters.");
+            Assert.True(end > start, $"Part {index} does not advance.");
+            Assert.Contains(full.Text[start..end].TrimEnd('\n'), result.Text, StringComparison.Ordinal);
+            if (result.NextOffset is { } next)
+            {
+                Assert.Contains($"\"offset\":{next}", result.Text, StringComparison.Ordinal);
+            }
+        }
+
+        // Assert: every paragraph of the card is in exactly one part, and the parts give them in order
+        var read = string.Concat(parts.Select(part => part.Result.Text));
+        var positions = paragraphs.Select(paragraph => read.IndexOf(paragraph, StringComparison.Ordinal)).ToList();
+        Assert.All(paragraphs, paragraph => Assert.Equal(1, CountOf(read, paragraph)));
+        Assert.Equal(positions.Order().ToList(), positions);
+    }
+
+    /// <summary>
     ///     Test that the index is rendered as Markdown and that a limit on the depth gives a shorter index.
     /// </summary>
     [Fact]
@@ -131,5 +195,22 @@ public class HelpCardsTests
         Assert.Contains("alpha", top, StringComparison.Ordinal);
         Assert.DoesNotContain("alpha/beta", top, StringComparison.Ordinal);
         Assert.Contains("alpha/beta", full, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Counts the places where a text occurs in another text.
+    /// </summary>
+    /// <param name="text">The text to search.</param>
+    /// <param name="value">The text to count.</param>
+    /// <returns>The number of places, counting places that do not overlap.</returns>
+    private static int CountOf(string text, string value)
+    {
+        var count = 0;
+        for (var index = text.IndexOf(value, StringComparison.Ordinal); index >= 0; index = text.IndexOf(value, index + value.Length, StringComparison.Ordinal))
+        {
+            count++;
+        }
+
+        return count;
     }
 }
