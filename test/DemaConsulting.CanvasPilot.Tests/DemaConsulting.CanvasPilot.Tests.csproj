@@ -14,13 +14,20 @@
 
   <!-- Test Framework Dependencies -->
   <ItemGroup>
-    <PackageReference Include="xunit.v3" Version="3.2.2" />
+    <!-- xunit.v3.mtp-v2 is xunit.v3 running on Microsoft.Testing.Platform v2 (selected in global.json), which
+         coverlet.MTP needs. The test projects stay on xUnit v3 3.x because Avalonia.Headless.XUnit, used by the
+         headless UI and OTS tests, is built against it (see .github/dependabot.yml). -->
+    <PackageReference Include="xunit.v3.mtp-v2" Version="3.2.2" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
     <PackageReference Include="NSubstitute" Version="6.2.0" />
-    <PackageReference Include="coverlet.collector" Version="10.1.1">
+    <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.3" />
+    <!-- coverlet.MTP is coverlet's native Microsoft.Testing.Platform extension (the coverlet option of dotnet test);
+         it excludes [CompilerGenerated] code by default, which keeps the Avalonia compiled-XAML helpers out of the
+         report -->
+    <PackageReference Include="coverlet.MTP" Version="10.1.1">
       <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <IncludeAssets>compile; runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
   </ItemGroup>
 

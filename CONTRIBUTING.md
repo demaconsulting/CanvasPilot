@@ -128,10 +128,13 @@ Note the spaces after `///` for proper indentation in summary blocks.
 
 ### Test Framework
 
-We use xUnit v3 (`xunit.v3`) with the Visual Studio test runner for unit, user interface, and OTS tests, NSubstitute
-for substitute collaborators, and the Avalonia headless platform for user interface tests. There are three test
-projects: `DemaConsulting.CanvasPilot.Tests` (unit, subsystem, and system tests), `DemaConsulting.CanvasPilot.UiTests`
-(headless user interface tests), and `OtsSoftwareTests` (tests of the runtime OTS libraries).
+We use xUnit v3 (`xunit.v3.mtp-v2`) on Microsoft.Testing.Platform, which `global.json` selects for `dotnet test`, for
+unit, user interface, and OTS tests, NSubstitute for substitute collaborators, and the Avalonia headless platform for
+user interface tests. `dotnet test --report-trx` writes the TRX results (through
+`Microsoft.Testing.Extensions.TrxReport`) that ReqStream reads, and the `--coverlet --coverlet-output-format opencover`
+options collect code coverage (through `coverlet.MTP`). There are three test projects:
+`DemaConsulting.CanvasPilot.Tests` (unit, subsystem, and system tests), `DemaConsulting.CanvasPilot.UiTests` (headless
+user interface tests), and `OtsSoftwareTests` (tests of the runtime OTS libraries).
 
 ### Test Naming Convention
 
@@ -158,10 +161,10 @@ Examples:
 pwsh ./build.ps1 -All
 
 # Run a specific test
-dotnet test --filter "FullyQualifiedName~YourTestName"
+dotnet test --filter-method "*YourTestName*"
 
-# Run with coverage
-dotnet test --collect "XPlat Code Coverage"
+# Run with coverage (writes coverage.opencover.*.xml files to the results folder)
+dotnet test --coverlet --coverlet-output-format opencover --results-directory artifacts
 ```
 
 ## Documentation
@@ -217,7 +220,7 @@ pwsh ./lint.ps1 -All
 
 ### 3. Code Coverage
 
-Maintain or improve code coverage. Use the `--collect "XPlat Code Coverage"` option when running tests.
+Maintain or improve code coverage. Use the `--coverlet --coverlet-output-format opencover` options when running tests.
 
 ## Commit Messages
 

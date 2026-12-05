@@ -2,9 +2,9 @@
 #
 # PURPOSE:
 #   Builds DemaConsulting.CanvasPilot.slnx in Release configuration and runs the tests
-#   (xunit.v3 3.2.2 + Avalonia.Headless.XUnit, all headless: no test takes over the desktop), either all
-#   of them (-All, the full local build and test run) or only the test projects a change affects
-#   (-Changed / -Project). TRX results are written to artifacts/tests.
+#   (xunit.v3.mtp-v2 3.2.2 on Microsoft.Testing.Platform + Avalonia.Headless.XUnit, all headless: no test takes over
+#   the desktop), either all of them (-All, the full local build and test run) or only the test projects a change
+#   affects (-Changed / -Project). TRX results are written to artifacts/tests.
 #   The WiX installer project is not part of the solution and is built by the CI pipeline.
 #
 # USAGE:

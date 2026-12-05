@@ -12,7 +12,8 @@
 - **technologies**: `.NET`, `Avalonia`, `CanvasNet`, `GitHub Copilot SDK`, `Ollama`
 - **packages**: `none` (ships the `CanvasPilot.exe` desktop application in a WiX MSI, not as a NuGet package)
 - **dotnet**: `net10.0`; published self-contained for `win-x64`, so users need no .NET installed
-- **tests**: `xUnit v3` with `Avalonia.Headless.XUnit`, VSTest (`Microsoft.NET.Test.Sdk`), `{Subsystem}/{Unit}Tests.cs`,
+- **tests**: `xUnit v3` (`xunit.v3.mtp-v2` 3.x) with `Avalonia.Headless.XUnit`, `Microsoft.Testing.Platform` with
+  `coverlet.MTP`, `{Subsystem}/{Unit}Tests.cs`,
   `{Subsystem}/{Subsystem}SubsystemTests.cs`, `CanvasPilotTests.cs`, `UiTests/{View}ViewTests.cs`,
   `OtsSoftwareTests/{Ots}Tests.cs`
 - **naming**: `CanvasPilot-{Subsystem}-{Feature}`, `CanvasPilot-OTS-{Item}-{Feature}`, `Quality-{Outcome}`;

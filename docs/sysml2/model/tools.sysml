@@ -165,7 +165,7 @@ package OtsTools {
     }
 
     part def xUnit {
-        doc /* OTS tool: xunit.v3 and xunit.runner.visualstudio, unit-testing framework. */
+        doc /* OTS tool: xunit.v3.mtp-v2 and xunit.runner.visualstudio, unit-testing framework on Microsoft.Testing.Platform. */
 
         metadata info : SoftwareInfo {
             designFiles = ("docs/design/ots/tools/xunit.md");

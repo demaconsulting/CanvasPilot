@@ -59,16 +59,19 @@ $repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $project = 'test/DemaConsulting.CanvasPilot.UiTests'
 $committedFolder = Join-Path $repo 'docs/images'
 
-# Selects the screenshot tests (not the smoke test of the tool itself), and when asked only those whose name contains the given text
-$filter = 'Category=Screenshots&FullyQualifiedName!~Smoke'
-if ($Only) { $filter += "&FullyQualifiedName~$Only" }
+# Selects the screenshot tests (not the smoke test of the tool itself), and when asked only those whose name contains the
+# given text. The tests run on Microsoft.Testing.Platform (global.json), so these are xUnit v3 filter options: the
+# filter types combine with AND, and --filter-not-method and --filter-method match the fully qualified method name
+# (namespace, class, and method), as FullyQualifiedName did under VSTest.
+$filter = @('--filter-trait', 'Category=Screenshots', '--filter-not-method', '*Smoke*')
+if ($Only) { $filter += @('--filter-method', "*$Only*") }
 
 # Runs the screenshot tests so that they write to the given folder
 function Invoke-Screenshots([string]$folder) {
     New-Item -ItemType Directory -Force -Path $folder | Out-Null
     $env:CANVASPILOT_SCREENSHOT_DIR = $folder
     try {
-        dotnet test $project --filter $filter
+        dotnet test --project $project @filter
         if ($LASTEXITCODE -ne 0) {
             throw "dotnet test failed with exit code $LASTEXITCODE"
         }
