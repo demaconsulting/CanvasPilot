@@ -460,9 +460,8 @@ public static class StyleGuidance
         }
 
         text.Append(heading).Append('\n');
-        foreach (var item in items.Take(limits.ListItems))
+        foreach (var line in items.Take(limits.ListItems).Select(Line))
         {
-            var line = Line(item);
             text.Append("- ").Append(line.Length > limits.ListItemChars ? line[..limits.ListItemChars].TrimEnd() + "..." : line).Append('\n');
         }
     }

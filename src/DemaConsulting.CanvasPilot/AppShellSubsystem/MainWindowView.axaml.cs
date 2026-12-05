@@ -127,7 +127,7 @@ public sealed partial class MainWindowView : Window, IDialogService
     ///     controls do not exist yet, but the platform can already raise property changes (the extension into the
     ///     frame is one), so changes that reach the title bar are ignored until this is set.
     /// </summary>
-    private bool _componentReady;
+    private readonly bool _componentReady;
 
     /// <summary>
     ///     The window that manages style kits while it is open, or <see langword="null" />.

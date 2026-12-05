@@ -516,7 +516,7 @@ public sealed class ChatPanelHistoryTests : IDisposable
         var staged = new StagedAttachment(file, file.FullPath, "attachments/logo.png", AttachmentKind.Image, "logo.png", 5, 1, true, 0);
         var sent = new SentMessage(document.Snapshot(), [mark], [staged], ChatTestPayloads.OfText("payload words"), new DateTimeOffset(2026, 3, 4, 5, 6, 7, TimeSpan.Zero));
         using var entry = new TranscriptEntryViewModel(sent, _root, () => null);
-        var running = new ToolActivityRowViewModel("c9", "render_image", "path=a.svg", "Rendering");
+        using var running = new ToolActivityRowViewModel("c9", "render_image", "path=a.svg", "Rendering");
         var finished = new ToolActivityRowViewModel("project_write", "Created `a.svg`", true);
         var empty = new AssistantReplyViewModel();
         var failed = new AssistantReplyViewModel("It broke", AssistantReplyState.Failed);
@@ -537,7 +537,6 @@ public sealed class ChatPanelHistoryTests : IDisposable
         Assert.Equal(("project_write", "Created `a.svg`", true, utc), (rows[1].Tool, rows[1].Text, rows[1].Succeeded, rows[1].Utc));
         Assert.Equal(("It broke", ChatHistoryReplyState.Failed), (rows[2].Text, rows[2].Reply));
         Assert.DoesNotContain("payload words", string.Concat(rows.Select(row => row.Text)), StringComparison.Ordinal);
-        running.Dispose();
     }
 
     /// <summary>

@@ -293,27 +293,20 @@ public sealed class BuiltInStyleKitTests : IDisposable
     public async Task BuiltInStyleKits_Catalog_DefaultPlace_FindsTheThreeKitsAsReadOnlyAndTheUserCanOverrideThem()
     {
         // Arrange: a catalog that uses the default place for the kits of the program and a folder of its own for the user
-        var places = new StyleKitPlaces();
-        try
-        {
-            using var catalog = new StyleKitCatalog(places.Projects, places.Settings, userFolder: places.User);
+        using var places = new StyleKitPlaces();
+        using var catalog = new StyleKitCatalog(places.Projects, places.Settings, userFolder: places.User);
 
-            // Act
-            await catalog.RefreshAsync(TestContext.Current.CancellationToken);
-            var found = catalog.Entries.ToList();
-            StyleKitPlaces.WriteKit(places.User, StyleKitPlaces.Kit("clean", "mine"));
-            await catalog.RefreshAsync(TestContext.Current.CancellationToken);
+        // Act
+        await catalog.RefreshAsync(TestContext.Current.CancellationToken);
+        var found = catalog.Entries.ToList();
+        StyleKitPlaces.WriteKit(places.User, StyleKitPlaces.Kit("clean", "mine"));
+        await catalog.RefreshAsync(TestContext.Current.CancellationToken);
 
-            // Assert
-            Assert.Equal(KitIds.Order(), found.Select(e => e.Kit.Id).Order());
-            Assert.All(found, e => Assert.Equal(StyleKitLocation.BuiltIn, e.Location));
-            Assert.All(found, e => Assert.True(e.IsReadOnly));
-            Assert.Equal("mine", catalog.Resolve("clean")!.Kit.Description);
-            Assert.Equal(StyleKitLocation.User, catalog.Resolve("clean")!.Location);
-        }
-        finally
-        {
-            places.Dispose();
-        }
+        // Assert
+        Assert.Equal(KitIds.Order(), found.Select(e => e.Kit.Id).Order());
+        Assert.All(found, e => Assert.Equal(StyleKitLocation.BuiltIn, e.Location));
+        Assert.All(found, e => Assert.True(e.IsReadOnly));
+        Assert.Equal("mine", catalog.Resolve("clean")!.Kit.Description);
+        Assert.Equal(StyleKitLocation.User, catalog.Resolve("clean")!.Location);
     }
 }
