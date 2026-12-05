@@ -249,7 +249,7 @@ public sealed class StyleSelectionTests : IDisposable
         using var json = JsonDocument.Parse(await File.ReadAllTextAsync(file, Ct));
         var reopened = await new ProjectService().OpenAsync(file, Ct);
         await _selection.SetActiveAsync(null);
-        var removed = JsonDocument.Parse(await File.ReadAllTextAsync(file, Ct));
+        using var removed = JsonDocument.Parse(await File.ReadAllTextAsync(file, Ct));
 
         // Assert: the file says the kit, each call announced, the file read back, and no style removes the property
         Assert.Equal("clean", json.RootElement.GetProperty("activeStyleKit").GetString());
@@ -258,7 +258,6 @@ public sealed class StyleSelectionTests : IDisposable
         Assert.Equal("clean", reopened.Project!.Document.ActiveStyleKit);
         Assert.False(removed.RootElement.TryGetProperty("activeStyleKit", out _));
         Assert.Null(_selection.ActiveId);
-        removed.Dispose();
     }
 
     /// <summary>

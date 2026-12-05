@@ -262,14 +262,7 @@ public sealed class TranscriptEntryViewModel : TranscriptRowViewModel
         }
 
         // The window releases the view model when it closes; this is the safeguard for a launcher that never shows it
-        var viewModel = new PayloadInspectorViewModel(Payload);
-        try
-        {
-            await launcher.ShowPayloadInspectorAsync(viewModel);
-        }
-        finally
-        {
-            viewModel.Dispose();
-        }
+        using var viewModel = new PayloadInspectorViewModel(Payload);
+        await launcher.ShowPayloadInspectorAsync(viewModel);
     }
 }
