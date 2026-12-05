@@ -1095,9 +1095,8 @@ public sealed partial class MainWindowShell : ObservableObject, IDisposable
         }
 
         _recentItems.Clear();
-        foreach (var file in files)
+        foreach (var path in files)
         {
-            var path = file;
             var name = Path.GetFileNameWithoutExtension(path);
             DateTimeOffset? lastOpened = opened.TryGetValue(path, out var time) ? time : null;
 

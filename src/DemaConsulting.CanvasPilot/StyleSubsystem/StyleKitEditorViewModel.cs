@@ -107,12 +107,12 @@ public sealed partial class StyleKitEditorViewModel : ObservableObject
     /// <summary>
     ///     What the draft looked like when the editor was opened, to tell whether it changed.
     /// </summary>
-    private string _originalSignature = string.Empty;
+    private readonly string _originalSignature = string.Empty;
 
     /// <summary>
     ///     Whether the draft is being checked, so that the properties that the check sets are not taken for edits.
     /// </summary>
-    private bool _suspended = true;
+    private readonly bool _suspended = true;
 
     /// <summary>
     ///     The name of the kit.
