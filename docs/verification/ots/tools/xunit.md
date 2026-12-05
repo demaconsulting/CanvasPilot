@@ -5,9 +5,9 @@ for this OTS item are defined in the xUnit OTS Software Requirements document.
 
 ### Required Functionality
 
-xUnit v3 (xunit.v3 and xunit.runner.visualstudio) is the unit-testing framework used by the
-project. It discovers and runs all test methods and writes TRX result files that feed into coverage
-reporting and requirements traceability. Passing tests confirm the framework is functioning
+xUnit v3 (xunit.v3.mtp-v2 and xunit.runner.visualstudio) is the unit-testing framework used by the
+project, running on Microsoft.Testing.Platform. It discovers and runs all test methods and writes TRX result
+files that feed into requirements traceability. Passing tests confirm the framework is functioning
 correctly.
 
 ### Verification Approach

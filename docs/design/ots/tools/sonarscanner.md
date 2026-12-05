@@ -9,7 +9,8 @@ SonarCloud, whose quality gate, issues, and hotspots SonarMark reports in the Co
 
 ### Features Used
 
-- **Begin step**: configures the build to collect analyzer results and the OpenCover coverage files.
+- **Begin step**: configures the build to collect analyzer results and the OpenCover coverage files
+  (`coverage.opencover.*.xml`, written by `coverlet.MTP` during the tests).
 - **End step**: collects the analysis data and uploads it to SonarCloud, writing a `report-task.txt` file
   that identifies the submitted analysis task.
 

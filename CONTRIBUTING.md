@@ -158,10 +158,10 @@ Examples:
 pwsh ./build.ps1 -All
 
 # Run a specific test
-dotnet test --filter "FullyQualifiedName~YourTestName"
+dotnet test --filter-method "*YourTestName*"
 
-# Run with coverage
-dotnet test --collect "XPlat Code Coverage"
+# Run with coverage (writes coverage.opencover.*.xml files to the results folder)
+dotnet test --coverlet --coverlet-output-format opencover --results-directory artifacts
 ```
 
 ## Documentation
@@ -217,7 +217,7 @@ pwsh ./lint.ps1 -All
 
 ### 3. Code Coverage
 
-Maintain or improve code coverage. Use the `--collect "XPlat Code Coverage"` option when running tests.
+Maintain or improve code coverage. Use the `--coverlet --coverlet-output-format opencover` options when running tests.
 
 ## Commit Messages
 
