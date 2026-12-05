@@ -54,7 +54,7 @@ public static class KnowledgeTools
     {
         ArgumentNullException.ThrowIfNull(catalog);
 
-        var tool = HelpAgentTools.Create(catalog, new HelpAgentToolOptions { Name = HelpToolName });
+        var tool = HelpAgentTool.Create(catalog, new HelpAgentToolOptions { Name = HelpToolName });
         return new KnowledgeTool(tool.Name, tool.Description, tool.ParametersSchema, argumentsJson => tool.Invoke(argumentsJson));
     }
 

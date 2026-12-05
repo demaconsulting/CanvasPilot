@@ -13,7 +13,7 @@ has a requirement and a test.
 
 HelpCards has no self-validation mode. It is verified by tests in `test/OtsSoftwareTests/HelpCardsTests.cs` that use a
 small source of cards made with `HelpSource.FromFiles`, with the same calls the application uses (`HelpCatalog.Create`,
-`Without`, `RenderIndex`, `HelpCardValidator`, and `HelpAgentTools.Create`). The tests are the evidence that the library
+`Without`, `RenderIndex`, `HelpCardValidator`, and `HelpAgentTool.Create`). The tests are the evidence that the library
 behaves as the application relies on, and they are run again before a version upgrade is accepted. The tests of the
 Knowledge subsystem repeat part of this evidence through the application's own catalog.
 
@@ -54,3 +54,13 @@ JSON.
 text is not valid JSON; nothing is thrown.
 
 **Requirement coverage**: `CanvasPilot-OTS-HelpCards-AnswerAgentTool`.
+
+#### HelpCards_AgentTool_LongCard_PagesWithinTheLimitAndReturnsTheWholeCardOnce
+
+**Scenario**: A tool with the smallest output limit (1,000 characters) is asked for a card of 80 numbered paragraphs,
+about 6,000 characters, and then with each next offset its answers give until there is none.
+
+**Expected**: The card comes in several parts. Each part fits the limit, names the offset of the next part, and holds
+the slice of the full answer from its own offset to the next. Every paragraph is in exactly one part, in order.
+
+**Requirement coverage**: `CanvasPilot-OTS-HelpCards-PageLongAnswers`.

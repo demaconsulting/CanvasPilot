@@ -29,6 +29,7 @@ sections:
                   have without guessing.
                 children:
                   - CanvasPilot-OTS-HelpCards-AnswerAgentTool
+                  - CanvasPilot-OTS-HelpCards-PageLongAnswers
                 tests:
                   - KnowledgeTools_CreateHelpTool_Descriptor_NamesTheToolAndItsArguments
                   - KnowledgeTools_Invoke_IndexCardExampleAndQuery_AreAnsweredFromTheCatalog

@@ -47,3 +47,16 @@ sections:
             tags: [ots]
             tests:
               - HelpCards_AgentTool_AnswersIndexCardExampleAndSearchAndNeverThrows
+
+          - id: CanvasPilot-OTS-HelpCards-PageLongAnswers
+            title: >-
+              HelpCards shall keep every answer of the assistant tool within its output limit, answering a longer answer
+              in parts that each end with the offset of the next part, so that following those offsets returns the whole
+              answer exactly once and in order.
+            justification: |
+              A card can be longer than the room a model gives a tool result. The assistant must be able to read all of
+              it without a part that is cut off, repeated, or skipped, and only by repeating the call that each part
+              names.
+            tags: [ots]
+            tests:
+              - HelpCards_AgentTool_LongCard_PagesWithinTheLimitAndReturnsTheWholeCardOnce
