@@ -502,3 +502,4 @@ sections:
             tests:
               - AppShellSubsystem_ComposeApplication_ChatHasSpokenRepliesOverTheSpeechSettings
               - AppShellSubsystem_ComposeApplication_ChatAsksForSpeechSettings_OpensTheSpeechPage
+              - AppShellSubsystem_ComposeApplication_ReplacedVoice_NoticeLeadsToTheSpeechPage

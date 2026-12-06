@@ -367,6 +367,55 @@ public sealed class SpeechSubsystemTests : IDisposable
     }
 
     /// <summary>
+    ///     Test that a settings file from an earlier version, whose speech-to-text and text-to-speech models this version
+    ///     no longer offers, gives dictation and spoken replies each a notice that the model was replaced and leads to the
+    ///     Speech page, once, and that the settings file then holds no model choice, while the other speech choices are
+    ///     kept.
+    /// </summary>
+    [Fact]
+    public void SpeechSubsystem_ReplacedModels_EarlierVersionChoices_NoticeOnceAndClearedFromSettingsFile()
+    {
+        // Arrange: a settings file that names models of the earlier Sherpa-based speech library, and a catalog of this
+        // version that does not list them
+        var settingsFolder = Path.Combine(_tempRoot, "settings");
+        var settings = new SettingsService(settingsFolder);
+        settings.Save(new AppSettings
+        {
+            Speech = new SpeechSettings
+            {
+                SttModelId = "nemotron-speech-streaming-en-0.6b-560ms-int8-2026-04-25",
+                TtsModelId = "vits-piper-en_US-libritts_r-medium",
+                CaptureDevice = "USB mic",
+                PlaybackDevice = "Desk speakers",
+            },
+        });
+        using var models = CreateModelService();
+        var audio = CreateAudioService(["USB mic"], ["Desk speakers"]);
+        using var dictation = new DictationService(settings, models, audio, logger: null, findMissingRuntimeFiles: () => []);
+        using var speaker = new ReplySpeaker(settings, models, audio, logger: null, findMissingRuntimeFiles: () => []);
+
+        // Act: check dictation and spoken replies, read the settings file as the next run does, and check again
+        var dictationNotice = dictation.CheckAvailability();
+        var speakerNotice = speaker.CheckAvailability();
+        var stored = new SettingsService(settingsFolder).Load().Speech;
+        var dictationAgain = dictation.CheckAvailability();
+        var speakerAgain = speaker.CheckAvailability();
+
+        // Assert: each gave the notice that leads to the Speech page, the file no longer names the replaced models but
+        // keeps the devices, and the next checks say that no model is chosen
+        Assert.Equal(DictationAvailabilityReason.ModelReplaced, dictationNotice.Reason);
+        Assert.Equal(SpokenReplyAvailabilityReason.ModelReplaced, speakerNotice.Reason);
+        Assert.Contains("Speech page", dictationNotice.Message, StringComparison.Ordinal);
+        Assert.Contains("Speech page", speakerNotice.Message, StringComparison.Ordinal);
+        Assert.Equal(string.Empty, stored.SttModelId);
+        Assert.Equal(string.Empty, stored.TtsModelId);
+        Assert.Equal("USB mic", stored.CaptureDevice);
+        Assert.Equal("Desk speakers", stored.PlaybackDevice);
+        Assert.Equal(DictationAvailabilityReason.NoModelChosen, dictationAgain.Reason);
+        Assert.Equal(SpokenReplyAvailabilityReason.NoModelChosen, speakerAgain.Reason);
+    }
+
+    /// <summary>
     ///     Creates a speech model service over a library catalog in the temporary store with one recognition model
     ///     and one synthesis model that declares a choice.
     /// </summary>

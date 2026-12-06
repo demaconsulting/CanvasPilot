@@ -61,6 +61,13 @@ public sealed class ReplySpeaker : IReplySpeaker, IDisposable
     private const string SeeLogHint = "The application log has more details.";
 
     /// <summary>
+    ///     The notice shown once when the stored text-to-speech model is not one that this version knows.
+    /// </summary>
+    internal const string TtsModelReplacedMessage =
+        "Your text-to-speech model was replaced in this version of CanvasPilot. "
+        + "Choose a new one on the Speech page of the settings and download it.";
+
+    /// <summary>
     ///     How long disposing waits for the playing text to end and for the session, the device, and the engine to be
     ///     released, so that a native call that does not return cannot keep the application open.
     /// </summary>
@@ -696,12 +703,20 @@ public sealed class ReplySpeaker : IReplySpeaker, IDisposable
         }
 
         var descriptor = list.Models.FirstOrDefault(model => string.Equals(model.Id, speech.TtsModelId, StringComparison.Ordinal));
-        if (descriptor is null || descriptor.Role != SpeechModelRole.Synthesis || descriptor.State != SpeechModelState.Downloaded)
+        if (descriptor is null)
         {
-            var name = descriptor?.DisplayName ?? speech.TtsModelId;
+            // A model that a catalog which could be read does not list at all was replaced by a new version of the
+            // application. The choice is cleared so that the notice is given once, and the next check says that no
+            // model is chosen.
+            DictationService.ForgetReplacedModel(_settings, speech.TtsModelId, recognition: false, _logger);
+            return new SpokenReplyAvailability(SpokenReplyAvailabilityReason.ModelReplaced, TtsModelReplacedMessage);
+        }
+
+        if (descriptor.Role != SpeechModelRole.Synthesis || descriptor.State != SpeechModelState.Downloaded)
+        {
             return new SpokenReplyAvailability(
                 SpokenReplyAvailabilityReason.ModelNotInstalled,
-                $"The text-to-speech model '{name}' is not downloaded. Download it on the Speech page of the settings.");
+                $"The text-to-speech model '{descriptor.DisplayName}' is not downloaded. Download it on the Speech page of the settings.");
         }
 
         // Step 3: the native files must be present, because loading the engine without them can crash the process.

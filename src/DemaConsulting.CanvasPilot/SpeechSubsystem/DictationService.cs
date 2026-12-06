@@ -50,10 +50,17 @@ namespace DemaConsulting.CanvasPilot.SpeechSubsystem;
 public sealed class DictationService : IDictationService, IDisposable
 {
     /// <summary>
-    ///     The native libraries, by library name without prefix or extension, that speech recognition cannot start
-    ///     safely without: the inference runtime and the Sherpa C interface to it.
+    ///     The native libraries, by library name without prefix or extension, that a speech engine cannot start safely
+    ///     without: the ONNX inference runtime that every model of the speech library runs on.
     /// </summary>
-    private static readonly string[] RequiredNativeLibraries = ["onnxruntime", "sherpa-onnx-c-api"];
+    private static readonly string[] RequiredNativeLibraries = ["onnxruntime"];
+
+    /// <summary>
+    ///     The notice shown once when the stored speech-to-text model is not one that this version knows.
+    /// </summary>
+    internal const string SttModelReplacedMessage =
+        "Your speech-to-text model was replaced in this version of CanvasPilot. "
+        + "Choose a new one on the Speech page of the settings and download it.";
 
     /// <summary>
     ///     The sentence that points the user at the application log from messages about failures that have details
@@ -239,6 +246,65 @@ public sealed class DictationService : IDictationService, IDisposable
         }
 
         return missing;
+    }
+
+    /// <summary>
+    ///     Clears a stored speech model choice that the catalog of this version does not list, together with the
+    ///     parameter values stored for it, so that the notice that the model was replaced is given once and the next
+    ///     check says that no model is chosen. Shared with the reply speaker, which does the same for the text-to-speech
+    ///     model.
+    /// </summary>
+    /// <remarks>
+    ///     The choice is cleared only while it still names the stale model, so a choice that the user made in the
+    ///     meantime is kept. A settings file that cannot be written is logged and otherwise ignored: the notice is then
+    ///     given again on the next check, which is better than failing the check. Safe for concurrent use, because the
+    ///     settings service serializes updates.
+    /// </remarks>
+    /// <param name="settings">The settings service whose speech settings are changed.</param>
+    /// <param name="staleModelId">The stored model identifier that the catalog does not list.</param>
+    /// <param name="recognition">
+    ///     <see langword="true" /> to clear the speech-to-text choice, <see langword="false" /> for the text-to-speech
+    ///     choice.
+    /// </param>
+    /// <param name="logger">The application log, or <see langword="null" /> for none.</param>
+    internal static void ForgetReplacedModel(
+        ISettingsService settings,
+        string staleModelId,
+        bool recognition,
+        RollingFileLogger? logger)
+    {
+        var kind = recognition ? "speech-to-text" : "text-to-speech";
+        try
+        {
+            settings.Update(current =>
+            {
+                // Step 1: leave the settings alone when the choice no longer names the stale model
+                var speech = current.Speech;
+                var chosen = recognition ? speech.SttModelId : speech.TtsModelId;
+                if (!string.Equals(chosen, staleModelId, StringComparison.Ordinal))
+                {
+                    return current;
+                }
+
+                // Step 2: drop the parameter values of the stale model, which no model of this version uses
+                var parameters = speech.ModelParameters
+                    .Where(model => !string.Equals(model.Key, staleModelId, StringComparison.Ordinal))
+                    .ToDictionary(model => model.Key, model => model.Value, StringComparer.Ordinal);
+
+                // Step 3: clear the choice of the kind that was checked
+                return current with
+                {
+                    Speech = recognition
+                        ? speech with { SttModelId = string.Empty, ModelParameters = parameters }
+                        : speech with { TtsModelId = string.Empty, ModelParameters = parameters },
+                };
+            });
+            WriteLog(logger, LogLevel.Info, $"The stored {kind} model '{staleModelId}' is not known to this version and was cleared.");
+        }
+        catch (IOException ex)
+        {
+            WriteLog(logger, LogLevel.Warning, $"The stored {kind} model '{staleModelId}' could not be cleared.", ex);
+        }
     }
 
     /// <inheritdoc />
@@ -492,12 +558,20 @@ public sealed class DictationService : IDictationService, IDisposable
         }
 
         var descriptor = list.Models.FirstOrDefault(model => string.Equals(model.Id, speech.SttModelId, StringComparison.Ordinal));
-        if (descriptor is null || descriptor.Role != SpeechModelRole.Recognition || descriptor.State != SpeechModelState.Downloaded)
+        if (descriptor is null)
         {
-            var name = descriptor?.DisplayName ?? speech.SttModelId;
+            // A model that a catalog which could be read does not list at all was replaced by a new version of the
+            // application. The choice is cleared so that the notice is given once, and the next check says that no
+            // model is chosen.
+            ForgetReplacedModel(_settings, speech.SttModelId, recognition: true, _logger);
+            return new DictationAvailability(DictationAvailabilityReason.ModelReplaced, SttModelReplacedMessage);
+        }
+
+        if (descriptor.Role != SpeechModelRole.Recognition || descriptor.State != SpeechModelState.Downloaded)
+        {
             return new DictationAvailability(
                 DictationAvailabilityReason.ModelNotInstalled,
-                $"The speech-to-text model '{name}' is not downloaded. Download it on the Speech page of the settings.");
+                $"The speech-to-text model '{descriptor.DisplayName}' is not downloaded. Download it on the Speech page of the settings.");
         }
 
         // Step 3: the native files must be present, because loading the engine without them can crash the process.

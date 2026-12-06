@@ -123,6 +123,7 @@ sections:
           - CanvasPilot-Speech-ConfigureSpeechSettings
           - CanvasPilot-Speech-DownloadSpeechModels
           - CanvasPilot-Speech-ToleratePoorMachines
+          - CanvasPilot-Speech-ExplainReplacedModels
         tests:
           - CanvasPilot_ConfigureSpeech_DialogOk_StoresChoicesAndRestoresThemNextRun
 

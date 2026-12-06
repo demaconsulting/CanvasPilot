@@ -51,10 +51,17 @@ chosen, model not installed, speech runtime missing, and no capture device; the 
 its next step or the missing file, and no engine was requested. This scenario is tested by
 `DictationService_CheckAvailability_EachProblem_HasItsOwnReasonAndMessage`.
 
-**DictationService_CheckAvailability_WrongOrUnknownOrUnreadableModel_ReportsModelNotInstalled**: A synthesis model
-chosen as the speech-to-text model, an unknown model, and a catalog that cannot be read are checked. All three are a
-model that is not installed, and the last carries the catalog's explanation. This scenario is tested by
-`DictationService_CheckAvailability_WrongOrUnknownOrUnreadableModel_ReportsModelNotInstalled`.
+**DictationService_CheckAvailability_WrongKindOrUnreadableModel_ReportsModelNotInstalled**: A synthesis model chosen as
+the speech-to-text model and a catalog that cannot be read are checked. Both are a model that is not installed, the last
+carries the catalog's explanation, and neither clears the stored choice. This scenario is tested by
+`DictationService_CheckAvailability_WrongKindOrUnreadableModel_ReportsModelNotInstalled`.
+
+**DictationService_CheckAvailability_ReplacedModel_NoticeOnceAndClearsChoice**: The settings name a speech-to-text model
+of an earlier version that the catalog does not list, with stored parameter values, a text-to-speech model, and a
+microphone. The first check reports that the model was replaced, with a notice that names the Speech page; the stale
+choice and its parameter values are cleared while the text-to-speech model, its parameter values, and the microphone
+are kept; the second check says that no model is chosen; and no engine is loaded. This scenario is tested by
+`DictationService_CheckAvailability_ReplacedModel_NoticeOnceAndClearsChoice`.
 
 **DictationService_CheckAvailability_AudioSystemUnusable_ReportsNoCaptureDeviceWithProblem**: The audio system reports
 that its library is missing. The result is no capture device, and its message contains the explanation. This scenario is
@@ -171,8 +178,9 @@ later begin reports that speech recognition has been shut down. This scenario is
 **DictationService_InvalidArguments_Throw**: Each missing service, and a blank folder for the native files check, is
 refused. This scenario is tested by `DictationService_InvalidArguments_Throw`.
 
-**DictationService_FindMissingNativeLibraries_EmptyOrPartialFolder_NamesWhatIsMissing**: An empty folder is checked and
-then one with only the inference runtime. The first names both required files and the second only the Sherpa interface.
+**DictationService_FindMissingNativeLibraries_EmptyOrPartialFolder_NamesWhatIsMissing**: An empty folder is checked,
+then the same folder with only the audio library, and then with the inference runtime added. The first two name the
+inference runtime, and the last names nothing.
 This scenario is tested by `DictationService_FindMissingNativeLibraries_EmptyOrPartialFolder_NamesWhatIsMissing`.
 
 **DictationService_FindMissingNativeLibraries_PublishedAndDevelopmentLayouts_AreBothPresent**: One folder holds the

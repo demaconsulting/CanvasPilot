@@ -85,10 +85,10 @@ services and `DictationService`, so the page and its tests work with substitute 
 
 - *Type*: Native libraries beside the application, delivered by the packages of the speech library.
 - *Role*: Consumer.
-- *Contract*: The inference runtime and the Sherpa interface to it, and the audio library, are in the application's
-  folder in the published and installed application and in the runtime folder of a development build.
-- *Constraints*: `DictationService` loads no engine unless the first two are present, because an engine started
-  without them can crash the process.
+- *Contract*: The ONNX inference runtime and the audio library are in the application's folder in the published and
+  installed application and in the runtime folder of a development build.
+- *Constraints*: `DictationService` and `ReplySpeaker` load no engine unless the inference runtime is present, because
+  an engine started without it can crash the process.
 
 **Settings Page Contract**: How the page plugs into the settings dialog.
 
@@ -160,9 +160,19 @@ services and `DictationService`, so the page and its tests work with substitute 
 A choice that the page cannot show, for example a stored device that is not connected or a stored model while the
 catalog cannot be read, is kept and stored again rather than erased.
 
+A stored model that a catalog which could be read does not list at all was replaced by a new version of the application,
+as when CanvasPilot moved from the Sherpa-based models of the speech library to its ONNX Runtime based Kokoro, Piper,
+and Nemotron models. Model identifiers are never written in the application, so the catalog alone decides which models
+exist. When dictation or the speaker button first checks such a choice, `DictationService` or `ReplySpeaker` returns the
+`ModelReplaced` reason with a notice that the model was replaced and that a new one must be chosen and downloaded on the
+Speech page, and clears the stale choice, so that the notice is given once. The speaker button shows the notice in the
+chat panel with its *Open Speech settings* action, which opens the Speech page; dictation shows it in the status line
+of the composer.
+
 ### Third-party items
 
-The subsystem consumes the `DemaConsulting.Speech` library, with its `DemaConsulting.Speech.Sherpa` model package,
+The subsystem consumes the `DemaConsulting.Speech` library, with its `DemaConsulting.Speech.Onnx.Kokoro`,
+`DemaConsulting.Speech.Onnx.Piper`, and `DemaConsulting.Speech.Onnx.NemotronStt` model packages,
 in `AudioDeviceService`, `SpeechModelService`, and `DictationService` and for the descriptor types that the other units
 show (see the Speech OTS design), and Avalonia and CommunityToolkit.Mvvm in the view models and views. The native
 speech runtime arrives with those packages; see the Speech OTS design.

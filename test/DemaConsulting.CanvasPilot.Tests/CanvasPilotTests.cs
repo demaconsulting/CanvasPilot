@@ -2303,13 +2303,13 @@ public sealed class CanvasPilotTests : IDisposable
         var (composition, settings) = await ComposeWithDictationAsync(modelInstalled: false);
         composition.Composer.InsertTyped("Keep this ");
 
-        // Act: hold and release the talk key with no model chosen, then with a model chosen that is not installed, and
-        // send the message
+        // Act: hold and release the talk key with no model chosen, then with a model chosen that the catalog lists but
+        // that is not installed, and send the message
         await composition.Shell.BeginPushToTalkAsync();
         await composition.Shell.EndPushToTalkAsync();
         var withoutModel = (composition.Composer.StatusText, composition.Dictation.CheckAvailability().Reason);
         var afterFirst = (composition.Composer.Document.FlatText, composition.Composer.DictationState, composition.Chat.IsTalking, composition.Composer.CanUndo);
-        settings.Update(current => current with { Speech = current.Speech with { SttModelId = "stt-missing" } });
+        settings.Update(current => current with { Speech = current.Speech with { SttModelId = "stt-fake" } });
         await composition.Shell.BeginPushToTalkAsync();
         await composition.Shell.EndPushToTalkAsync();
         var notInstalled = (composition.Composer.StatusText, composition.Dictation.CheckAvailability().Reason);
@@ -2324,7 +2324,7 @@ public sealed class CanvasPilotTests : IDisposable
         Assert.Equal(DictationAvailabilityReason.NoModelChosen, withoutModel.Reason);
         Assert.Contains("Speech page", withoutModel.StatusText, StringComparison.Ordinal);
         Assert.Equal(DictationAvailabilityReason.ModelNotInstalled, notInstalled.Reason);
-        Assert.Contains("stt-missing", notInstalled.StatusText, StringComparison.Ordinal);
+        Assert.Contains("'Fake model stt-fake' is not downloaded", notInstalled.StatusText, StringComparison.Ordinal);
         Assert.NotEqual(withoutModel.StatusText, notInstalled.StatusText);
         Assert.Equal(("Keep this ", DictationState.Idle, false, true), afterFirst);
         Assert.Equal(("Keep this ", DictationState.Idle, false), afterSecond);

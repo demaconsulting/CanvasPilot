@@ -15,12 +15,17 @@ is behind the `IReplySpeaker` contract so that the chat can be tested without a 
 - A queue holds the texts that wait, and one worker speaks them. Texts that wait while one plays are joined into one.
 - The speech engine is loaded once for each combination of model and settings and is reused.
 - `SpokenReplyAvailability` is a `Reason` (`Available`, `NoModelChosen`, `ModelNotInstalled`, `SpeechRuntimeMissing`,
-  `NoPlaybackDevice`, or `EngineUnavailable`) and a `Message` that says what to do. `SpeakingFailed` carries it.
+  `NoPlaybackDevice`, `EngineUnavailable`, or `ModelReplaced`) and a `Message` that says what to do. `SpeakingFailed`
+  carries it.
 
 #### Key Methods
 
 **CheckAvailability()**: says whether speech can work, in the order model chosen, model downloaded, native speech files
-present, and a playback device; it loads nothing.
+present, and a playback device; it loads nothing. A chosen model that a catalog which could be read does not list at all
+was replaced by a new version of the application: the check returns `ModelReplaced` with a notice that a new model must
+be chosen and downloaded on the Speech page, and clears the stale choice and its parameter values with
+`DictationService.ForgetReplacedModel`, so that the notice is given once. The speaker button shows the notice with its
+*Open Speech settings* action.
 
 **PrepareAsync(ct)**: loads the engine in the background.
 
@@ -39,10 +44,10 @@ written to the log.
 
 #### Dependencies
 
-- `SettingsService`: model, speaker, device, and the stored choice.
+- `SettingsService`: model, speaker, device, and the stored choice; a replaced model is cleared through `Update`.
 - `SpeechModelService`: the models and the engine.
 - `AudioDeviceService`: the speakers and the playback device.
-- `DictationService`: the check of the native speech files.
+- `DictationService`: the check of the native speech files and the clearing of a replaced model.
 - The Speech OTS library: synthesis and playback.
 - `RollingFileLogger`: metadata of problems.
 

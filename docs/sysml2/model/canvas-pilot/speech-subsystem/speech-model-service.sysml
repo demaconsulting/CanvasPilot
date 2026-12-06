@@ -20,7 +20,7 @@ package CanvasPilot_SpeechModelService {
         // Reports catalog and download problems to the application log.
         dependency SpeechModelService to RollingFileLogger;
 
-        // Uses the speech library's model catalog filled with the Sherpa models.
+        // Uses the speech library's model catalog filled with the Kokoro, Piper, and Nemotron models of its model packages.
         dependency SpeechModelService to OtsDependencies::Speech;
     }
 }

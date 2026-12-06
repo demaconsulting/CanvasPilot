@@ -291,9 +291,8 @@ jobs:
         if: matrix.os == 'windows-latest'
         shell: pwsh
         run: |
-          # The speech engine cannot run, and can even crash the process, without the native inference,
-          # Sherpa, and audio libraries beside the application, so the delivered package must contain
-          # them. The style kits that come with the program are loose files in the StyleKits folder
+          # The speech engine cannot run, and can even crash the process, without the native inference
+          # and audio libraries beside the application, so the delivered package must contain them. The style kits that come with the program are loose files in the StyleKits folder
           # (style.json three times, and the three example files of each kit), so the package must list
           # them as well. The installer harvests publish/win-x64 with its sub-folders, and this reads what
           # the MSI actually lists in its File table (names are stored as "short|long", so the long name
@@ -301,7 +300,7 @@ jobs:
           # The package must also not carry a GitHub Copilot runtime: the application uses only the Copilot
           # CLI that the user installed, and the Copilot SDK would otherwise put a runtime of about 180 MB
           # into the published folder (CopilotSkipCliDownload in Directory.Build.props prevents that).
-          $required = @('onnxruntime.dll', 'sherpa-onnx-c-api.dll', 'portaudio.dll', 'style.json', 'title-card.svg', 'flow.mmd', 'chart.vl.json')
+          $required = @('onnxruntime.dll', 'portaudio.dll', 'style.json', 'title-card.svg', 'flow.mmd', 'chart.vl.json')
           $msi = (Resolve-Path "package/CanvasPilot-${{ env.MSI_PACKAGE_VERSION }}-win-x64.msi").Path
           $installer = New-Object -ComObject WindowsInstaller.Installer
           $database = $installer.GetType().InvokeMember('OpenDatabase', 'InvokeMethod', $null, $installer, @($msi, 0))

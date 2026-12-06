@@ -106,8 +106,8 @@ sections:
               - id: CanvasPilot-DictationService-ReportUnavailableReason
                 title: >-
                   The DictationService shall report, with a reason and a message of its own that names the next step,
-                  when dictation cannot be used because no model is chosen, the chosen model is unknown, of the wrong
-                  kind, or not downloaded, no microphone can be used, or the speech engine cannot be loaded or started,
+                  when dictation cannot be used because no model is chosen, the chosen model is of the wrong kind or
+                  not downloaded, no microphone can be used, or the speech engine cannot be loaded or started,
                   shall do so from a check that does not load the engine, in a begin, and in a preparation, and shall
                   record unexpected failures in the log and not throw.
                 justification: |
@@ -120,7 +120,7 @@ sections:
                 tests:
                   - DictationService_CheckAvailability_EverythingPresent_IsAvailable
                   - DictationService_CheckAvailability_EachProblem_HasItsOwnReasonAndMessage
-                  - DictationService_CheckAvailability_WrongOrUnknownOrUnreadableModel_ReportsModelNotInstalled
+                  - DictationService_CheckAvailability_WrongKindOrUnreadableModel_ReportsModelNotInstalled
                   - DictationService_CheckAvailability_AudioSystemUnusable_ReportsNoCaptureDeviceWithProblem
                   - DictationService_CheckAvailability_ServiceThrows_ReturnsExplanationAndLogsIt
                   - DictationService_BeginAsync_EngineLoadFails_ReportsReasonAndTriesAgainNextTime
@@ -129,6 +129,20 @@ sections:
                   - DictationService_BeginAsync_SessionUnavailable_ReportsEngineUnavailable
                   - DictationService_PrepareAsync_FailureOrUnavailable_IsReturnedAndLoggedNotThrown
                   - DictationService_InvalidArguments_Throw
+
+              - id: CanvasPilot-DictationService-ReportReplacedModel
+                title: >-
+                  The DictationService shall report a stored speech-to-text model that the model catalog, read
+                  successfully, does not list with a reason of its own and a notice that the model was replaced and
+                  that a new one must be chosen and downloaded on the Speech page, and shall clear the stored choice and
+                  its parameter values so that the notice is given once, without loading an engine.
+                justification: |
+                  A model that a new version no longer offers cannot be downloaded, so reporting it as not downloaded
+                  would point the user at a step that cannot succeed. A catalog that cannot be read gives no such
+                  notice and keeps the choice, because the model store may be damaged rather than the model replaced.
+                tests:
+                  - DictationService_CheckAvailability_ReplacedModel_NoticeOnceAndClearsChoice
+                  - DictationService_CheckAvailability_WrongKindOrUnreadableModel_ReportsModelNotInstalled
 
               - id: CanvasPilot-DictationService-CheckSpeechRuntimeFirst
                 title: >-

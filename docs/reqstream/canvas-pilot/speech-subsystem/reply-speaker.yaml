@@ -117,6 +117,19 @@ sections:
                   - ReplySpeaker_CheckAvailability_NoPlaybackDevice_Explains
                   - ReplySpeaker_CheckAvailability_EverythingSetUp_IsReady
 
+              - id: CanvasPilot-ReplySpeaker-ReportReplacedModel
+                title: >-
+                  The ReplySpeaker shall report a stored text-to-speech model that the model catalog, read successfully,
+                  does not list with a reason of its own and a notice that the model was replaced and that a new one must
+                  be chosen and downloaded on the Speech page, and shall clear the stored choice and its parameter values
+                  so that the notice is given once, without loading an engine.
+                justification: |
+                  A voice that a new version no longer offers cannot be downloaded, so reporting it as not downloaded
+                  would point the user at a step that cannot succeed. The notice is shown on the speaker button, whose
+                  notice offers the Speech page, where the user chooses a new voice.
+                tests:
+                  - ReplySpeaker_CheckAvailability_ReplacedModel_NoticeOnceAndClearsChoice
+
               - id: CanvasPilot-ReplySpeaker-CheckSpeechRuntimeFirst
                 title: >-
                   The ReplySpeaker shall check that the native speech files are present before it loads a speech engine,

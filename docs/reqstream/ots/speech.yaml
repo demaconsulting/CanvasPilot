@@ -1,7 +1,7 @@
 ---
 # Speech OTS Software Requirements
 #
-# Requirements for the DemaConsulting.Speech library and its DemaConsulting.Speech.Sherpa model package, and the
+# Requirements for the DemaConsulting.Speech library and its Kokoro, Piper, and Nemotron model packages, and the
 # native speech and audio runtime that arrives with them, as used by CanvasPilot at run time. The libraries are runtime
 # dependencies, so each requirement is a child of the requirement of the unit that uses the feature
 # (AudioDeviceService, SpeechModelService, DictationService, ReplySpeaker, and ModelParameterEditor) or, for the native
@@ -14,9 +14,9 @@ sections:
     sections:
       - title: Speech Requirements
         requirements:
-          - id: CanvasPilot-OTS-Speech-ListSherpaModels
+          - id: CanvasPilot-OTS-Speech-ListModels
             title: >-
-              The Speech library, filled with the models of the Sherpa package, shall list speech-to-text and
+              The Speech library, filled with the models of its model packages, shall list speech-to-text and
               text-to-speech models, each with a unique identifier, a display name, and an install state, reading
               only the local model store.
             justification: |
@@ -25,7 +25,7 @@ sections:
               the settings file stores.
             tags: [ots]
             tests:
-              - Speech_SherpaCatalog_Enumerate_ListsRecognitionAndSynthesisModels
+              - Speech_ModelCatalog_Enumerate_ListsRecognitionAndSynthesisModels
 
           - id: CanvasPilot-OTS-Speech-DescribeModelParameters
             title: >-
@@ -37,7 +37,7 @@ sections:
               anything.
             tags: [ots]
             tests:
-              - Speech_SherpaCatalog_ModelParameters_AreTypedWithUsableBoundsAndDefaults
+              - Speech_ModelCatalog_ModelParameters_AreTypedWithUsableBoundsAndDefaults
 
           - id: CanvasPilot-OTS-Speech-DownloadModels
             title: >-
@@ -51,7 +51,7 @@ sections:
               manually, not by an automated test.
             tags: [ots]
             tests:
-              - Speech_SherpaCatalog_Download_UnknownModelOrCancelledToken_IsRefusedWithoutTransfer
+              - Speech_ModelCatalog_Download_UnknownModelOrCancelledToken_IsRefusedWithoutTransfer
 
           - id: CanvasPilot-OTS-Speech-EnumerateAudioDevices
             title: >-
@@ -122,9 +122,9 @@ sections:
 
           - id: CanvasPilot-OTS-Speech-DeliverNativeRuntime
             title: >-
-              The packages of the Speech library shall deliver the native speech inference runtime, the Sherpa
-              interface to it, and the native audio library for 64-bit Windows to the output folder of a build of the
-              application, and they shall load from there as the modules of the process.
+              The packages of the Speech library shall deliver the native speech inference runtime and the native
+              audio library for 64-bit Windows to the output folder of a build of the application, and they shall load
+              from there as the modules of the process.
             justification: |
               The application ships no native speech files of its own. The installed application is as complete as the
               output folder of its build, so the packages must put the files there. The test loads each file from the

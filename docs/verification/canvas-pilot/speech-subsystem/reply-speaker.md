@@ -75,6 +75,12 @@ tested by ReplySpeaker_CheckAvailability_NoModelChosen_ExplainsAndLoadsNothing.
 **ReplySpeaker_CheckAvailability_ModelNotDownloaded_Explains**: A model that is not downloaded is explained. This
 scenario is tested by ReplySpeaker_CheckAvailability_ModelNotDownloaded_Explains.
 
+**ReplySpeaker_CheckAvailability_ReplacedModel_NoticeOnceAndClearsChoice**: The settings name a text-to-speech model of
+an earlier version that the catalog does not list. The first check reports that the model was replaced, with a notice
+that names the Speech page; the stale choice and its parameter values are cleared while the other speech settings are
+kept; the second check says that no model is chosen; and no engine is loaded. This scenario is tested by
+ReplySpeaker_CheckAvailability_ReplacedModel_NoticeOnceAndClearsChoice.
+
 **ReplySpeaker_CheckAvailability_NoPlaybackDevice_Explains**: No playback device is explained. This scenario is tested
 by ReplySpeaker_CheckAvailability_NoPlaybackDevice_Explains.
 

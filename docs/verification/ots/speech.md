@@ -5,19 +5,20 @@ defined in the Speech OTS Software Requirements document.
 
 ### Required Functionality
 
-Speech (`DemaConsulting.Speech`, with its `DemaConsulting.Speech.Sherpa` model package) lists the capture and
-playback devices by name, tolerates machines without audio hardware, creates a capture device for a chosen microphone,
-lists speech-to-text and text-to-speech models with their install state from the local store, describes the tunable
-parameters of the models, downloads models with cancellation, streams recognition results from a capture device through
-a recognition session, and answers a model that is not installed with an unavailable engine. Its packages deliver the
-native speech inference runtime, the Sherpa interface, and the audio library to the output folder of a build. The
-application relies on each of these behaviors, so each has a requirement and a test.
+Speech (`DemaConsulting.Speech`, with its Kokoro, Piper, and Nemotron speech-to-text model packages) lists the capture
+and playback devices by name, tolerates machines without audio hardware, creates a capture device for a chosen
+microphone, lists speech-to-text and text-to-speech models with their install state from the local store, describes the
+tunable parameters of the models, downloads models with cancellation, streams recognition results from a capture device
+through a recognition session, and answers a model that is not installed with an unavailable engine. Its packages
+deliver the native speech inference runtime and the audio library to the output folder of a build. The application
+relies on each of these behaviors, so each has a requirement and a test.
 
 ### Verification Approach
 
 Speech has no self-validation mode. It is verified by integration tests in `test/OtsSoftwareTests/SpeechTests.cs`
 that call the library directly, with the same calls the application's services use (`AudioDeviceFactory`,
-`SpeechModelCatalog` with `AddSherpaModels`, `SpeechModelCatalog.DownloadAsync`, `SpeechRecognizerFactory`), on a model
+`SpeechModelCatalog` with `AddKokoroModels`, `AddPiperModels`, and `AddNemotronSttModels`,
+`SpeechModelCatalog.DownloadAsync`, `SpeechRecognizerFactory`), on a model
 store in a temporary folder. The tests never download a model: downloads are requested only in ways that the library
 refuses before any transfer, namely an unknown model and a token that is already cancelled. They accept whatever audio
 hardware the machine has, including none, because the build servers have none. The streaming of recognition results is
@@ -29,7 +30,7 @@ each library from the output folder and checking that the process holds that cop
 library behaves as the application relies on, and they are run again before a version upgrade is accepted. The unit
 tests of the services repeat part of this evidence through the application's own calls.
 
-Three checks complement these tests. The FileAssert test `Speech_NativeRuntimePublished` asserts the three native
+Three checks complement these tests. The FileAssert test `Speech_NativeRuntimePublished` asserts the two native
 libraries in the published folder, and a step of the Windows build reads the file table of the installer package; both
 are described in the verification of the Speech subsystem. A test that has the real native engine recognize a sentence
 that a second model speaks into a sound file runs only when the environment variable `CANVASPILOT_SPEECH_INTEGRATION` is
@@ -43,25 +44,26 @@ subsystem. These checks are not automated and are not evidence for a requirement
 
 ### Test Scenarios
 
-#### Speech_SherpaCatalog_Enumerate_ListsRecognitionAndSynthesisModels
+#### Speech_ModelCatalog_Enumerate_ListsRecognitionAndSynthesisModels
 
-**Scenario**: A catalog over an empty store in a temporary folder is filled with the Sherpa models and enumerated.
+**Scenario**: A catalog over an empty store in a temporary folder is filled with the models of the model packages, as
+the application fills it, and enumerated.
 
 **Expected**: At least one speech-to-text and one text-to-speech model are listed, every model has an identifier and
 a display name, identifiers are unique, and every model is not downloaded.
 
-**Requirement coverage**: `CanvasPilot-OTS-Speech-ListSherpaModels`.
+**Requirement coverage**: `CanvasPilot-OTS-Speech-ListModels`.
 
-#### Speech_SherpaCatalog_ModelParameters_AreTypedWithUsableBoundsAndDefaults
+#### Speech_ModelCatalog_ModelParameters_AreTypedWithUsableBoundsAndDefaults
 
-**Scenario**: The parameters of all Sherpa models are collected.
+**Scenario**: The parameters of all the models of the model packages are collected.
 
 **Expected**: At least one numeric and one choice parameter exist; every parameter has an identifier; each numeric
 default lies within its bounds and its step is positive; each choice default is one of its options.
 
 **Requirement coverage**: `CanvasPilot-OTS-Speech-DescribeModelParameters`.
 
-#### Speech_SherpaCatalog_Download_UnknownModelOrCancelledToken_IsRefusedWithoutTransfer
+#### Speech_ModelCatalog_Download_UnknownModelOrCancelledToken_IsRefusedWithoutTransfer
 
 **Scenario**: A download of an unknown model is requested, and a download of a known model is requested with a token
 that is already cancelled.
@@ -115,7 +117,7 @@ the stop.
 
 #### Speech_RecognizerFactory_ModelNotInstalled_ReturnsUnavailableEngineWithoutThrowing
 
-**Scenario**: A speech-to-text model of the Sherpa catalog over an empty store is loaded by the recognizer factory, and
+**Scenario**: A speech-to-text model of the catalog over an empty store is loaded by the recognizer factory, and
 the engine is asked for a session over the library's unavailable capture device.
 
 **Expected**: Nothing is thrown, the engine reports itself unavailable, and so does the session. No native speech
@@ -125,7 +127,7 @@ runtime is needed for this, because the library answers before it reaches any na
 
 #### Speech_NativeRuntime_WindowsLibraries_AreDeliveredAndLoadFromTheApplicationFolder
 
-**Scenario**: On 64-bit Windows, the inference runtime, the Sherpa interface, and the audio library are loaded by full
+**Scenario**: On 64-bit Windows, the inference runtime and the audio library are loaded by full
 path from the runtime folder of the test output, in that order. The modules of the process are then listed. On other
 platforms the test is skipped.
 

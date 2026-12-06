@@ -2,7 +2,7 @@
 # Software Unit Requirements for the SpeechModelService Unit
 #
 # The SpeechModelService unit lists, downloads, and loads speech models through the Speech library's model catalog,
-# which is filled with the Sherpa models and uses the library's default model store that is shared with other DEMA
+# which is filled with the models of the library's model packages and uses the library's default model store that is shared with other DEMA
 # Consulting applications. Failures are returned as results and messages, never thrown.
 
 sections:
@@ -15,14 +15,14 @@ sections:
               - id: CanvasPilot-SpeechModelService-ListModels
                 title: >-
                   The SpeechModelService shall list the models of the Speech library's catalog, filled with the
-                  Sherpa models, with each model's role, parameters, and install state from the shared per-user
+                  models of the library's model packages, with each model's role, parameters, and install state from the shared per-user
                   model store, and shall create the catalog only when it is first needed.
                 justification: |
                   The Speech page offers the models that exist and shows which are installed. A store shared with
                   other DEMA Consulting applications means a model downloaded once is available to all of them,
                   and creating the catalog on demand keeps application startup free of file system work.
                 children:
-                  - CanvasPilot-OTS-Speech-ListSherpaModels
+                  - CanvasPilot-OTS-Speech-ListModels
                 tests:
                   - SpeechModelService_Enumerate_CatalogWithModels_ListsModelsWithState
                   - SpeechModelService_Catalog_IsCreatedOnFirstUseOnly

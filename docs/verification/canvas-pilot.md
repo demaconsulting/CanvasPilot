@@ -213,8 +213,8 @@ steps are in the verification of the unit or subsystem named at each check.
    not damaged. (Verification of `ComposerEditor`.)
 6. *Installed package.* Install, upgrade over an older version, start from the Start Menu shortcut, and close a running
    instance by installing; and look at the installed folder, or the MSI file table (`Orca` or the Windows Installer
-   `File` table), for `sherpa-onnx-c-api.dll`, `onnxruntime.dll`, and `portaudio.dll` next to `CanvasPilot.exe`. The
-   build already fails when any of the three is missing from the published folder or the file table
+   `File` table), for `onnxruntime.dll` and `portaudio.dll` next to `CanvasPilot.exe`. The
+   build already fails when either is missing from the published folder or the file table
    (`Speech_NativeRuntimePublished`); this check confirms what a user gets. Also check that no file whose name starts
    with `copilot` and no `runtime.node` is in the installed folder (the build asserts the same in
    `Copilot_RuntimeNotPublished` and in the file table). Check also that the Start Menu shortcut, the taskbar, Alt-Tab,
@@ -825,9 +825,10 @@ back. This scenario is tested by `CanvasPilot_DictateMessage_HeldAndReleased_Ins
 **CanvasPilot_DictateMessage_NoModel_ExplainsAndKeepsDraft**: The application is composed with a project, the typed text
 "Keep this ", and a microphone that fails when it is opened. The talk key is pressed and released with no model chosen:
 the status names the Speech page, the reason is that no model is chosen, and the message is unchanged, idle, and has the
-one step of typing. With a model chosen that is not installed, the status is another one that names the model and the
-reason is that it is not installed. The microphone was never opened, the message can still be sent, and what is sent is
-"Keep this". This scenario is tested by `CanvasPilot_DictateMessage_NoModel_ExplainsAndKeepsDraft`.
+one step of typing. With a model chosen that the catalog lists but that is not installed, the status is another one that
+names the model and the reason is that it is not installed. The microphone was never opened, the message can still be
+sent, and what is sent is "Keep this". This scenario is tested by
+`CanvasPilot_DictateMessage_NoModel_ExplainsAndKeepsDraft`.
 
 **CanvasPilot_MarkImage_DrawOnShownPicture_AddsNumberedChipPinnedToSnapshot**: The composed application's user has a
 two-node Mermaid diagram shown and the typed text "Look: ". The user draws a rectangle with the note "this one" around
@@ -898,8 +899,8 @@ published folder whole. This scenario is tested by `StyleKits_BuiltInPublished`,
 
 **Speech_NativeRuntimePublished**: After the Windows build job publishes the application self-contained for win-x64,
 FileAssert asserts that the published folder, which the installer takes whole, holds exactly one each of
-`sherpa-onnx-c-api.dll`, `onnxruntime.dll`, and `portaudio.dll`, each of a plausible size, and a following step reads
-the installer package's file table and fails when any of the three is missing. This scenario is tested by
+`onnxruntime.dll` and `portaudio.dll`, each of a plausible size, and a following step reads
+the installer package's file table and fails when either is missing. This scenario is tested by
 `Speech_NativeRuntimePublished`, which is run in CI only on Windows and is described in the verification of the Speech
 subsystem and of the Speech OTS item.
 

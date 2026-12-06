@@ -511,7 +511,8 @@ CanvasPilot keeps neither the audio nor the words, apart from the message. You c
 held.
 
 When dictation cannot work, the panel says why and what to do instead of listening: no speech-to-text model is chosen
-or it is not downloaded, no microphone is available, or the speech runtime is missing from the installation. Windows can
+or it is not downloaded, the model that you chose was replaced in a new version of CanvasPilot (see *Speech*), no
+microphone is available, or the speech runtime is missing from the installation. Windows can
 also block desktop applications from using the microphone; if the panel says that the microphone cannot be used, turn on
 **Let desktop apps access your microphone** under **Privacy & security > Microphone** in the Windows settings. See
 *Troubleshooting*.
@@ -1354,6 +1355,24 @@ choices are stored but not used yet.
 Models are downloaded over HTTPS into a store that is shared with other DEMA Consulting applications that use the speech
 library (see *Where CanvasPilot Keeps Its Files*). A downloaded model is checked before it is installed, and an
 interrupted download leaves no half-installed model.
+
+### Speech Models Changed in This Version
+
+This version of CanvasPilot uses new speech models: **NVIDIA Nemotron 3.5 ASR Streaming** for speech-to-text, and
+**Kokoro v1.0** and **Piper LibriTTS-R** for text-to-speech. The models of earlier versions (Kokoro v0.19, the VITS
+LibriTTS voice, the earlier Nemotron model, and the Zipformer model) are no longer offered, and the Zipformer model has
+no replacement. The models that you downloaded with an earlier version cannot be used, so after the update:
+
+1. The first time you dictate, the panel says once: "Your speech-to-text model was replaced in this version of
+   CanvasPilot. Choose a new one on the Speech page of the settings and download it." A text-to-speech model that was
+   replaced is announced in the same way, with an **Open Speech settings** button that opens this page.
+2. CanvasPilot then forgets the old choice, so the next time it says that no model is chosen.
+3. Open **Tools > Settings...**, go to the Speech page, choose a new model in each list that you use, and choose
+   **Download**. The new models are downloaded again, even if you had downloaded the old ones; tunable settings such
+   as a voice start at their defaults.
+
+Your microphone, speakers, talk key, and the other settings are kept. The files of the old models stay in the shared
+model store, because other applications may use them.
 
 ## Style Kits Page
 

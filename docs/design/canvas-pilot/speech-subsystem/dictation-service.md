@@ -9,14 +9,14 @@ microphone and the speech-to-text model that the user chose in the settings, sho
 the talk control is held, and returns the final text when it is released. It is the only unit that creates recognition
 sessions and the only one that keeps a speech engine loaded. It also guarantees that the engine is never loaded when it
 cannot work: every state in which dictation is impossible, such as no model chosen, a model that is not downloaded,
-missing native speech files, no microphone, or an engine that will not start, is returned as a result with its own
-explanation and next step, never as an exception.
+a stored model that a new version replaced, missing native speech files, no microphone, or an engine that will not
+start, is returned as a result with its own explanation and next step, never as an exception.
 
 #### Data Model
 
 **DictationAvailability**: `Reason` (`DictationAvailabilityReason`: `Available`, `NoModelChosen`, `ModelNotInstalled`,
-`SpeechRuntimeMissing`, `NoCaptureDevice`, `EngineUnavailable`), `Message` (the explanation for the user, which names
-the next step; empty when available), and `IsAvailable`.
+`SpeechRuntimeMissing`, `NoCaptureDevice`, `EngineUnavailable`, `ModelReplaced`), `Message` (the explanation for the
+user, which names the next step; empty when available), and `IsAvailable`.
 
 **DictationStart**: `Session` (the listening `IDictationSession`, or `null`), `Availability` (why there is no session;
 `Available` when the request was ignored because a session was already listening), and `IsListening`.
@@ -32,23 +32,33 @@ string), and `EndAsync(cancellationToken)`, which returns the final text.
 a flag that says a session is listening or being started, the session that is listening, and a disposed flag. Loading,
 replacing, and releasing the engine are serialized by one gate; the flag and the session are guarded by a lock.
 
-**Native runtime files**: `onnxruntime` and `sherpa-onnx-c-api`, named for the platform (`.dll`, `lib….so`, or
-`lib….dylib`).
+**Native runtime files**: `onnxruntime`, the ONNX inference runtime that every model of the speech library runs on,
+named for the platform (`.dll`, `lib….so`, or `lib….dylib`).
 
 #### Key Methods
 
 **CheckAvailability**: Reads the speech settings in effect and checks, in this order, that a model is chosen, that the
-chosen model is in the catalog, is a speech-to-text model, and is downloaded, that the native speech files are
-present, and that the audio system lists at least one microphone. The first failing check decides the reason and the
-message. It never loads the engine, so the chat can call it when it opens to show the state before the user speaks. A
-failure inside one of the services is logged and returned as `EngineUnavailable`.
+chosen model is in the catalog, is a speech-to-text model, and is downloaded, that the native speech files are present,
+and that the audio system lists at least one microphone. The first failing check decides the reason and the message. A
+chosen model that a catalog which could be read does not list at all was replaced by a new version of the application
+(for example a model of the earlier Sherpa-based speech library): the check returns `ModelReplaced` with a notice that
+the model was replaced and that a new one must be chosen and downloaded on the Speech page, and clears the stale choice
+(see *Replaced models*). It never loads the engine, so the chat can call it when it opens to show the state before the
+user speaks. A failure inside one of the services is logged and returned as `EngineUnavailable`.
 
 **Native files check**: `FindMissingNativeLibraries(baseDirectory)` looks for each required file beside the application,
 which is where the published build keeps it, and in `runtimes/{rid}/native` below it, which is where a build for
 development keeps it, and returns the names that were not found. `{rid}` is made from the platform (`win`, `osx`, or
 `linux` and the process architecture). The application's folder is the folder of the running program. Only the
-inference runtime and the Sherpa interface to it are checked, because they are the files without which the engine can
-crash the process; a missing audio library is reported by the audio system as no microphone.
+inference runtime is checked, because it is the file without which the engine can crash the process; a missing audio
+library is reported by the audio system as no microphone.
+
+**Replaced models**: `ForgetReplacedModel(settings, staleModelId, recognition, logger)` clears a stored model choice
+that the catalog does not list, through `ISettingsService.Update`, together with the parameter values stored for it,
+and leaves the other speech settings alone. It clears the choice only while the settings still name the stale model, so
+a choice that the user made in the meantime is kept. Because the choice is cleared, the notice is given once: the next
+check says that no model is chosen. A catalog that cannot be read never clears a choice, because the model store may be
+damaged rather than the model replaced. The reply speaker uses the same method for the text-to-speech choice.
 
 **PrepareAsync**: Does the checks of `CheckAvailability` and, when dictation is available, loads the engine ahead of
 time so that the first press responds at once. While a session is listening it leaves a loaded engine alone even when
@@ -96,8 +106,10 @@ those services and of the native recognizer are logged as warnings and returned 
 discard the text recognized before it: the explanation is in `Problem` and `EndAsync` still returns the text. A handler
 of `PartialTextChanged` that throws does not stop the recognition; its failure becomes the `Problem`. A cancelled
 `BeginAsync` or `PrepareAsync` releases what it created and rethrows the cancellation. Failures to write a log entry are
-ignored. The recognized text is never written to the log; only events (the engine loaded and how long it took,
-dictation started and ended) and failures are. The constructors refuse missing services with `ArgumentNullException`.
+ignored. A settings file that cannot be written while a replaced model is cleared is logged as a warning; the notice is
+then given again on the next check. The recognized text is never written to the log; only events (the engine loaded and
+how long it took, dictation started and ended) and failures are. The constructors refuse missing services with
+`ArgumentNullException`.
 
 The checks are deliberately broad: a missing file that crashes the process cannot be caught after the fact, so the
 service never loads an engine unless the native files and the model are verified to be present, and the broad catches
@@ -106,7 +118,7 @@ keep the remaining native failures from reaching the user as a crash.
 #### Dependencies
 
 - **SettingsService** (through `ISettingsService`) — the current speech settings: the chosen model, its stored
-  parameters, and the chosen microphone.
+  parameters, and the chosen microphone; `Update` clears a stored model that a new version replaced.
 - **SpeechModelService** (through `ISpeechModelService`) — lists the models and loads the engine; the library's
   `ISpeechRecognizerEngine` and the model descriptor types are the types it returns.
 - **AudioDeviceService** (through `IAudioDeviceService`) — lists the microphones and creates the capture device.

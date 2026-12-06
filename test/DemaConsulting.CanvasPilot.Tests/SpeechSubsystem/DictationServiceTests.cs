@@ -89,7 +89,7 @@ public sealed class DictationServiceTests : IDisposable
         noModel.Settings.Current = new AppSettings();
         var notInstalled = new DictationHarness();
         notInstalled.ListInstalled(SpeechModelState.NotDownloaded);
-        var noRuntime = new DictationHarness { MissingRuntimeFiles = ["onnxruntime.dll", "sherpa-onnx-c-api.dll"] };
+        var noRuntime = new DictationHarness { MissingRuntimeFiles = ["onnxruntime.dll"] };
         var noMicrophone = new DictationHarness();
         noMicrophone.Audio.Enumerate().Returns(new AudioDeviceSnapshot([], []));
         var harnesses = new[] { noModel, notInstalled, noRuntime, noMicrophone };
@@ -121,30 +121,76 @@ public sealed class DictationServiceTests : IDisposable
     }
 
     /// <summary>
-    ///     Test that a model of the wrong kind, an unknown model, and an unreadable model catalog are all reported as
-    ///     a model that is not installed, with the catalog's explanation when there is one.
+    ///     Test that a model of the wrong kind and an unreadable model catalog are both reported as a model that is not
+    ///     installed, with the catalog's explanation when there is one, and that neither clears the stored choice.
     /// </summary>
     [Fact]
-    public void DictationService_CheckAvailability_WrongOrUnknownOrUnreadableModel_ReportsModelNotInstalled()
+    public void DictationService_CheckAvailability_WrongKindOrUnreadableModel_ReportsModelNotInstalled()
     {
-        // Arrange: a synthesis model chosen as the speech-to-text model, an unknown model, and an unreadable catalog
+        // Arrange: a synthesis model chosen as the speech-to-text model, and an unreadable catalog
         var wrongKind = new DictationHarness();
         wrongKind.ListInstalled(role: SpeechModelRole.Synthesis);
-        var unknown = new DictationHarness();
-        unknown.Settings.Current = new AppSettings { Speech = new SpeechSettings { SttModelId = "other" } };
         var unreadable = new DictationHarness();
         unreadable.Models.Enumerate().Returns(SpeechModelList.Unavailable("The drive is not ready."));
 
         // Act: check each
-        var results = new[] { wrongKind, unknown, unreadable }.Select(harness =>
+        var results = new[] { wrongKind, unreadable }.Select(harness =>
         {
             using var service = harness.CreateService();
             return service.CheckAvailability();
         }).ToArray();
 
-        // Assert: all three are a model that is not installed, and the last one carries the explanation
+        // Assert: both are a model that is not installed, the last one carries the explanation, and the stored
+        // choices are kept, because a catalog that cannot be read must not erase them
         Assert.All(results, result => Assert.Equal(DictationAvailabilityReason.ModelNotInstalled, result.Reason));
-        Assert.Contains("The drive is not ready.", results[2].Message, StringComparison.Ordinal);
+        Assert.Contains("The drive is not ready.", results[1].Message, StringComparison.Ordinal);
+        Assert.Equal("stt-one", wrongKind.Settings.Current.Speech.SttModelId);
+        Assert.Equal("stt-one", unreadable.Settings.Current.Speech.SttModelId);
+    }
+
+    /// <summary>
+    ///     Test that a stored speech-to-text model that the catalog does not list, as after an update replaced the
+    ///     models, is reported once as replaced with a notice that leads to the Speech page, that the stale choice and
+    ///     its parameter values are cleared while the other choices are kept, and that the next check says that no
+    ///     model is chosen.
+    /// </summary>
+    [Fact]
+    public void DictationService_CheckAvailability_ReplacedModel_NoticeOnceAndClearsChoice()
+    {
+        // Arrange: settings from an earlier version that name a model this version does not list
+        var harness = new DictationHarness();
+        harness.Settings.Current = new AppSettings
+        {
+            Speech = new SpeechSettings
+            {
+                SttModelId = "streaming-zipformer-en-2023-06-26",
+                TtsModelId = "tts-kept",
+                CaptureDevice = "Mic A",
+                ModelParameters = new Dictionary<string, IReadOnlyDictionary<string, string>>
+                {
+                    ["streaming-zipformer-en-2023-06-26"] = new Dictionary<string, string> { ["threads"] = "2" },
+                    ["tts-kept"] = new Dictionary<string, string> { ["voice"] = "b" },
+                },
+            },
+        };
+        using var service = harness.CreateService();
+
+        // Act: check twice
+        var first = service.CheckAvailability();
+        var second = service.CheckAvailability();
+
+        // Assert: the first check is the notice, the stale choice is cleared, the other choices are kept, the next
+        // check says that no model is chosen, and no engine was loaded
+        Assert.Equal(DictationAvailabilityReason.ModelReplaced, first.Reason);
+        Assert.Contains("replaced", first.Message, StringComparison.Ordinal);
+        Assert.Contains("Speech page", first.Message, StringComparison.Ordinal);
+        var speech = harness.Settings.Current.Speech;
+        Assert.Equal(string.Empty, speech.SttModelId);
+        Assert.Equal("tts-kept", speech.TtsModelId);
+        Assert.Equal("Mic A", speech.CaptureDevice);
+        Assert.Equal(["tts-kept"], speech.ModelParameters.Keys);
+        Assert.Equal(DictationAvailabilityReason.NoModelChosen, second.Reason);
+        Assert.Equal(0, harness.Loads);
     }
 
     /// <summary>
@@ -816,25 +862,27 @@ public sealed class DictationServiceTests : IDisposable
     }
 
     /// <summary>
-    ///     Test that the check of the native files names both required libraries when the folder has neither, and
-    ///     only the missing one when it has one.
+    ///     Test that the check of the native files names the inference runtime when the folder has no native file or
+    ///     only an unrelated one, and names nothing once the inference runtime is there.
     /// </summary>
     [Fact]
     public void DictationService_FindMissingNativeLibraries_EmptyOrPartialFolder_NamesWhatIsMissing()
     {
-        // Arrange: an empty application folder, then one with only the inference runtime
+        // Arrange: an empty application folder, to which an unrelated native file and then the runtime are added
         var folder = Directory.CreateDirectory(Path.Combine(_tempRoot, "app")).FullName;
         var onnx = DictationService.NativeFileName("onnxruntime");
-        var sherpa = DictationService.NativeFileName("sherpa-onnx-c-api");
 
-        // Act: check, add the file, check again
+        // Act: check, add an unrelated file, check, add the runtime, check again
         var empty = DictationService.FindMissingNativeLibraries(folder);
-        File.WriteAllBytes(Path.Combine(folder, onnx), [0]);
+        File.WriteAllBytes(Path.Combine(folder, DictationService.NativeFileName("portaudio")), [0]);
         var partial = DictationService.FindMissingNativeLibraries(folder);
+        File.WriteAllBytes(Path.Combine(folder, onnx), [0]);
+        var complete = DictationService.FindMissingNativeLibraries(folder);
 
-        // Assert: both were missing at first, and then only the Sherpa interface
-        Assert.Equal([onnx, sherpa], empty);
-        Assert.Equal([sherpa], partial);
+        // Assert: the runtime was named until it was added
+        Assert.Equal([onnx], empty);
+        Assert.Equal([onnx], partial);
+        Assert.Empty(complete);
     }
 
     /// <summary>
@@ -859,7 +907,7 @@ public sealed class DictationServiceTests : IDisposable
 
         var architecture = System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant();
         var runtimeFolder = Directory.CreateDirectory(Path.Combine(development, "runtimes", $"{system}-{architecture}", "native")).FullName;
-        foreach (var library in new[] { "onnxruntime", "sherpa-onnx-c-api" })
+        foreach (var library in new[] { "onnxruntime" })
         {
             File.WriteAllBytes(Path.Combine(published, DictationService.NativeFileName(library)), [0]);
             File.WriteAllBytes(Path.Combine(runtimeFolder, DictationService.NativeFileName(library)), [0]);

@@ -22,16 +22,19 @@ using System.Globalization;
 using DemaConsulting.CanvasPilot.LoggingSubsystem;
 using DemaConsulting.Speech.Diagnostics;
 using DemaConsulting.Speech.ModelManagementSubsystem;
+using DemaConsulting.Speech.Onnx.Kokoro;
+using DemaConsulting.Speech.Onnx.NemotronStt;
+using DemaConsulting.Speech.Onnx.Piper;
 using DemaConsulting.Speech.RecognitionSubsystem;
-using DemaConsulting.Speech.Sherpa;
 using DemaConsulting.Speech.SynthesisSubsystem;
 
 namespace DemaConsulting.CanvasPilot.SpeechSubsystem;
 
 /// <summary>
 ///     Lists, downloads, and loads speech models (speech-to-text for dictation and text-to-speech for spoken replies)
-///     through the DemaConsulting.Speech library's
-///     <see cref="SpeechModelCatalog" />, filled with the models of the Sherpa package. The catalog uses the
+///     through the DemaConsulting.Speech library's <see cref="SpeechModelCatalog" />, filled with the models of the
+///     Kokoro and Piper text-to-speech and Nemotron speech-to-text model packages, which run on the ONNX Runtime. The models are listed through the catalog's model descriptors and
+///     generic model interfaces, so no model identifier is written in the application. The catalog uses the
 ///     library's default model store, which is shared with other DEMA Consulting applications. The catalog is
 ///     created on first use and released by <see cref="Dispose" />.
 /// </summary>
@@ -70,7 +73,7 @@ public sealed class SpeechModelService : ISpeechModelService, IDisposable
     private bool _disposed;
 
     /// <summary>
-    ///     Creates a service over the library's default model store with the Sherpa models.
+    ///     Creates a service over the library's default model store with the Kokoro, Piper, and Nemotron models.
     /// </summary>
     /// <param name="logger">The application log, or <see langword="null" /> for none.</param>
     public SpeechModelService(RollingFileLogger? logger = null)
@@ -373,7 +376,8 @@ public sealed class SpeechModelService : ISpeechModelService, IDisposable
     }
 
     /// <summary>
-    ///     Creates the catalog of the real service: the library's default store plus the Sherpa models.
+    ///     Creates the catalog of the real service: the library's default store plus the Kokoro, Piper, and Nemotron
+    ///     models.
     /// </summary>
     /// <returns>The catalog.</returns>
     private static SpeechModelCatalog CreateDefaultCatalog()
@@ -381,7 +385,7 @@ public sealed class SpeechModelService : ISpeechModelService, IDisposable
         var catalog = new SpeechModelCatalog();
         try
         {
-            return catalog.AddSherpaModels();
+            return catalog.AddKokoroModels().AddPiperModels().AddNemotronSttModels();
         }
         catch
         {

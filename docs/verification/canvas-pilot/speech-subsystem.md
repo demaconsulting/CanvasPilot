@@ -46,8 +46,10 @@ FileAssert test runs only in the Windows build job after the application is publ
   a key that was stored and is not safe is read as the default, and the key that is stored is the one that is in effect
   after OK. These rules are verified in the unit tests of `PushToTalkBinding` and `SpeechSettingsPage` (see their
   verification documents) because they need no dialog and no composition.
-- The published win-x64 folder contains `sherpa-onnx-c-api.dll`, `onnxruntime.dll`, and `portaudio.dll`, and so does the
-  installer package.
+- A settings file from an earlier version whose models the running version no longer offers gives dictation and the
+  speaker button each one notice that the model was replaced and leads to the Speech page, and the settings file then
+  holds no model choice.
+- The published win-x64 folder contains `onnxruntime.dll` and `portaudio.dll`, and so does the installer package.
 
 ### Manual Verification
 
@@ -58,13 +60,18 @@ requirement. They are performed before a release, on a machine with the installe
   hold the talk control and say a sentence, then let go. The words appear while the control is held, the final text is
   what was said, and the last word is not cut off. Repeat several times without restarting the application; the first
   hold may take a moment, the later ones do not.
-- **Native speech files**: In the installed folder, `sherpa-onnx-c-api.dll`, `onnxruntime.dll`, and `portaudio.dll` are
+- **Native speech files**: In the installed folder, `onnxruntime.dll` and `portaudio.dll` are
   beside `CanvasPilot.exe`. Temporarily move `onnxruntime.dll` away and hold the talk control: the application says that
   the speech runtime is missing and does not crash. Move it back.
 - **Microphone privacy**: Turn off "Let desktop apps access your microphone" in the Windows privacy settings and hold
   the talk control: the application says that no microphone could be used and names the permission. Turn it back on.
 - **No model, no microphone**: With no model chosen, then with a model that is not downloaded, then with the microphone
   unplugged, hold the talk control. Each case gives its own message.
+- **Upgrade from the Sherpa-based models**: On a machine where a version of CanvasPilot before Speech 0.3.0 had a
+  speech-to-text and a text-to-speech model chosen, install this version. Hold the talk control: the composer says once
+  that the speech-to-text model was replaced and to choose a new one on the Speech page. Turn on the speaker button: the
+  notice says the text-to-speech model was replaced, and its *Open Speech settings* button opens the Speech page, where
+  the new models can be chosen and downloaded. Hold the talk control again: it now says that no model is chosen.
 - **Talk key on a real keyboard**: On a laptop whose function keys have media functions, hold F9 with and without the Fn
   key and confirm that dictation starts and ends with the key that reaches the window (if the computer swallows F9,
   choose another key on the Speech page). On the Speech page click the box, press `Ctrl+Shift+Space`, choose OK, and
@@ -116,10 +123,17 @@ preparation are made. The reasons are no model chosen, model not installed, and 
 requests of the last state, and the backend was never built. This scenario is tested by
 `SpeechSubsystem_Dictation_UnavailableStates_AreExplainedWithoutLoadingAnEngine`.
 
+**SpeechSubsystem_ReplacedModels_EarlierVersionChoices_NoticeOnceAndClearedFromSettingsFile**: A settings file names a
+speech-to-text and a text-to-speech model of the earlier Sherpa-based speech library, a microphone, and speakers, and
+the real model service lists a catalog that does not have those models. Dictation and the reply speaker are each
+checked: both report that the model was replaced, with a notice that names the Speech page. A fresh settings service
+then loads no model choice but the same devices, and the next checks of both say that no model is chosen. This scenario
+is tested by `SpeechSubsystem_ReplacedModels_EarlierVersionChoices_NoticeOnceAndClearedFromSettingsFile`.
+
 **Speech_NativeRuntimePublished**: After the Windows build job publishes the application self-contained for win-x64 and
 before the installer is built from that folder, FileAssert asserts that `publish/win-x64` holds exactly one each of
-`sherpa-onnx-c-api.dll`, `onnxruntime.dll`, and `portaudio.dll`, each of a plausible size. A later step of the same job
-reads the file table of the installer package and fails when any of the three is not listed. This scenario is tested by
+`onnxruntime.dll` and `portaudio.dll`, each of a plausible size. A later step of the same job
+reads the file table of the installer package and fails when either is not listed. This scenario is tested by
 `Speech_NativeRuntimePublished`.
 
 **SpeechSubsystem_AnnounceChosenEntries_SpeechPageLists_ReadAsTheirShownWords**: A dialog over the Speech page, the real

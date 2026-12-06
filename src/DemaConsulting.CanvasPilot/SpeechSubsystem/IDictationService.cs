@@ -32,7 +32,7 @@ public enum DictationAvailabilityReason
     /// <summary>No speech-to-text model is chosen on the Speech page of the settings.</summary>
     NoModelChosen,
 
-    /// <summary>The chosen speech-to-text model is not installed, is unknown, or cannot be listed.</summary>
+    /// <summary>The chosen speech-to-text model is not installed, is of the wrong kind, or cannot be listed.</summary>
     ModelNotInstalled,
 
     /// <summary>The application is missing the native files that run speech recognition.</summary>
@@ -43,6 +43,12 @@ public enum DictationAvailabilityReason
 
     /// <summary>The model is installed, but its speech engine could not be started.</summary>
     EngineUnavailable,
+
+    /// <summary>
+    ///     The stored speech-to-text model is not one that this version of the application knows, because a new version
+    ///     replaced the models; the stored choice was cleared so that the user is told once.
+    /// </summary>
+    ModelReplaced,
 }
 
 /// <summary>
