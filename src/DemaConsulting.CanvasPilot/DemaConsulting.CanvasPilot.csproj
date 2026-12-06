@@ -46,7 +46,7 @@
   <ItemGroup>
     <!-- The help cards of CanvasPilot are the files below the Help folder; DemaConsulting.HelpCards embeds them from
          its build targets (a direct reference is needed, the targets are not transitive). -->
-    <PackageReference Include="DemaConsulting.HelpCards" Version="0.1.0-beta.7" />
+    <PackageReference Include="DemaConsulting.HelpCards" Version="0.1.0-beta.8" />
   </ItemGroup>
 
   <ItemGroup>
