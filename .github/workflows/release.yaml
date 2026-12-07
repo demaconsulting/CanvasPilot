@@ -62,3 +62,4 @@ jobs:
           artifacts: artifacts/*
           bodyFile: artifacts/build_notes.md
           generateReleaseNotes: false
+          prerelease: ${{ contains(inputs.version, '-') }}

@@ -122,7 +122,7 @@ public sealed class BuiltInStyleKitTests : IDisposable
     /// <summary>
     ///     Validates that every example of every kit is on the palette of its own kit, as the style check measures it: the
     ///     picture passes, and less than 1.5 percent of its pixels are off the palette. The bound is the largest value that
-    ///     was measured (0.941 percent, for the flowchart of the kit DEMA, drawn by CanvasNet.Viewer 0.2.0-beta.16), rounded up.
+    ///     was measured (0.941 percent, for the flowchart of the kit DEMA, drawn by CanvasNet.Viewer), rounded up.
     /// </summary>
     [Fact]
     public async Task BuiltInStyleKits_Examples_AreOnTheirOwnKitsPalette()
