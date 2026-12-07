@@ -63,6 +63,12 @@ choice and its parameter values are cleared while the text-to-speech model, its 
 are kept; the second check says that no model is chosen; and no engine is loaded. This scenario is tested by
 `DictationService_CheckAvailability_ReplacedModel_NoticeOnceAndClearsChoice`.
 
+**DictationService_PrepareAsync_ReplacedModel_KeepsChoiceUntilTheNoticeIsShown**: The settings name a speech-to-text
+model of an earlier version that the catalog does not list. Preparing twice reports that the model was replaced but
+keeps the stale choice; the first press then reports the replacement with a notice that names the Speech page and clears
+the choice, the second press says that no model is chosen, and no engine is loaded. This scenario is tested by
+`DictationService_PrepareAsync_ReplacedModel_KeepsChoiceUntilTheNoticeIsShown`.
+
 **DictationService_CheckAvailability_AudioSystemUnusable_ReportsNoCaptureDeviceWithProblem**: The audio system reports
 that its library is missing. The result is no capture device, and its message contains the explanation. This scenario is
 tested by `DictationService_CheckAvailability_AudioSystemUnusable_ReportsNoCaptureDeviceWithProblem`.

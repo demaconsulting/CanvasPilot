@@ -135,13 +135,17 @@ sections:
                   The DictationService shall report a stored speech-to-text model that the model catalog, read
                   successfully, does not list with a reason of its own and a notice that the model was replaced and
                   that a new one must be chosen and downloaded on the Speech page, and shall clear the stored choice and
-                  its parameter values so that the notice is given once, without loading an engine.
+                  its parameter values when the notice is given by a check or a press of the talk control, but not when
+                  it is preparing, so that the notice reaches the user once, without loading an engine.
                 justification: |
                   A model that a new version no longer offers cannot be downloaded, so reporting it as not downloaded
-                  would point the user at a step that cannot succeed. A catalog that cannot be read gives no such
-                  notice and keeps the choice, because the model store may be damaged rather than the model replaced.
+                  would point the user at a step that cannot succeed. Preparing runs in the background when the chat is
+                  shown and its answer is not shown, so clearing the choice there would lose the notice. A catalog that
+                  cannot be read gives no such notice and keeps the choice, because the model store may be damaged
+                  rather than the model replaced.
                 tests:
                   - DictationService_CheckAvailability_ReplacedModel_NoticeOnceAndClearsChoice
+                  - DictationService_PrepareAsync_ReplacedModel_KeepsChoiceUntilTheNoticeIsShown
                   - DictationService_CheckAvailability_WrongKindOrUnreadableModel_ReportsModelNotInstalled
 
               - id: CanvasPilot-DictationService-CheckSpeechRuntimeFirst

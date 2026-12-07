@@ -24,8 +24,12 @@ is behind the `IReplySpeaker` contract so that the chat can be tested without a 
 present, and a playback device; it loads nothing. A chosen model that a catalog which could be read does not list at all
 was replaced by a new version of the application: the check returns `ModelReplaced` with a notice that a new model must
 be chosen and downloaded on the Speech page, and clears the stale choice and its parameter values with
-`DictationService.ForgetReplacedModel`, so that the notice is given once. The speaker button shows the notice with its
-*Open Speech settings* action.
+`DictationService.ForgetReplacedModel`, so that the notice is given once. A reply that is spoken over such a model
+reports the same reason through `SpeakingFailed` and clears the choice, unless the reply was stopped. `PrepareAsync`
+returns `ModelReplaced` but keeps the stale choice, because the chat panel prepares when it is shown and does not show
+the answer; the stale choice keeps the notice pending until a check or a reply shows it. The speaker button shows the
+notice with its *Open Speech settings* action, and neither its state nor the stored choice to read replies aloud is
+changed.
 
 **PrepareAsync(ct)**: loads the engine in the background.
 

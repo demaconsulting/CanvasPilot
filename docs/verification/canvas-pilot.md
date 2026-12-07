@@ -830,6 +830,19 @@ names the model and the reason is that it is not installed. The microphone was n
 sent, and what is sent is "Keep this". This scenario is tested by
 `CanvasPilot_DictateMessage_NoModel_ExplainsAndKeepsDraft`.
 
+**CanvasPilot_DictateMessage_ReplacedModelAtStartup_NoticeOnFirstPressThenNoModel**: The application starts over a
+settings file that names a speech-to-text model of the earlier speech library, and the chat panel prepares dictation as
+it does when it is shown. The stored choice is still there afterwards. The first press of the talk key shows that the
+speech-to-text model was replaced and names the Speech page, and clears the choice; the second press says that no model
+is chosen. This scenario is tested by `CanvasPilot_DictateMessage_ReplacedModelAtStartup_NoticeOnFirstPressThenNoModel`.
+
+**CanvasPilot_SpeakReplies_ReplacedVoiceAtStartup_NoticeOnFirstReplyThenNoModel**: The application starts over a
+settings file that reads replies aloud with a voice of the earlier speech library, and the chat panel prepares the
+spoken replies as it does when it is shown. The stored voice is still there afterwards and no notice is shown. The first
+reply that arrives shows the notice that the text-to-speech model was replaced, with the Speech page, and clears the
+voice, while the speaker button stays on and the stored choice to read replies aloud is kept. This scenario is tested by
+`CanvasPilot_SpeakReplies_ReplacedVoiceAtStartup_NoticeOnFirstReplyThenNoModel`.
+
 **CanvasPilot_MarkImage_DrawOnShownPicture_AddsNumberedChipPinnedToSnapshot**: The composed application's user has a
 two-node Mermaid diagram shown and the typed text "Look: ". The user draws a rectangle with the note "this one" around
 the node `Start` with the pointer, types " and ", and draws an ellipse with the keyboard cursor, skipping the note. The

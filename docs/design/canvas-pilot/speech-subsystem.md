@@ -165,9 +165,11 @@ as when CanvasPilot moved from the Sherpa-based models of the speech library to 
 and Nemotron models. Model identifiers are never written in the application, so the catalog alone decides which models
 exist. When dictation or the speaker button first checks such a choice, `DictationService` or `ReplySpeaker` returns the
 `ModelReplaced` reason with a notice that the model was replaced and that a new one must be chosen and downloaded on the
-Speech page, and clears the stale choice, so that the notice is given once. The speaker button shows the notice in the
-chat panel with its *Open Speech settings* action, which opens the Speech page; dictation shows it in the status line
-of the composer.
+Speech page, and clears the stale choice, so that the notice is given once. The preparation that the chat panel runs
+when it is shown reports the replacement but keeps the stale choice, because its answer is not shown; the notice is then
+given by the first press of the talk control or the first reply that is spoken. The speaker button shows the notice in
+the chat panel with its *Open Speech settings* action, which opens the Speech page; dictation shows it in the status
+line of the composer.
 
 ### Third-party items
 

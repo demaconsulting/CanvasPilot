@@ -310,9 +310,54 @@ public sealed class DictationService : IDictationService, IDisposable
     /// <inheritdoc />
     public DictationAvailability CheckAvailability()
     {
+        return CheckAvailability(forgetReplaced: true);
+    }
+
+    /// <inheritdoc />
+    public async Task<DictationAvailability> PrepareAsync(CancellationToken cancellationToken = default)
+    {
         try
         {
-            var failure = CheckModelAndRuntime(_settings.Current.Speech);
+            // Preparing runs in the background and nobody shows its answer, so a replaced model is reported but not
+            // forgotten: the stale choice stays until a check whose answer the user sees gives the notice.
+            var availability = CheckAvailability(forgetReplaced: false);
+            if (!availability.IsAvailable)
+            {
+                return availability;
+            }
+
+            var lookup = await GetEngineAsync(_settings.Current.Speech, forSession: false, cancellationToken).ConfigureAwait(false);
+            return lookup.Failure ?? DictationAvailability.Ready;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            // Preparing is a convenience that runs in the background; if it fails, the failure is logged and the
+            // user finds out, with the reason, when they press the talk button.
+            LogProblem("Preparing the speech engine failed.", ex);
+            return new DictationAvailability(
+                DictationAvailabilityReason.EngineUnavailable,
+                $"Speech recognition could not be prepared. {SeeLogHint}");
+        }
+    }
+
+    /// <summary>
+    ///     Does the work of <see cref="CheckAvailability()" /> for the public check, whose answer the user is shown, and
+    ///     for the preparation, whose answer nobody sees.
+    /// </summary>
+    /// <param name="forgetReplaced">
+    ///     Whether a stored model that a new version replaced is cleared, which is only right when the answer, the
+    ///     one-time notice, reaches the user.
+    /// </param>
+    /// <returns>Whether dictation can be used, and why not.</returns>
+    private DictationAvailability CheckAvailability(bool forgetReplaced)
+    {
+        try
+        {
+            var failure = CheckModelAndRuntime(_settings.Current.Speech, forgetReplaced);
             if (failure is not null)
             {
                 return failure;
@@ -337,35 +382,6 @@ public sealed class DictationService : IDictationService, IDisposable
             return new DictationAvailability(
                 DictationAvailabilityReason.EngineUnavailable,
                 $"Speech recognition could not be checked. {SeeLogHint}");
-        }
-    }
-
-    /// <inheritdoc />
-    public async Task<DictationAvailability> PrepareAsync(CancellationToken cancellationToken = default)
-    {
-        try
-        {
-            var availability = CheckAvailability();
-            if (!availability.IsAvailable)
-            {
-                return availability;
-            }
-
-            var lookup = await GetEngineAsync(_settings.Current.Speech, forSession: false, cancellationToken).ConfigureAwait(false);
-            return lookup.Failure ?? DictationAvailability.Ready;
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            // Preparing is a convenience that runs in the background; if it fails, the failure is logged and the
-            // user finds out, with the reason, when they press the talk button.
-            LogProblem("Preparing the speech engine failed.", ex);
-            return new DictationAvailability(
-                DictationAvailabilityReason.EngineUnavailable,
-                $"Speech recognition could not be prepared. {SeeLogHint}");
         }
     }
 
@@ -459,7 +475,7 @@ public sealed class DictationService : IDictationService, IDisposable
     {
         // Step 2: check the model and the native files before anything is loaded.
         var speech = _settings.Current.Speech;
-        var failure = CheckModelAndRuntime(speech);
+        var failure = CheckModelAndRuntime(speech, forgetReplaced: true);
         if (failure is not null)
         {
             return new DictationStart(null, failure);
@@ -537,8 +553,12 @@ public sealed class DictationService : IDictationService, IDisposable
     ///     before an engine is loaded.
     /// </summary>
     /// <param name="speech">The speech settings in effect.</param>
+    /// <param name="forgetReplaced">
+    ///     Whether a stored model that a new version replaced is cleared. Only a caller whose answer reaches the user
+    ///     clears it, so that the one-time notice is never lost to a check whose answer nobody sees.
+    /// </param>
     /// <returns>Why dictation cannot be used, or <see langword="null" /> when these checks pass.</returns>
-    private DictationAvailability? CheckModelAndRuntime(SpeechSettings speech)
+    private DictationAvailability? CheckModelAndRuntime(SpeechSettings speech, bool forgetReplaced)
     {
         // Step 1: a model must be chosen.
         if (string.IsNullOrWhiteSpace(speech.SttModelId))
@@ -561,9 +581,13 @@ public sealed class DictationService : IDictationService, IDisposable
         if (descriptor is null)
         {
             // A model that a catalog which could be read does not list at all was replaced by a new version of the
-            // application. The choice is cleared so that the notice is given once, and the next check says that no
-            // model is chosen.
-            ForgetReplacedModel(_settings, speech.SttModelId, recognition: true, _logger);
+            // application. When the answer reaches the user the choice is cleared, so that the notice is given once and
+            // the next check says that no model is chosen; otherwise the stale choice is kept until it does.
+            if (forgetReplaced)
+            {
+                ForgetReplacedModel(_settings, speech.SttModelId, recognition: true, _logger);
+            }
+
             return new DictationAvailability(DictationAvailabilityReason.ModelReplaced, SttModelReplacedMessage);
         }
 

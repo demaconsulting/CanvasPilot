@@ -43,7 +43,10 @@ and that the audio system lists at least one microphone. The first failing check
 chosen model that a catalog which could be read does not list at all was replaced by a new version of the application
 (for example a model of the earlier Sherpa-based speech library): the check returns `ModelReplaced` with a notice that
 the model was replaced and that a new one must be chosen and downloaded on the Speech page, and clears the stale choice
-(see *Replaced models*). It never loads the engine, so the chat can call it when it opens to show the state before the
+(see *Replaced models*). `BeginAsync` does the same, because its answer is shown too, and `PrepareAsync` returns
+`ModelReplaced` but keeps the stale choice: the chat panel prepares when it is shown and does not show the answer, so
+clearing there would lose the notice. The stale choice itself keeps the notice pending, also across restarts, until a
+check or a press shows it. It never loads the engine, so the chat can call it when it opens to show the state before the
 user speaks. A failure inside one of the services is logged and returned as `EngineUnavailable`.
 
 **Native files check**: `FindMissingNativeLibraries(baseDirectory)` looks for each required file beside the application,

@@ -17,7 +17,11 @@
          products with the same version number to upgrade each other"), so it must not be
          combined with AllowSameVersionUpgrades. -->
     <MajorUpgrade AllowDowngrades="yes" />
-    <MediaTemplate EmbedCab="yes" />
+    <!-- One cabinet, embedded in the package. WiX starts a new cabinet when the files of one exceed
+         MaximumUncompressedMediaSize (200 MB by default), and the self-contained application with the
+         speech inference runtime is larger than that, so the limit is raised well above the published
+         size; the build asserts that the package has exactly one media row with an embedded cabinet. -->
+    <MediaTemplate EmbedCab="yes" MaximumUncompressedMediaSize="1024" />
 
     <!-- Closes a running CanvasPilot before install/upgrade so file replacement never
          fails because the app is open. Sends a close message first (giving the user a chance

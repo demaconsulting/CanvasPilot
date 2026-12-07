@@ -281,9 +281,23 @@ public sealed class ReplySpeaker : IReplySpeaker, IDisposable
     /// <inheritdoc />
     public SpokenReplyAvailability CheckAvailability()
     {
+        return CheckAvailability(forgetReplaced: true);
+    }
+
+    /// <summary>
+    ///     Does the work of <see cref="CheckAvailability()" /> for the public check, whose answer the user is shown, and
+    ///     for the preparation, whose answer nobody sees.
+    /// </summary>
+    /// <param name="forgetReplaced">
+    ///     Whether a stored model that a new version replaced is cleared, which is only right when the answer, the
+    ///     one-time notice, reaches the user.
+    /// </param>
+    /// <returns>Whether replies can be read aloud, and why not.</returns>
+    private SpokenReplyAvailability CheckAvailability(bool forgetReplaced)
+    {
         try
         {
-            var failure = CheckModelAndRuntime(_settings.Current.Speech);
+            var failure = CheckModelAndRuntime(_settings.Current.Speech, forgetReplaced);
             if (failure is not null)
             {
                 return failure;
@@ -316,7 +330,9 @@ public sealed class ReplySpeaker : IReplySpeaker, IDisposable
     {
         try
         {
-            var availability = CheckAvailability();
+            // Preparing runs in the background and nobody shows its answer, so a replaced model is reported but not
+            // forgotten: the stale choice stays until a check or a reply whose answer the user sees gives the notice.
+            var availability = CheckAvailability(forgetReplaced: false);
             if (!availability.IsAvailable)
             {
                 return availability;
@@ -562,9 +578,16 @@ public sealed class ReplySpeaker : IReplySpeaker, IDisposable
         {
             // Step 1: check the model and the native files before anything is loaded
             var speech = _settings.Current.Speech;
-            var failure = CheckModelAndRuntime(speech);
+            var failure = CheckModelAndRuntime(speech, forgetReplaced: false);
             if (failure is not null)
             {
+                // A replaced model is forgotten only when its notice is reported, so a text that was stopped in the
+                // meantime does not lose the one-time notice
+                if (failure.Reason == SpokenReplyAvailabilityReason.ModelReplaced && !cancellationToken.IsCancellationRequested)
+                {
+                    DictationService.ForgetReplacedModel(_settings, speech.TtsModelId, recognition: false, _logger);
+                }
+
                 ReportFailure(failure, cancellationToken);
                 return;
             }
@@ -682,8 +705,12 @@ public sealed class ReplySpeaker : IReplySpeaker, IDisposable
     ///     must hold before an engine is loaded.
     /// </summary>
     /// <param name="speech">The speech settings in effect.</param>
+    /// <param name="forgetReplaced">
+    ///     Whether a stored model that a new version replaced is cleared. Only a caller whose answer reaches the user
+    ///     clears it, so that the one-time notice is never lost to a check whose answer nobody sees.
+    /// </param>
     /// <returns>Why replies cannot be read aloud, or <see langword="null" /> when these checks pass.</returns>
-    private SpokenReplyAvailability? CheckModelAndRuntime(SpeechSettings speech)
+    private SpokenReplyAvailability? CheckModelAndRuntime(SpeechSettings speech, bool forgetReplaced)
     {
         // Step 1: a model must be chosen.
         if (string.IsNullOrWhiteSpace(speech.TtsModelId))
@@ -706,9 +733,13 @@ public sealed class ReplySpeaker : IReplySpeaker, IDisposable
         if (descriptor is null)
         {
             // A model that a catalog which could be read does not list at all was replaced by a new version of the
-            // application. The choice is cleared so that the notice is given once, and the next check says that no
-            // model is chosen.
-            DictationService.ForgetReplacedModel(_settings, speech.TtsModelId, recognition: false, _logger);
+            // application. When the answer reaches the user the choice is cleared, so that the notice is given once and
+            // the next check says that no model is chosen; otherwise the stale choice is kept until it does.
+            if (forgetReplaced)
+            {
+                DictationService.ForgetReplacedModel(_settings, speech.TtsModelId, recognition: false, _logger);
+            }
+
             return new SpokenReplyAvailability(SpokenReplyAvailabilityReason.ModelReplaced, TtsModelReplacedMessage);
         }
 

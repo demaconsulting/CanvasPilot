@@ -240,11 +240,13 @@ jobs:
           --property:PublishSingleFile=true
           --output publish/win-x64
 
-      - name: Remove debug symbols and docs from published output (win-x64)
+      - name: Remove debug symbols, docs, and import libraries from published output (win-x64)
         if: matrix.os == 'windows-latest'
         shell: pwsh
         run: |
-          Get-ChildItem publish/win-x64 -Include *.pdb,*.xml -Recurse | Remove-Item -Force
+          # The import libraries (*.lib) that the ONNX Runtime package puts beside its native files are only for linking
+          # native code and are not needed at run time, so they are not shipped
+          Get-ChildItem publish/win-x64 -Include *.pdb,*.xml,*.lib -Recurse | Remove-Item -Force
 
       - name: Smoke test the published application (win-x64)
         if: matrix.os == 'windows-latest'
@@ -292,7 +294,8 @@ jobs:
         shell: pwsh
         run: |
           # The speech engine cannot run, and can even crash the process, without the native inference
-          # and audio libraries beside the application, so the delivered package must contain them. The style kits that come with the program are loose files in the StyleKits folder
+          # and audio libraries beside the application, so the delivered package must contain them. The
+          # style kits that come with the program are loose files in the StyleKits folder
           # (style.json three times, and the three example files of each kit), so the package must list
           # them as well. The installer harvests publish/win-x64 with its sub-folders, and this reads what
           # the MSI actually lists in its File table (names are stored as "short|long", so the long name

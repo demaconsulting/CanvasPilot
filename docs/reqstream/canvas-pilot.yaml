@@ -620,6 +620,7 @@ sections:
           - CanvasPilot_DictateMessage_HoldToTalk_AddsOneDictatedBlockAndExplainsWhenUnavailable
           - CanvasPilot_DictateMessage_HeldAndReleased_InsertsOneBlock
           - CanvasPilot_DictateMessage_NoModel_ExplainsAndKeepsDraft
+          - CanvasPilot_DictateMessage_ReplacedModelAtStartup_NoticeOnFirstPressThenNoModel
 
       - id: CanvasPilot-System-SpeakReplies
         title: >-
@@ -649,6 +650,7 @@ sections:
         tests:
           - CanvasPilot_SpeakReplies_ToggleOnAndReply_SpeaksOnlyTheWordsAndRemembersTheChoice
           - CanvasPilot_SpeakReplies_NoModel_ExplainsAndOpensTheSpeechPage
+          - CanvasPilot_SpeakReplies_ReplacedVoiceAtStartup_NoticeOnFirstReplyThenNoModel
 
       - id: CanvasPilot-System-SelfContainedSpeechRuntime
         title: >-

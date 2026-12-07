@@ -81,6 +81,13 @@ that names the Speech page; the stale choice and its parameter values are cleare
 kept; the second check says that no model is chosen; and no engine is loaded. This scenario is tested by
 ReplySpeaker_CheckAvailability_ReplacedModel_NoticeOnceAndClearsChoice.
 
+**ReplySpeaker_PrepareAsync_ReplacedModel_KeepsChoiceUntilTheNoticeIsShown**: The settings read replies aloud with a
+text-to-speech model of an earlier version that the catalog does not list. Preparing reports that the model was
+replaced but keeps the stale choice; the first reply that is spoken reports the replacement through the failure event
+and clears the choice, the second reports that no model is chosen, the choice to read replies aloud is kept, and no
+engine is loaded. This scenario is tested by
+ReplySpeaker_PrepareAsync_ReplacedModel_KeepsChoiceUntilTheNoticeIsShown.
+
 **ReplySpeaker_CheckAvailability_NoPlaybackDevice_Explains**: No playback device is explained. This scenario is tested
 by ReplySpeaker_CheckAvailability_NoPlaybackDevice_Explains.
 

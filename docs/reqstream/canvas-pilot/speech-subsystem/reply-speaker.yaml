@@ -122,13 +122,17 @@ sections:
                   The ReplySpeaker shall report a stored text-to-speech model that the model catalog, read successfully,
                   does not list with a reason of its own and a notice that the model was replaced and that a new one must
                   be chosen and downloaded on the Speech page, and shall clear the stored choice and its parameter values
-                  so that the notice is given once, without loading an engine.
+                  when the notice is given by a check or by a reply that could not be spoken, but not when it is
+                  preparing, so that the notice reaches the user once, without loading an engine.
                 justification: |
                   A voice that a new version no longer offers cannot be downloaded, so reporting it as not downloaded
                   would point the user at a step that cannot succeed. The notice is shown on the speaker button, whose
-                  notice offers the Speech page, where the user chooses a new voice.
+                  notice offers the Speech page, where the user chooses a new voice. Preparing runs in the background
+                  when the chat is shown and its answer is not shown, so clearing the choice there would lose the
+                  notice.
                 tests:
                   - ReplySpeaker_CheckAvailability_ReplacedModel_NoticeOnceAndClearsChoice
+                  - ReplySpeaker_PrepareAsync_ReplacedModel_KeepsChoiceUntilTheNoticeIsShown
 
               - id: CanvasPilot-ReplySpeaker-CheckSpeechRuntimeFirst
                 title: >-

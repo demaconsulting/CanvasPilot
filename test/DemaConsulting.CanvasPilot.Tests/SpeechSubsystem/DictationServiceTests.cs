@@ -194,6 +194,37 @@ public sealed class DictationServiceTests : IDisposable
     }
 
     /// <summary>
+    ///     Test that preparing, whose answer nobody shows, reports a replaced speech-to-text model but keeps the stale
+    ///     choice, so that the first press of the talk control still gives the one-time notice and clears it.
+    /// </summary>
+    [Fact]
+    public async Task DictationService_PrepareAsync_ReplacedModel_KeepsChoiceUntilTheNoticeIsShown()
+    {
+        // Arrange: settings from an earlier version that name a model this version does not list
+        var harness = new DictationHarness();
+        harness.Settings.Current = new AppSettings { Speech = new SpeechSettings { SttModelId = "streaming-zipformer-en-2023-06-26" } };
+        using var service = harness.CreateService();
+
+        // Act: prepare twice, as the chat panel does whenever it is shown, then press the talk control twice
+        var prepared = await service.PrepareAsync(TestContext.Current.CancellationToken);
+        await service.PrepareAsync(TestContext.Current.CancellationToken);
+        var afterPrepare = harness.Settings.Current.Speech.SttModelId;
+        var firstPress = await service.BeginAsync(TestContext.Current.CancellationToken);
+        var afterFirstPress = harness.Settings.Current.Speech.SttModelId;
+        var secondPress = await service.BeginAsync(TestContext.Current.CancellationToken);
+
+        // Assert: preparing reported the replacement and kept the choice, the first press gave the notice and cleared the
+        // choice, the second press says that no model is chosen, and no engine was loaded
+        Assert.Equal(DictationAvailabilityReason.ModelReplaced, prepared.Reason);
+        Assert.Equal("streaming-zipformer-en-2023-06-26", afterPrepare);
+        Assert.Equal(DictationAvailabilityReason.ModelReplaced, firstPress.Availability.Reason);
+        Assert.Contains("Speech page", firstPress.Availability.Message, StringComparison.Ordinal);
+        Assert.Equal(string.Empty, afterFirstPress);
+        Assert.Equal(DictationAvailabilityReason.NoModelChosen, secondPress.Availability.Reason);
+        Assert.Equal(0, harness.Loads);
+    }
+
+    /// <summary>
     ///     Test that an audio system that cannot be used is reported as a missing microphone with the audio system's
     ///     explanation.
     /// </summary>
