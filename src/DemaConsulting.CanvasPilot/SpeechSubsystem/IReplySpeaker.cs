@@ -32,7 +32,7 @@ public enum SpokenReplyAvailabilityReason
     /// <summary>No text-to-speech model is chosen on the Speech page of the settings.</summary>
     NoModelChosen,
 
-    /// <summary>The chosen text-to-speech model is not installed, is unknown, or cannot be listed.</summary>
+    /// <summary>The chosen text-to-speech model is not installed, is of the wrong kind, or cannot be listed.</summary>
     ModelNotInstalled,
 
     /// <summary>The application is missing the native files that run the speech engine.</summary>
@@ -43,6 +43,12 @@ public enum SpokenReplyAvailabilityReason
 
     /// <summary>The model is installed, but its speech engine could not be started or could not speak.</summary>
     EngineUnavailable,
+
+    /// <summary>
+    ///     The stored text-to-speech model is not one that this version of the application knows, because a new version
+    ///     replaced the models; the stored choice was cleared so that the user is told once.
+    /// </summary>
+    ModelReplaced,
 }
 
 /// <summary>

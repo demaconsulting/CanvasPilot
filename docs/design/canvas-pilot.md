@@ -581,7 +581,7 @@ made in the project when the message is sent.
 
 - *Direction*: Input.
 - *Type*: The operating system's audio input, through the audio library of the DemaConsulting.Speech library, and the
-  native speech inference runtime and Sherpa interface that arrive with the library's packages.
+  native ONNX inference runtime that arrives with the library's model packages.
 - *Format*: Mono audio at the sample rate of the speech model, converted by the audio system from the format of the
   hardware; the output is text.
 - *Constraints*: The microphone is open only while the talk control is held and a short moment after it is released, and
@@ -597,8 +597,8 @@ made in the project when the message is sent.
   including any prerelease suffix (for example `CanvasPilot-X.Y.Z-beta.N-win-x64.msi`), built by the WiX Toolset from
   the installer project, which is not part of the solution.
 - *Format*: The package carries the self-contained single-file `CanvasPilot.exe` publish output, the native libraries
-  that stay beside it (the Skia, text shaping, and ANGLE graphics libraries and the speech inference runtime, Sherpa
-  interface, and audio library), the `StyleKits` folder of the three style kits that come with the program, a Start Menu
+  that stay beside it (the Skia, text shaping, and ANGLE graphics libraries and the speech inference runtime and audio
+  library), the `StyleKits` folder of the three style kits that come with the program, a Start Menu
   shortcut, and the Add/Remove Programs icon and links; its version is the numeric part of the build version, because
   the MSI `ProductVersion` must be numeric, so Add/Remove Programs shows, for example, `X.Y.Z` for `X.Y.Z-beta.N`.
 - *Constraints*: Installing a package replaces any installed version, older or newer, and asks a running
@@ -649,17 +649,18 @@ unit draws files and encodes PNG with the `DemaConsulting.CanvasNet.Viewer` libr
 the marks of a message over a picture with the same library, and the `ProjectExplorer` unit uses its extension list to
 decide which files are image sources. The `AudioDeviceService`, `SpeechModelService`, and `DictationService` units list
 audio devices and speech models, download models, create capture devices, and load and run the speech engine with the
-`DemaConsulting.Speech` library and its Sherpa model package, whose native speech runtime is shipped with the
-application, and the speech descriptor types are shown by the other units of the `Speech` subsystem; both libraries are
-documented as OTS items (see *OTS Dependencies*). The units of the `Agent` subsystem use the AI libraries (AgentKit,
-which brings the path policy and the tool framework, the Microsoft Agent Framework, Microsoft.Extensions.AI,
-Microsoft.Extensions.Logging, which carries the log of the Copilot runtime, and OllamaSharp, and the Copilot SDK, with
-which AgentKit talks to a Copilot CLI), which are documented as OTS items too; the Copilot runtime that the Copilot SDK
-would bundle is switched off for every project by `CopilotSkipCliDownload` in `Directory.Build.props` and is never
-shipped or downloaded. The `KnowledgeCatalog`, `KnowledgeTools`, and `AgentInstructions` units build, check, and answer
-the help cards with the `DemaConsulting.HelpCards` library, and the `ProjectTools` unit reads PDF and Office documents
-with the `DemaConsulting.DocDown` libraries; both are documented as OTS items too. The Windows installer package is
-built from the published application by the WiX Toolset, also documented as an OTS item; no run-time item depends on it.
+`DemaConsulting.Speech` library and its Kokoro, Piper, and Nemotron speech-to-text model packages, whose native
+inference runtime is shipped with the application, and the speech descriptor types are shown by the other units of the
+`Speech` subsystem; both libraries are documented as OTS items (see *OTS Dependencies*). The units of the `Agent`
+subsystem use the AI libraries (AgentKit, which brings the path policy and the tool framework, the Microsoft Agent
+Framework, Microsoft.Extensions.AI, Microsoft.Extensions.Logging, which carries the log of the Copilot runtime, and
+OllamaSharp, and the Copilot SDK, with which AgentKit talks to a Copilot CLI), which are documented as OTS items too;
+the Copilot runtime that the Copilot SDK would bundle is switched off for every project by `CopilotSkipCliDownload` in
+`Directory.Build.props` and is never shipped or downloaded. The `KnowledgeCatalog`, `KnowledgeTools`, and
+`AgentInstructions` units build, check, and answer the help cards with the `DemaConsulting.HelpCards` library, and the
+`ProjectTools` unit reads PDF and Office documents with the `DemaConsulting.DocDown` libraries; both are documented as
+OTS items too. The Windows installer package is built from the published application by the WiX Toolset, also documented
+as an OTS item; no run-time item depends on it.
 
 ## Risk Control Measures
 
@@ -1013,10 +1014,13 @@ and has the service forget the conversation and delete the session of the provid
   unreadable model store, a failed download, or a speech engine that cannot start.
 - Speech devices shall be stored by name, speech models by identifier, and model parameter values as
   invariant-culture strings.
+- A stored speech model that the model catalog of the running version does not list, because a new version replaced the
+  models, shall be reported once with a notice that leads to the Speech page, and the stored choice shall then be
+  cleared.
 - A speech model download shall start only on the user's request and shall be cancelled when the settings dialog
   closes.
 - The native speech runtime shall be shipped beside the application and in the installer, and no speech engine shall be
-  loaded unless the inference runtime and the Sherpa interface are present; the published output and the installer's
+  loaded unless the inference runtime is present; the published output and the installer's
   file table shall be verified for it with every Windows build.
 - Dictation shall listen only while a talk control is held and for a short moment afterwards, shall release the
   microphone when the session ends, and shall never write what was recognized to the log.

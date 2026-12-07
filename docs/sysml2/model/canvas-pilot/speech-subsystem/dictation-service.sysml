@@ -23,7 +23,8 @@ package CanvasPilot_DictationService {
             requirementFiles = ("docs/reqstream/canvas-pilot/speech-subsystem/dictation-service.yaml");
         }
 
-        // Reads the chosen model, its stored settings, and the chosen microphone from the settings in effect.
+        // Reads the chosen model, its stored settings, and the chosen microphone from the settings in effect, and clears a
+        // stored model that a new version replaced.
         dependency DictationService to SettingsService;
 
         // Lists the models, and loads the speech engine of the chosen speech-to-text model.

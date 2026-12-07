@@ -150,11 +150,29 @@ sections:
             tests:
               - SpeechSubsystem_Dictation_UnavailableStates_AreExplainedWithoutLoadingAnEngine
 
+          - id: CanvasPilot-Speech-ExplainReplacedModels
+            title: >-
+              The Speech subsystem shall, when the stored speech-to-text or text-to-speech model is one that the
+              running version no longer offers, tell the user once, when dictation or spoken replies are first checked,
+              that the model was replaced and that a new one must be chosen and downloaded on the Speech page, and shall
+              then clear the stored choice while keeping the other speech settings.
+            justification: |
+              A new version can replace the speech models, as when CanvasPilot moved from the Sherpa-based models to
+              the ONNX Runtime based Kokoro, Piper, and Nemotron models. A stored choice of a model that no longer
+              exists would otherwise be reported as a model that is not downloaded and that cannot be downloaded,
+              which leaves the user stuck. Saying once what happened and where to choose a new model, and then
+              forgetting the old choice, turns the change into one clear step.
+            children:
+              - CanvasPilot-DictationService-ReportReplacedModel
+              - CanvasPilot-ReplySpeaker-ReportReplacedModel
+            tests:
+              - SpeechSubsystem_ReplacedModels_EarlierVersionChoices_NoticeOnceAndClearedFromSettingsFile
+
           - id: CanvasPilot-Speech-ShipSpeechRuntime
             title: >-
               The Windows application that is published for installation shall contain the native speech inference
-              runtime, the Sherpa interface to it, and the native audio library beside the application, so that the
-              speech engine and the microphone work on a machine that has none of them installed.
+              runtime and the native audio library beside the application, so that the speech engine and the
+              microphone work on a machine that has none of them installed.
             justification: |
               The speech library calls native libraries. They arrive with the packages that the application uses,
               and the installer takes whatever is in the published folder, so the delivery is checked on the

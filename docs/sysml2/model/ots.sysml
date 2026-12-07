@@ -63,7 +63,7 @@ package OtsDependencies {
     }
 
     part def Speech {
-        doc /* DemaConsulting.Speech NuGet dependency, with its DemaConsulting.Speech.Sherpa model package, that lists audio devices, creates capture devices, lists and downloads speech models, describes their tunable parameters, and streams speech recognition; the native inference, Sherpa, and audio runtime arrives with its packages and is shipped beside the application. */
+        doc /* DemaConsulting.Speech NuGet dependency, with its Kokoro, Piper, and Nemotron model packages on the ONNX Runtime, that lists audio devices, creates capture and playback devices, lists and downloads speech models, describes their tunable parameters, streams speech recognition, and synthesizes speech; the native inference and audio runtime arrives with its packages and is shipped beside the application. */
 
         metadata info : SoftwareInfo {
             designFiles = ("docs/design/ots/speech.md");

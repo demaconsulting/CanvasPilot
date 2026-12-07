@@ -23,15 +23,17 @@ using System.Runtime.InteropServices;
 using DemaConsulting.CanvasPilot.TestSupport;
 using DemaConsulting.Speech.AudioSubsystem;
 using DemaConsulting.Speech.ModelManagementSubsystem;
+using DemaConsulting.Speech.Onnx.Kokoro;
+using DemaConsulting.Speech.Onnx.NemotronStt;
+using DemaConsulting.Speech.Onnx.Piper;
 using DemaConsulting.Speech.RecognitionSubsystem;
-using DemaConsulting.Speech.Sherpa;
 using DemaConsulting.Speech.SynthesisSubsystem;
 
 namespace OtsSoftwareTests;
 
 /// <summary>
 ///     Self-validation tests for the DemaConsulting.Speech off-the-shelf software item (the
-///     <c>DemaConsulting.Speech</c> library and its <c>DemaConsulting.Speech.Sherpa</c> model package). They
+///     <c>DemaConsulting.Speech</c> library and its Kokoro, Piper, and Nemotron speech-to-text model packages). They
 ///     exercise the library directly with the same calls the application uses. They never download a model: the
 ///     model store is a temporary folder, and downloads are only requested in ways the library refuses before any
 ///     transfer. They accept whatever audio hardware the machine has, including none.
@@ -54,11 +56,11 @@ public sealed class SpeechTests : IDisposable
     }
 
     /// <summary>
-    ///     Test that the catalog filled with the Sherpa models lists speech-to-text and text-to-speech models with
+    ///     Test that the catalog filled with the model packages lists speech-to-text and text-to-speech models with
     ///     identifiers, names, and an install state, from an empty store and without the network.
     /// </summary>
     [Fact]
-    public void Speech_SherpaCatalog_Enumerate_ListsRecognitionAndSynthesisModels()
+    public void Speech_ModelCatalog_Enumerate_ListsRecognitionAndSynthesisModels()
     {
         // Arrange: a catalog over an empty store, filled as the application fills it
         using var catalog = CreateCatalog();
@@ -79,13 +81,13 @@ public sealed class SpeechTests : IDisposable
     }
 
     /// <summary>
-    ///     Test that the Sherpa models declare their tunable parameters as typed descriptors with usable bounds,
+    ///     Test that the models of the model packages declare their tunable parameters as typed descriptors with usable bounds,
     ///     defaults, and options.
     /// </summary>
     [Fact]
-    public void Speech_SherpaCatalog_ModelParameters_AreTypedWithUsableBoundsAndDefaults()
+    public void Speech_ModelCatalog_ModelParameters_AreTypedWithUsableBoundsAndDefaults()
     {
-        // Arrange: the Sherpa models
+        // Arrange: the models of the model packages
         using var catalog = CreateCatalog();
 
         // Act: collect every declared parameter
@@ -118,7 +120,7 @@ public sealed class SpeechTests : IDisposable
     ///     model before anything is transferred, so downloads can be started and stopped by the application.
     /// </summary>
     [Fact]
-    public async Task Speech_SherpaCatalog_Download_UnknownModelOrCancelledToken_IsRefusedWithoutTransfer()
+    public async Task Speech_ModelCatalog_Download_UnknownModelOrCancelledToken_IsRefusedWithoutTransfer()
     {
         // Arrange: a catalog over an empty store, a known model identifier, and a token that is already cancelled
         using var catalog = CreateCatalog();
@@ -218,8 +220,7 @@ public sealed class SpeechTests : IDisposable
 
     /// <summary>
     ///     Test that the native speech runtime that the library's packages bring along is delivered to the output
-    ///     folder of a build and loads from there on 64-bit Windows: the inference runtime, the Sherpa C interface, and
-    ///     the audio library. The inference runtime must be the one of the application, because Windows has an
+    ///     folder of a build and loads from there on 64-bit Windows: the inference runtime and the audio library. The inference runtime must be the one of the application, because Windows has an
     ///     older one in its system folder that crashes the process when it is loaded instead.
     /// </summary>
     [Fact]
@@ -230,9 +231,9 @@ public sealed class SpeechTests : IDisposable
             OperatingSystem.IsWindows() && RuntimeInformation.ProcessArchitecture == Architecture.X64,
             "The native speech runtime is delivered and verified for 64-bit Windows only.");
         var folder = Path.Combine(AppContext.BaseDirectory, "runtimes", "win-x64", "native");
-        var libraries = new[] { "onnxruntime.dll", "sherpa-onnx-c-api.dll", "portaudio.dll" };
+        var libraries = new[] { "onnxruntime.dll", "portaudio.dll" };
 
-        // Act: load each library from the folder, the inference runtime first because the Sherpa interface needs it
+        // Act: load each library from the folder
         var handles = new List<nint>();
         try
         {
@@ -367,7 +368,7 @@ public sealed class SpeechTests : IDisposable
         Assert.SkipUnless(
             OperatingSystem.IsWindows() && File.Exists(Path.Combine(AppContext.BaseDirectory, "runtimes", "win-x64", "native", "onnxruntime.dll")),
             "The native speech runtime is not beside the test host.");
-        using var catalog = new SpeechModelCatalog().AddSherpaModels();
+        using var catalog = new SpeechModelCatalog().AddKokoroModels().AddPiperModels().AddNemotronSttModels();
         var installed = catalog.Enumerate().Where(descriptor => descriptor.State == SpeechModelState.Downloaded).ToArray();
         var recognizer = installed.FirstOrDefault(descriptor => descriptor.Model is IRecognitionModel);
         var speaker = installed.FirstOrDefault(descriptor => descriptor.Model is ISynthesisModel && descriptor.Id.Contains("piper", StringComparison.OrdinalIgnoreCase))
@@ -597,12 +598,13 @@ public sealed class SpeechTests : IDisposable
     }
 
     /// <summary>
-    ///     Creates a catalog over a store in the temporary folder, filled with the Sherpa models.
+    ///     Creates a catalog over a store in the temporary folder, filled with the models of the model packages as the
+    ///     application fills it.
     /// </summary>
     /// <returns>The catalog.</returns>
     private SpeechModelCatalog CreateCatalog()
     {
-        return new SpeechModelCatalog(new SpeechModelStoreOptions { RootPathOverride = Path.Combine(_root, "models") }).AddSherpaModels();
+        return new SpeechModelCatalog(new SpeechModelStoreOptions { RootPathOverride = Path.Combine(_root, "models") }).AddKokoroModels().AddPiperModels().AddNemotronSttModels();
     }
 
     /// <summary>

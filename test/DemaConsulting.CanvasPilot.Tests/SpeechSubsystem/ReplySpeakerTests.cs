@@ -98,6 +98,91 @@ public sealed class ReplySpeakerTests : IDisposable
     }
 
     /// <summary>
+    ///     Test that a stored text-to-speech model that the catalog does not list, as after an update replaced the
+    ///     models, is reported once as replaced with a notice that leads to the Speech page, that the stale choice and
+    ///     its parameter values are cleared while the other choices are kept, and that the next check says that no
+    ///     model is chosen.
+    /// </summary>
+    [Fact]
+    public void ReplySpeaker_CheckAvailability_ReplacedModel_NoticeOnceAndClearsChoice()
+    {
+        // Arrange: settings from an earlier version that name a voice this version does not list
+        var harness = new ReplySpeakerHarness();
+        harness.Settings.Current = new AppSettings
+        {
+            Speech = new SpeechSettings
+            {
+                TtsModelId = "kokoro-int8-en-v0_19",
+                SttModelId = "stt-kept",
+                PlaybackDevice = "Speakers A",
+                SpeakReplies = true,
+                ModelParameters = new Dictionary<string, IReadOnlyDictionary<string, string>>
+                {
+                    ["kokoro-int8-en-v0_19"] = new Dictionary<string, string> { ["speaker"] = "3" },
+                    ["stt-kept"] = new Dictionary<string, string> { ["language"] = "en-US" },
+                },
+            },
+        };
+        using var speaker = harness.CreateSpeaker();
+
+        // Act: check twice
+        var first = speaker.CheckAvailability();
+        var second = speaker.CheckAvailability();
+
+        // Assert: the first check is the notice, the stale choice is cleared, the other choices are kept, the next
+        // check says that no model is chosen, and no engine was loaded
+        Assert.Equal(SpokenReplyAvailabilityReason.ModelReplaced, first.Reason);
+        Assert.Contains("replaced", first.Message, StringComparison.Ordinal);
+        Assert.Contains("Speech page", first.Message, StringComparison.Ordinal);
+        var speech = harness.Settings.Current.Speech;
+        Assert.Equal(string.Empty, speech.TtsModelId);
+        Assert.Equal("stt-kept", speech.SttModelId);
+        Assert.Equal("Speakers A", speech.PlaybackDevice);
+        Assert.True(speech.SpeakReplies);
+        Assert.Equal(["stt-kept"], speech.ModelParameters.Keys);
+        Assert.Equal(SpokenReplyAvailabilityReason.NoModelChosen, second.Reason);
+        Assert.Equal(0, harness.Loads);
+    }
+
+    /// <summary>
+    ///     Test that preparing, whose answer nobody shows, reports a replaced text-to-speech model but keeps the stale
+    ///     choice, so that the first reply that is spoken still reports the one-time notice and clears it, and the next
+    ///     reply says that no model is chosen.
+    /// </summary>
+    [Fact]
+    public async Task ReplySpeaker_PrepareAsync_ReplacedModel_KeepsChoiceUntilTheNoticeIsShown()
+    {
+        // Arrange: settings from an earlier version that read replies aloud with a voice this version does not list
+        var harness = new ReplySpeakerHarness();
+        harness.Settings.Current = new AppSettings
+        {
+            Speech = new SpeechSettings { TtsModelId = "kokoro-int8-en-v0_19", PlaybackDevice = "Speakers A", SpeakReplies = true },
+        };
+        using var speaker = harness.CreateSpeaker();
+        var failures = new System.Collections.Concurrent.ConcurrentQueue<SpokenReplyAvailability>();
+        speaker.SpeakingFailed += (_, e) => failures.Enqueue(e);
+
+        // Act: prepare, as the chat panel does when it is shown, then speak two replies
+        var prepared = await speaker.PrepareAsync(TestContext.Current.CancellationToken);
+        var afterPrepare = harness.Settings.Current.Speech.TtsModelId;
+        speaker.Speak("First reply.");
+        await ReplySpeakerHarness.WaitUntilAsync(() => failures.Count == 1 && !speaker.IsSpeaking, "the first failure");
+        speaker.Speak("Second reply.");
+        await ReplySpeakerHarness.WaitUntilAsync(() => failures.Count == 2 && !speaker.IsSpeaking, "the second failure");
+
+        // Assert: preparing reported the replacement and kept the voice, the first reply gave the notice and cleared the
+        // voice, the second says that no model is chosen, the choice to read replies aloud is kept, and nothing was loaded
+        Assert.Equal(SpokenReplyAvailabilityReason.ModelReplaced, prepared.Reason);
+        Assert.Equal("kokoro-int8-en-v0_19", afterPrepare);
+        Assert.Equal(
+            [SpokenReplyAvailabilityReason.ModelReplaced, SpokenReplyAvailabilityReason.NoModelChosen],
+            failures.Select(failure => failure.Reason));
+        Assert.Equal(string.Empty, harness.Settings.Current.Speech.TtsModelId);
+        Assert.True(harness.Settings.Current.Speech.SpeakReplies);
+        Assert.Equal(0, harness.Loads);
+    }
+
+    /// <summary>
     ///     Test that missing native speech files are reported by name before anything is loaded.
     /// </summary>
     [Fact]

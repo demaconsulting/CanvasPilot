@@ -103,6 +103,13 @@ words:
   - onnx
   - onnxruntime
   - portaudio
+  # Speech models of the DemaConsulting.Speech model packages, and the earlier models they replaced
+  - Kokoro
+  - Nemotron
+  - Libri
+  - libritts
+  - VITS
+  - Zipformer
   - sarif
   - Setext
   - Sensmetry

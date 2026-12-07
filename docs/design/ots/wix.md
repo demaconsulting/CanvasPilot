@@ -32,16 +32,16 @@ move to a later line is a deliberate decision about those terms, not a routine u
 
 The installer project is a separate project that is not part of the solution, so the cross-platform restore and build of
 the solution never needs WiX. Only the Windows build job uses it, after the application is published self-contained as a
-single file for `win-x64` with the debug symbols and documentation files removed. The job computes two versions from the
-build version. The numeric MSI version drops any prerelease suffix and any build metadata, because Windows Installer
-needs `major.minor.build` with major and minor at most 255 and build at most 65535; the package version drops only the
-build metadata, because a `+` is awkward in a file name and download address and the metadata does not tell two
-releases apart. The job builds the installer project with the numeric version, the package version, and the publish
-folder as properties, straight into the package folder. The numeric version (`Version`) reaches `Package.wxs` as a
-preprocessor variable and is the `ProductVersion`, so Add/Remove Programs shows the numeric version (for example
-`X.Y.Z` for `X.Y.Z-beta.N`). The package version (`MsiPackageVersion`, which defaults to the numeric version in a local
-build) only names the package: the project names its output `CanvasPilot-{package version}-win-x64.msi`, so the build
-copies or renames nothing.
+single file for `win-x64` with the debug symbols, documentation files, and import libraries removed. The job computes
+two versions from the build version. The numeric MSI version drops any prerelease suffix and any build metadata, because
+Windows Installer needs `major.minor.build` with major and minor at most 255 and build at most 65535; the package
+version drops only the build metadata, because a `+` is awkward in a file name and download address and the metadata
+does not tell two releases apart. The job builds the installer project with the numeric version, the package version,
+and the publish folder as properties, straight into the package folder. The numeric version (`Version`) reaches
+`Package.wxs` as a preprocessor variable and is the `ProductVersion`, so Add/Remove Programs shows the numeric version
+(for example `X.Y.Z` for `X.Y.Z-beta.N`). The package version (`MsiPackageVersion`, which defaults to the numeric
+version in a local build) only names the package: the project names its output
+`CanvasPilot-{package version}-win-x64.msi`, so the build copies or renames nothing.
 
 WiX has no self-validation mode, so the evidence that it works is the FileAssert test `WiX_MsiPackage` (tag
 `installer`), run against the built package in the same job; its results file is an input of requirements enforcement.
@@ -84,3 +84,9 @@ when it runs is checked by hand before a release. The package is never built or 
   reads, and the shortcut itself is installed and removed for all users.
 - **Modify and Repair are hidden.** The package has no WixUI dialog sequence, so `ARPNOMODIFY` and `ARPNOREPAIR` hide
   the Modify and Repair buttons of Add/Remove Programs rather than offer actions with no user interface.
+- **All files are in one embedded cabinet.** WiX starts a new cabinet when the uncompressed files of one exceed
+  `MaximumUncompressedMediaSize`, which is 200 MB by default. The self-contained application with the ONNX inference
+  runtime of the speech library is larger than that, so `MediaTemplate` raises the limit to 1024 MB; the package then
+  keeps one media row with an embedded cabinet, which the `Installer_*` FileAssert tests assert. The import libraries
+  (`*.lib`) that the inference runtime package puts beside the native files are not needed at run time and are removed
+  from the published folder with the debug symbols and documentation files.

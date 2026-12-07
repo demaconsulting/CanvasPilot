@@ -5,11 +5,14 @@
 #### Purpose
 
 `SpeechModelService` lists, downloads, and loads speech models through the speech library's `SpeechModelCatalog`, filled
-with the models of the Sherpa package by `AddSherpaModels`. The catalog uses the library's default model store,
-`%LOCALAPPDATA%\DemaConsulting.Speech\Models` on Windows, which is shared with other DEMA Consulting applications,
-so a model that one application downloaded is installed for all of them. It is also the only unit that loads the speech
-engine of an installed speech-to-text model. The service turns every failure into a result that the user interface can
-show.
+with the models of the Kokoro, Piper, and Nemotron speech-to-text packages by
+`AddKokoroModels().AddPiperModels().AddNemotronSttModels()`. The models are used only through the catalog's model
+descriptors and the library's generic recognition and synthesis model interfaces, so no model identifier is written in
+the application and a new model package changes the lists without a change of code. The catalog uses the library's
+default model store, `%LOCALAPPDATA%\DemaConsulting.Speech\Models` on Windows, which is shared with other DEMA
+Consulting applications, so a model that one application downloaded is installed for all of them. It is also the only
+unit that loads the speech engine of an installed speech-to-text model. The service turns every failure into a result
+that the user interface can show.
 
 #### Data Model
 
@@ -79,9 +82,10 @@ that the caller asked for is thrown from `LoadRecognizerAsync`. A blank model id
 
 #### Dependencies
 
-- **DemaConsulting.Speech** and **DemaConsulting.Speech.Sherpa** (OTS) — `SpeechModelCatalog`,
-  `AddSherpaModels`, `SpeechModelDescriptor`, `SpeechModelDownloadResult`, `SpeechModelDownloadProgress`, the
-  recognizer factory, and the diagnostics interface; see the Speech OTS design.
+- **DemaConsulting.Speech** and its model packages **DemaConsulting.Speech.Onnx.Kokoro**,
+  **DemaConsulting.Speech.Onnx.Piper**, and **DemaConsulting.Speech.Onnx.NemotronStt** (OTS) — `SpeechModelCatalog`,
+  `AddKokoroModels`, `AddPiperModels`, `AddNemotronSttModels`, `SpeechModelDescriptor`, `SpeechModelDownloadResult`,
+  `SpeechModelDownloadProgress`, the recognizer factory, and the diagnostics interface; see the Speech OTS design.
 - **RollingFileLogger** — optional; records catalog, download, and engine problems and what the library reports.
 
 #### Callers

@@ -71,6 +71,9 @@ services, or display are required.
   project is open, when the project file was saved (only once it has been) and the talk key that is in effect.
 - The talk key is F9 until the user chooses another on the Speech page; the window, the status bar, the welcome screen,
   and the chat panel name the key that works, and the talk key of the composed shell reaches the chat panel.
+- In the composed application, a voice stored by an earlier version that the running version no longer offers makes the
+  speaker button say once that the model was replaced, clears the stored voice, and the notice opens the settings at the
+  Speech page (`AppShellSubsystem_ComposeApplication_ReplacedVoice_NoticeLeadsToTheSpeechPage`).
 - The menu of the picture on the stage of the composed application runs the very Copy Image and Export as PNG commands
   of the Image menu, which are usable with a picture shown and copy the shown picture; the menu and dragging out are off
   while each marking tool is chosen and on again with none. In the composed window the menu opens on a right-click of

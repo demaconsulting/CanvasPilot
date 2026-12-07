@@ -50,10 +50,17 @@ namespace DemaConsulting.CanvasPilot.SpeechSubsystem;
 public sealed class DictationService : IDictationService, IDisposable
 {
     /// <summary>
-    ///     The native libraries, by library name without prefix or extension, that speech recognition cannot start
-    ///     safely without: the inference runtime and the Sherpa C interface to it.
+    ///     The native libraries, by library name without prefix or extension, that a speech engine cannot start safely
+    ///     without: the ONNX inference runtime that every model of the speech library runs on.
     /// </summary>
-    private static readonly string[] RequiredNativeLibraries = ["onnxruntime", "sherpa-onnx-c-api"];
+    private static readonly string[] RequiredNativeLibraries = ["onnxruntime"];
+
+    /// <summary>
+    ///     The notice shown once when the stored speech-to-text model is not one that this version knows.
+    /// </summary>
+    internal const string SttModelReplacedMessage =
+        "Your speech-to-text model was replaced in this version of CanvasPilot. "
+        + "Choose a new one on the Speech page of the settings and download it.";
 
     /// <summary>
     ///     The sentence that points the user at the application log from messages about failures that have details
@@ -241,12 +248,116 @@ public sealed class DictationService : IDictationService, IDisposable
         return missing;
     }
 
+    /// <summary>
+    ///     Clears a stored speech model choice that the catalog of this version does not list, together with the
+    ///     parameter values stored for it, so that the notice that the model was replaced is given once and the next
+    ///     check says that no model is chosen. Shared with the reply speaker, which does the same for the text-to-speech
+    ///     model.
+    /// </summary>
+    /// <remarks>
+    ///     The choice is cleared only while it still names the stale model, so a choice that the user made in the
+    ///     meantime is kept. A settings file that cannot be written is logged and otherwise ignored: the notice is then
+    ///     given again on the next check, which is better than failing the check. Safe for concurrent use, because the
+    ///     settings service serializes updates.
+    /// </remarks>
+    /// <param name="settings">The settings service whose speech settings are changed.</param>
+    /// <param name="staleModelId">The stored model identifier that the catalog does not list.</param>
+    /// <param name="recognition">
+    ///     <see langword="true" /> to clear the speech-to-text choice, <see langword="false" /> for the text-to-speech
+    ///     choice.
+    /// </param>
+    /// <param name="logger">The application log, or <see langword="null" /> for none.</param>
+    internal static void ForgetReplacedModel(
+        ISettingsService settings,
+        string staleModelId,
+        bool recognition,
+        RollingFileLogger? logger)
+    {
+        var kind = recognition ? "speech-to-text" : "text-to-speech";
+        try
+        {
+            settings.Update(current =>
+            {
+                // Step 1: leave the settings alone when the choice no longer names the stale model
+                var speech = current.Speech;
+                var chosen = recognition ? speech.SttModelId : speech.TtsModelId;
+                if (!string.Equals(chosen, staleModelId, StringComparison.Ordinal))
+                {
+                    return current;
+                }
+
+                // Step 2: drop the parameter values of the stale model, which no model of this version uses
+                var parameters = speech.ModelParameters
+                    .Where(model => !string.Equals(model.Key, staleModelId, StringComparison.Ordinal))
+                    .ToDictionary(model => model.Key, model => model.Value, StringComparer.Ordinal);
+
+                // Step 3: clear the choice of the kind that was checked
+                return current with
+                {
+                    Speech = recognition
+                        ? speech with { SttModelId = string.Empty, ModelParameters = parameters }
+                        : speech with { TtsModelId = string.Empty, ModelParameters = parameters },
+                };
+            });
+            WriteLog(logger, LogLevel.Info, $"The stored {kind} model '{staleModelId}' is not known to this version and was cleared.");
+        }
+        catch (IOException ex)
+        {
+            WriteLog(logger, LogLevel.Warning, $"The stored {kind} model '{staleModelId}' could not be cleared.", ex);
+        }
+    }
+
     /// <inheritdoc />
     public DictationAvailability CheckAvailability()
     {
+        return CheckAvailability(forgetReplaced: true);
+    }
+
+    /// <inheritdoc />
+    public async Task<DictationAvailability> PrepareAsync(CancellationToken cancellationToken = default)
+    {
         try
         {
-            var failure = CheckModelAndRuntime(_settings.Current.Speech);
+            // Preparing runs in the background and nobody shows its answer, so a replaced model is reported but not
+            // forgotten: the stale choice stays until a check whose answer the user sees gives the notice.
+            var availability = CheckAvailability(forgetReplaced: false);
+            if (!availability.IsAvailable)
+            {
+                return availability;
+            }
+
+            var lookup = await GetEngineAsync(_settings.Current.Speech, forSession: false, cancellationToken).ConfigureAwait(false);
+            return lookup.Failure ?? DictationAvailability.Ready;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            // Preparing is a convenience that runs in the background; if it fails, the failure is logged and the
+            // user finds out, with the reason, when they press the talk button.
+            LogProblem("Preparing the speech engine failed.", ex);
+            return new DictationAvailability(
+                DictationAvailabilityReason.EngineUnavailable,
+                $"Speech recognition could not be prepared. {SeeLogHint}");
+        }
+    }
+
+    /// <summary>
+    ///     Does the work of <see cref="CheckAvailability()" /> for the public check, whose answer the user is shown, and
+    ///     for the preparation, whose answer nobody sees.
+    /// </summary>
+    /// <param name="forgetReplaced">
+    ///     Whether a stored model that a new version replaced is cleared, which is only right when the answer, the
+    ///     one-time notice, reaches the user.
+    /// </param>
+    /// <returns>Whether dictation can be used, and why not.</returns>
+    private DictationAvailability CheckAvailability(bool forgetReplaced)
+    {
+        try
+        {
+            var failure = CheckModelAndRuntime(_settings.Current.Speech, forgetReplaced);
             if (failure is not null)
             {
                 return failure;
@@ -271,35 +382,6 @@ public sealed class DictationService : IDictationService, IDisposable
             return new DictationAvailability(
                 DictationAvailabilityReason.EngineUnavailable,
                 $"Speech recognition could not be checked. {SeeLogHint}");
-        }
-    }
-
-    /// <inheritdoc />
-    public async Task<DictationAvailability> PrepareAsync(CancellationToken cancellationToken = default)
-    {
-        try
-        {
-            var availability = CheckAvailability();
-            if (!availability.IsAvailable)
-            {
-                return availability;
-            }
-
-            var lookup = await GetEngineAsync(_settings.Current.Speech, forSession: false, cancellationToken).ConfigureAwait(false);
-            return lookup.Failure ?? DictationAvailability.Ready;
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            // Preparing is a convenience that runs in the background; if it fails, the failure is logged and the
-            // user finds out, with the reason, when they press the talk button.
-            LogProblem("Preparing the speech engine failed.", ex);
-            return new DictationAvailability(
-                DictationAvailabilityReason.EngineUnavailable,
-                $"Speech recognition could not be prepared. {SeeLogHint}");
         }
     }
 
@@ -393,7 +475,7 @@ public sealed class DictationService : IDictationService, IDisposable
     {
         // Step 2: check the model and the native files before anything is loaded.
         var speech = _settings.Current.Speech;
-        var failure = CheckModelAndRuntime(speech);
+        var failure = CheckModelAndRuntime(speech, forgetReplaced: true);
         if (failure is not null)
         {
             return new DictationStart(null, failure);
@@ -471,8 +553,12 @@ public sealed class DictationService : IDictationService, IDisposable
     ///     before an engine is loaded.
     /// </summary>
     /// <param name="speech">The speech settings in effect.</param>
+    /// <param name="forgetReplaced">
+    ///     Whether a stored model that a new version replaced is cleared. Only a caller whose answer reaches the user
+    ///     clears it, so that the one-time notice is never lost to a check whose answer nobody sees.
+    /// </param>
     /// <returns>Why dictation cannot be used, or <see langword="null" /> when these checks pass.</returns>
-    private DictationAvailability? CheckModelAndRuntime(SpeechSettings speech)
+    private DictationAvailability? CheckModelAndRuntime(SpeechSettings speech, bool forgetReplaced)
     {
         // Step 1: a model must be chosen.
         if (string.IsNullOrWhiteSpace(speech.SttModelId))
@@ -492,12 +578,24 @@ public sealed class DictationService : IDictationService, IDisposable
         }
 
         var descriptor = list.Models.FirstOrDefault(model => string.Equals(model.Id, speech.SttModelId, StringComparison.Ordinal));
-        if (descriptor is null || descriptor.Role != SpeechModelRole.Recognition || descriptor.State != SpeechModelState.Downloaded)
+        if (descriptor is null)
         {
-            var name = descriptor?.DisplayName ?? speech.SttModelId;
+            // A model that a catalog which could be read does not list at all was replaced by a new version of the
+            // application. When the answer reaches the user the choice is cleared, so that the notice is given once and
+            // the next check says that no model is chosen; otherwise the stale choice is kept until it does.
+            if (forgetReplaced)
+            {
+                ForgetReplacedModel(_settings, speech.SttModelId, recognition: true, _logger);
+            }
+
+            return new DictationAvailability(DictationAvailabilityReason.ModelReplaced, SttModelReplacedMessage);
+        }
+
+        if (descriptor.Role != SpeechModelRole.Recognition || descriptor.State != SpeechModelState.Downloaded)
+        {
             return new DictationAvailability(
                 DictationAvailabilityReason.ModelNotInstalled,
-                $"The speech-to-text model '{name}' is not downloaded. Download it on the Speech page of the settings.");
+                $"The speech-to-text model '{descriptor.DisplayName}' is not downloaded. Download it on the Speech page of the settings.");
         }
 
         // Step 3: the native files must be present, because loading the engine without them can crash the process.

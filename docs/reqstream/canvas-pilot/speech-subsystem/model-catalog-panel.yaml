@@ -24,7 +24,7 @@ sections:
                   refresh that replaced the rows would lose the downloads that the rows show.
                 children:
                   - CanvasPilot-OTS-Avalonia-BindControlsToViewModels
-                  - CanvasPilot-OTS-Speech-ListSherpaModels
+                  - CanvasPilot-OTS-Speech-ListModels
                 tests:
                   - ModelCatalogPanelViewModel_Load_CatalogWithModels_SplitsByRoleAndSelectsStoredModels
                   - ModelCatalogPanelViewModel_Load_StoredModelNotListed_KeepsStoredIdentifier

@@ -24,7 +24,8 @@ package CanvasPilot_ReplySpeaker {
             requirementFiles = ("docs/reqstream/canvas-pilot/speech-subsystem/reply-speaker.yaml");
         }
 
-        // Reads the model, speaker, and device that are chosen, and stores whether replies are read aloud.
+        // Reads the model, speaker, and device that are chosen, stores whether replies are read aloud, and clears a stored
+        // model that a new version replaced.
         dependency ReplySpeaker to SettingsService;
 
         // Lists the models and loads the speech engine of the chosen model.
@@ -33,7 +34,7 @@ package CanvasPilot_ReplySpeaker {
         // Lists the speakers and creates the playback device.
         dependency ReplySpeaker to AudioDeviceService;
 
-        // Checks that the native speech files are present before an engine is loaded.
+        // Checks that the native speech files are present before an engine is loaded, and clears a replaced model.
         dependency ReplySpeaker to DictationService;
 
         // Reports problems, never the spoken text, to the application log.

@@ -4,13 +4,18 @@ This document describes the integration and usage design for the `Speech` OTS so
 
 ### Purpose
 
-`DemaConsulting.Speech` is the DEMA Consulting library for speech recognition and synthesis, with its
-`DemaConsulting.Speech.Sherpa` package, which supplies the speech-to-text and text-to-speech models that run on the
-Sherpa speech engine. CanvasPilot lets its user dictate messages by speech: the Speech settings page uses the library
-for what the user must set up first, which audio devices to use and which models to download and how to tune them, and
-dictation uses it to turn what the user says into text. The two packages are pinned to one version in the application
-project. They are DEMA Consulting software from a separate repository and program, so they are treated as OTS, not as a
-shared package of this program.
+`DemaConsulting.Speech` is the DEMA Consulting library for speech recognition and synthesis, with its model packages
+`DemaConsulting.Speech.Onnx.NemotronStt` (the Nemotron streaming speech-to-text model),
+`DemaConsulting.Speech.Onnx.Kokoro` (the Kokoro text-to-speech model), and `DemaConsulting.Speech.Onnx.Piper` (the Piper
+LibriTTS-R text-to-speech model), which run on Microsoft's ONNX Runtime. The Kokoro and Piper packages bring the
+library's English text and phoneme packages with them. Version 0.3.0 of the library removed the earlier Sherpa model
+package, whose models had other identifiers, so a model chosen with an earlier version of CanvasPilot is not in the
+catalog any more; the application then tells the user once to choose a new model (see the Speech subsystem design).
+CanvasPilot lets its user dictate messages by speech: the Speech settings page uses the library for what the user must
+set up first, which audio devices to use and which models to download and how to tune them, and dictation uses it to
+turn what the user says into text. The packages are pinned to one version in the application project. They are DEMA
+Consulting software from a separate repository and program, so they are treated as OTS, not as a shared package of this
+program.
 
 ### Features Used
 
@@ -21,7 +26,8 @@ shared package of this program.
   device of the chosen microphone, or of the system default when the name is empty or no longer exists, in the mono
   format of speech models. A machine without a usable microphone gets a device that reports `IsAvailable` as false, not
   an exception.
-- `SpeechModelCatalog` with the `AddSherpaModels` extension — lists the models (`SpeechModelDescriptor`: `Id`,
+- `SpeechModelCatalog` with the `AddKokoroModels`, `AddPiperModels`, and `AddNemotronSttModels` extensions of the model
+  packages — lists the models (`SpeechModelDescriptor`: `Id`,
   `DisplayName`, `Role`, `State`, and `Model`) over the library's default model store, which is shared with other
   DEMA Consulting applications, and downloads a model with `DownloadAsync(modelId, progress, cancellationToken)`,
   which verifies checksums, installs completely or not at all, reports `SpeechModelDownloadProgress`, refuses an
@@ -53,19 +59,17 @@ data, and talk to the services through `IAudioDeviceService`, `ISpeechModelServi
 tests use substitute services. The services create their library objects on first use, so starting the application
 neither loads the native audio library, nor reads the model store, nor loads a speech engine.
 
-The native speech runtime is not a separate package of the application: it arrives with the library. The Sherpa package
-depends on the `org.k2fsa.sherpa.onnx` package, which depends on the native runtime package of each platform it
-supports, and these deliver the Sherpa C interface and the inference runtime; the audio package that the library uses
-delivers the native audio library. For 64-bit Windows the publish output therefore contains `sherpa-onnx-c-api.dll`,
-`onnxruntime.dll`, and `portaudio.dll` beside the application, and the installer, which takes every file of the
-publish output, installs them. The native files are checked in three places, because an engine that is started without
-them can crash the process: the FileAssert test `Speech_NativeRuntimePublished` asserts the published output, the
-Windows build reads the file table of the installer package and fails when any of the three is missing, and
-`DictationService` checks the two files that the engine cannot start without before it loads an engine, and reports
-that the speech runtime is missing instead. The crash happens because Windows has an older inference runtime in its
-system folder, which it loads when the application's copy is missing, and the Sherpa interface cannot work with it.
-A test that loads the three libraries from the output folder of a build is the OTS evidence that the packages deliver
-them.
+The native speech runtime is not a separate package of the application: it arrives with the library. The model
+packages depend on Microsoft's `Microsoft.ML.OnnxRuntime` package, which delivers the managed API and the native
+inference runtime of each platform it supports; the audio package that the library uses delivers the native audio
+library. For 64-bit Windows the publish output therefore contains `onnxruntime.dll` and `portaudio.dll` beside the
+application, and the installer, which takes every file of the publish output, installs them. The native files are
+checked in three places, because an engine that is started without the inference runtime can crash the process: the
+FileAssert test `Speech_NativeRuntimePublished` asserts the published output, the Windows build reads the file table of
+the installer package and fails when either is missing, and `DictationService` and `ReplySpeaker` check the inference
+runtime before they load an engine, and report that the speech runtime is missing instead. The crash happens because
+Windows has an older inference runtime in its system folder, which it loads when the application's copy is missing. A
+test that loads both libraries from the output folder of a build is the OTS evidence that the packages deliver them.
 
 The library has no self-validation mode; the OTS tests in `SpeechTests.cs` call the library the way the services do, on
 a model store in a temporary folder, and are the evidence that it behaves as the application relies on. They never

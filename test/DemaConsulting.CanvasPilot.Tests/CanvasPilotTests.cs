@@ -2303,13 +2303,13 @@ public sealed class CanvasPilotTests : IDisposable
         var (composition, settings) = await ComposeWithDictationAsync(modelInstalled: false);
         composition.Composer.InsertTyped("Keep this ");
 
-        // Act: hold and release the talk key with no model chosen, then with a model chosen that is not installed, and
-        // send the message
+        // Act: hold and release the talk key with no model chosen, then with a model chosen that the catalog lists but
+        // that is not installed, and send the message
         await composition.Shell.BeginPushToTalkAsync();
         await composition.Shell.EndPushToTalkAsync();
         var withoutModel = (composition.Composer.StatusText, composition.Dictation.CheckAvailability().Reason);
         var afterFirst = (composition.Composer.Document.FlatText, composition.Composer.DictationState, composition.Chat.IsTalking, composition.Composer.CanUndo);
-        settings.Update(current => current with { Speech = current.Speech with { SttModelId = "stt-missing" } });
+        settings.Update(current => current with { Speech = current.Speech with { SttModelId = "stt-fake" } });
         await composition.Shell.BeginPushToTalkAsync();
         await composition.Shell.EndPushToTalkAsync();
         var notInstalled = (composition.Composer.StatusText, composition.Dictation.CheckAvailability().Reason);
@@ -2324,12 +2324,81 @@ public sealed class CanvasPilotTests : IDisposable
         Assert.Equal(DictationAvailabilityReason.NoModelChosen, withoutModel.Reason);
         Assert.Contains("Speech page", withoutModel.StatusText, StringComparison.Ordinal);
         Assert.Equal(DictationAvailabilityReason.ModelNotInstalled, notInstalled.Reason);
-        Assert.Contains("stt-missing", notInstalled.StatusText, StringComparison.Ordinal);
+        Assert.Contains("'Fake model stt-fake' is not downloaded", notInstalled.StatusText, StringComparison.Ordinal);
         Assert.NotEqual(withoutModel.StatusText, notInstalled.StatusText);
         Assert.Equal(("Keep this ", DictationState.Idle, false, true), afterFirst);
         Assert.Equal(("Keep this ", DictationState.Idle, false), afterSecond);
         Assert.True(canSend);
         Assert.Equal("Keep this", sent.Trim());
+    }
+
+    /// <summary>
+    ///     Test that a user whose settings, left by an earlier version, name a speech-to-text model that this version no
+    ///     longer offers is told once, on the first press of the talk key after the chat panel prepared dictation when it
+    ///     was shown, that the model was replaced and where to choose a new one, and that the next press says that no
+    ///     model is chosen.
+    /// </summary>
+    [Fact]
+    public async Task CanvasPilot_DictateMessage_ReplacedModelAtStartup_NoticeOnFirstPressThenNoModel()
+    {
+        // Arrange: the application started over settings that name a model of the earlier speech library
+        var (composition, settings) = await ComposeWithDictationAsync(
+            modelInstalled: false,
+            new SpeechSettings { SttModelId = "nemotron-speech-streaming-en-0.6b-560ms-int8-2026-04-25" });
+
+        // Act: the chat panel is shown and prepares dictation, then the user presses the talk key twice
+        await composition.Chat.PrepareDictationAsync();
+        var afterPrepare = settings.Current.Speech.SttModelId;
+        await composition.Shell.BeginPushToTalkAsync();
+        await composition.Shell.EndPushToTalkAsync();
+        var firstPress = composition.Composer.StatusText;
+        var afterFirstPress = settings.Current.Speech.SttModelId;
+        await composition.Shell.BeginPushToTalkAsync();
+        await composition.Shell.EndPushToTalkAsync();
+        var secondPress = composition.Composer.StatusText;
+
+        // Assert: preparing kept the stale choice, the first press gave the notice and cleared it, and the second press
+        // says that no model is chosen
+        Assert.Equal("nemotron-speech-streaming-en-0.6b-560ms-int8-2026-04-25", afterPrepare);
+        Assert.Contains("speech-to-text model was replaced", firstPress, StringComparison.Ordinal);
+        Assert.Contains("Speech page", firstPress, StringComparison.Ordinal);
+        Assert.Equal(string.Empty, afterFirstPress);
+        Assert.Contains("No speech-to-text model is chosen", secondPress, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Test that a user who had replies read aloud with a voice that this version no longer offers is told once, on the
+    ///     first reply after the chat panel prepared the spoken replies when it was shown, that the model was replaced, with
+    ///     the Open Speech settings notice, while the speaker button keeps its state, and that the stale voice is then
+    ///     cleared.
+    /// </summary>
+    [Fact]
+    public async Task CanvasPilot_SpeakReplies_ReplacedVoiceAtStartup_NoticeOnFirstReplyThenNoModel()
+    {
+        // Arrange: the application started over settings that read replies aloud with a voice of the earlier library
+        var (composition, settings) = await ComposeWithDictationAsync(
+            modelInstalled: false,
+            new SpeechSettings { TtsModelId = "kokoro-int8-en-v0_19", SpeakReplies = true });
+        var spoken = composition.Chat.SpokenReplies!;
+        var reply = new object();
+
+        // Act: the chat panel is shown and prepares the spoken replies, then the user sends a message and a reply arrives
+        // and ends
+        await spoken.PrepareAsync();
+        var afterPrepare = (settings.Current.Speech.TtsModelId, spoken.HasSetupMessage);
+        spoken.BeginTurn();
+        spoken.UpdateReply(reply, "The box is blue now.");
+        spoken.EndReply(reply, completed: true);
+        await AgentServiceRig.WaitUntilAsync(() => spoken.HasSetupMessage, TestContext.Current.CancellationToken);
+
+        // Assert: preparing kept the stale voice and said nothing, the reply gave the notice once and cleared the voice,
+        // and the speaker button and the stored choice are as the user left them
+        Assert.Equal(("kokoro-int8-en-v0_19", false), afterPrepare);
+        Assert.Contains("text-to-speech model was replaced", spoken.SetupMessage, StringComparison.Ordinal);
+        Assert.Contains("Speech page", spoken.SetupMessage, StringComparison.Ordinal);
+        Assert.Equal(string.Empty, settings.Current.Speech.TtsModelId);
+        Assert.True(spoken.IsOn);
+        Assert.True(settings.Current.Speech.SpeakReplies);
     }
 
     /// <summary>
@@ -2760,12 +2829,23 @@ public sealed class CanvasPilotTests : IDisposable
     /// <param name="modelInstalled">
     ///     Whether the model is installed and chosen in the settings, as the Speech page of the settings does.
     /// </param>
+    /// <param name="storedSpeech">
+    ///     The speech settings that the settings file holds before the application starts, as an earlier run left them,
+    ///     or <see langword="null" /> for none.
+    /// </param>
     /// <returns>The composition, whose project is open, and the settings service it uses.</returns>
-    private async Task<(ApplicationComposition Composition, SettingsService Settings)> ComposeWithDictationAsync(bool modelInstalled)
+    private async Task<(ApplicationComposition Composition, SettingsService Settings)> ComposeWithDictationAsync(
+        bool modelInstalled,
+        SpeechSettings? storedSpeech = null)
     {
         var documents = Directory.CreateDirectory(PathHelpers.SafePathCombine(_tempRoot, "Documents")).FullName;
         var logger = new RollingFileLogger(PathHelpers.SafePathCombine(_tempRoot, "logs"));
         var settings = new SettingsService(PathHelpers.SafePathCombine(_tempRoot, "CanvasPilot"), logger);
+        if (storedSpeech is not null)
+        {
+            settings.Save(new AppSettings { Speech = storedSpeech });
+        }
+
         var modelStore = PathHelpers.SafePathCombine(_tempRoot, "models");
         var wave = PathHelpers.SafePathCombine(_tempRoot, "speech.wav");
         Directory.CreateDirectory(modelStore);

@@ -26,6 +26,7 @@ using DemaConsulting.CanvasPilot.LoggingSubsystem;
 using DemaConsulting.CanvasPilot.SettingsSubsystem;
 using DemaConsulting.CanvasPilot.SpeechSubsystem;
 using DemaConsulting.CanvasPilot.StyleSubsystem;
+using DemaConsulting.Speech.ModelManagementSubsystem;
 using Microsoft.Extensions.AI;
 
 namespace DemaConsulting.CanvasPilot.Tests;
@@ -747,7 +748,7 @@ public sealed class AppShellSubsystemTests : IDisposable
         // Assert: the button is shown, stays off, and says what to set up for the voice of the settings
         Assert.True(rig.Composition.Chat.HasSpokenReplies);
         Assert.False(spoken.IsOn);
-        Assert.Contains("'tts-one' is not downloaded", spoken.SetupMessage, StringComparison.Ordinal);
+        Assert.Contains("'Model tts-one' is not downloaded", spoken.SetupMessage, StringComparison.Ordinal);
         Assert.False(rig.Composition.Settings.Current.Speech.SpeakReplies);
     }
 
@@ -774,6 +775,37 @@ public sealed class AppShellSubsystemTests : IDisposable
         // Assert: the settings dialog opened at the Speech page, and the notice is closed
         Assert.IsType<SpeechSettingsPageViewModel>(shown);
         Assert.False(spoken.HasSetupMessage);
+    }
+
+    /// <summary>
+    ///     Test that a voice stored by an earlier version, which this version no longer offers, makes the speaker button
+    ///     say once that the model was replaced, that the notice leads to the Speech page of the settings, and that the
+    ///     stored choice is cleared.
+    /// </summary>
+    [Fact]
+    public async Task AppShellSubsystem_ComposeApplication_ReplacedVoice_NoticeLeadsToTheSpeechPage()
+    {
+        // Arrange: a composition with the copilot whose settings name a voice of the earlier speech library
+        var token = TestContext.Current.CancellationToken;
+        var rig = ComposeWithCopilot();
+        await rig.Composition.StyleStartupRefresh;
+        rig.Composition.Settings.Update(settings => settings with { Speech = settings.Speech with { TtsModelId = "kokoro-int8-en-v0_19" } });
+        ISettingsPage? shown = null;
+        _dialogs.OnSettings = dialog => shown = dialog.SelectedPage;
+        var spoken = rig.Composition.Chat.SpokenReplies!;
+
+        // Act: turn the speaker button on, then choose Open Speech settings on the notice
+        spoken.IsOn = true;
+        var notice = spoken.SetupMessage;
+        spoken.OpenSpeechSettingsCommand.Execute(null);
+        await WaitUntilAsync(() => _dialogs.SettingsCount == 1, token);
+
+        // Assert: the button stayed off, the notice said the model was replaced, the stale choice was cleared, and the
+        // notice opened the Speech page
+        Assert.False(spoken.IsOn);
+        Assert.Contains("was replaced", notice, StringComparison.Ordinal);
+        Assert.Equal(string.Empty, rig.Composition.Settings.Current.Speech.TtsModelId);
+        Assert.IsType<SpeechSettingsPageViewModel>(shown);
     }
 
     /// <summary>
@@ -858,7 +890,7 @@ public sealed class AppShellSubsystemTests : IDisposable
             new FakeRefreshScheduler(),
             defaultProjectsFolder: Projects,
             audioDevices: SpeechTestData.AudioDevices([], []),
-            speechModels: SpeechTestData.Models(),
+            speechModels: SpeechTestData.Models(SpeechTestData.Descriptor("tts-one", SpeechModelRole.Synthesis)),
             styleUserFolder: Path.Combine(_tempRoot, "styles"),
             localDataRoot: Path.Combine(_tempRoot, "local"),
             agentFactory: factory,
