@@ -13,11 +13,11 @@
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
     <PackageReference Include="Avalonia.AvaloniaEdit" Version="12.0.0" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageReference Include="DemaConsulting.Speech" Version="0.3.0" />
-    <PackageReference Include="DemaConsulting.Speech.Onnx.NemotronStt" Version="0.3.0" />
-    <PackageReference Include="DemaConsulting.Speech.Onnx.Kokoro" Version="0.3.0" />
-    <PackageReference Include="DemaConsulting.Speech.Onnx.Piper" Version="0.3.0" />
-    <PackageReference Include="DemaConsulting.CanvasNet.Viewer" Version="0.2.0" />
+    <PackageReference Include="DemaConsulting.Speech" Version="0.4.1" />
+    <PackageReference Include="DemaConsulting.Speech.Onnx.NemotronStt" Version="0.4.1" />
+    <PackageReference Include="DemaConsulting.Speech.Onnx.Kokoro" Version="0.4.1" />
+    <PackageReference Include="DemaConsulting.Speech.Onnx.Piper" Version="0.4.1" />
+    <PackageReference Include="DemaConsulting.CanvasNet.Viewer" Version="0.2.2" />
     <!-- The document readers of the document_extract tool: PDF, and Word, Excel, PowerPoint, and Visio. Page pictures
          come from the CanvasNet viewer above, so the DocDown rendering add-ons are not referenced. -->
     <PackageReference Include="DemaConsulting.DocDown.Pdf" Version="0.3.0" />
@@ -30,10 +30,10 @@
          tools in Tools, image_view and the diagram tools in Tools.Visual) are not used. Tools.Visual pins the same
          DemaConsulting.CanvasNet.Viewer version as this project, so adopting it later, for example to let the user
          choose tool packs, causes no version conflict. -->
-    <PackageReference Include="DemaConsulting.AgentKit.Core" Version="0.1.0" />
-    <PackageReference Include="DemaConsulting.AgentKit.Agents.Copilot" Version="0.1.0" />
-    <PackageReference Include="DemaConsulting.AgentKit.Agents.ChatClient" Version="0.1.0" />
-    <PackageReference Include="DemaConsulting.AgentKit.Agents.Ollama" Version="0.1.0" />
+    <PackageReference Include="DemaConsulting.AgentKit.Core" Version="0.1.1" />
+    <PackageReference Include="DemaConsulting.AgentKit.Agents.Copilot" Version="0.1.1" />
+    <PackageReference Include="DemaConsulting.AgentKit.Agents.ChatClient" Version="0.1.1" />
+    <PackageReference Include="DemaConsulting.AgentKit.Agents.Ollama" Version="0.1.1" />
   </ItemGroup>
 
   <ItemGroup>

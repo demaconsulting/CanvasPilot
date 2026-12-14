@@ -36,7 +36,7 @@
          - PrivateAssets="all" prevents these build-time analyzers from becoming transitive dependencies.
          - IncludeAssets lists all asset types (including 'analyzers' and 'buildtransitive') to ensure
            Roslyn analyzers and MSBuild targets are fully activated during the build. -->
-    <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="10.0.404">
+    <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="10.0.405">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
