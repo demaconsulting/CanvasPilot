@@ -629,7 +629,8 @@ public sealed class SpeechTests : IDisposable
         public SpeechModelAudioTagSupport AudioTagSupport => default;
 
         /// <inheritdoc />
-        public SpeechModelDownloadDescriptor DownloadDescriptor => default!;
+        public SpeechModelDownloadDescriptor DownloadDescriptor { get; } = new(
+            [new SpeechModelDownloadFile(new Uri("https://example.invalid/model.bin"), new string('0', 64), "model.bin")]);
 
         /// <inheritdoc />
         public AudioFormat AudioFormat => AudioFormat.Mono(16000);
@@ -668,7 +669,8 @@ public sealed class SpeechTests : IDisposable
         public SpeechModelAudioTagSupport AudioTagSupport => default;
 
         /// <inheritdoc />
-        public SpeechModelDownloadDescriptor DownloadDescriptor => default!;
+        public SpeechModelDownloadDescriptor DownloadDescriptor { get; } = new(
+            [new SpeechModelDownloadFile(new Uri("https://example.invalid/model.bin"), new string('0', 64), "model.bin")]);
 
         /// <inheritdoc />
         public AudioFormat PreferredAudioFormat => AudioFormat.Mono(16000);

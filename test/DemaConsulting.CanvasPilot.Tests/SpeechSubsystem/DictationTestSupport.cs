@@ -405,7 +405,7 @@ internal sealed class FakeRecognitionModel(
     public SpeechModelAudioTagSupport AudioTagSupport => default;
 
     /// <inheritdoc />
-    public SpeechModelDownloadDescriptor DownloadDescriptor => default!;
+    public SpeechModelDownloadDescriptor DownloadDescriptor => SpeechTestData.DownloadDescriptor;
 
     /// <inheritdoc />
     public AudioFormat AudioFormat => AudioFormat.Mono(16000);

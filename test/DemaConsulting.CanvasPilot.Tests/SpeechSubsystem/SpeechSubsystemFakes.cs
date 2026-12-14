@@ -52,6 +52,13 @@ internal static class SpeechTestData
         handler => new InlineProgress<SpeechModelDownloadProgress>(handler);
 
     /// <summary>
+    ///     A well-formed download descriptor for the fake models. The library contract is that a model's descriptor is
+    ///     never null, and the catalog reads it to detect an update for an installed model.
+    /// </summary>
+    public static readonly SpeechModelDownloadDescriptor DownloadDescriptor = new(
+        [new SpeechModelDownloadFile(new Uri("https://example.invalid/model.bin"), new string('0', 64), "model.bin")]);
+
+    /// <summary>
     ///     Creates a substitute speech model.
     /// </summary>
     /// <param name="id">The model identifier.</param>
@@ -65,6 +72,7 @@ internal static class SpeechTestData
         model.DisplayName.Returns($"Model {id}");
         model.Role.Returns(role);
         model.Parameters.Returns(parameters);
+        model.DownloadDescriptor.Returns(DownloadDescriptor);
         return model;
     }
 
