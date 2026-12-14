@@ -89,7 +89,8 @@ internal sealed class FakeSpeechModel(string id, SpeechModelRole role, params IS
     public SpeechModelAudioTagSupport AudioTagSupport => default;
 
     /// <inheritdoc />
-    public SpeechModelDownloadDescriptor DownloadDescriptor => default!;
+    public SpeechModelDownloadDescriptor DownloadDescriptor { get; } = new(
+        [new SpeechModelDownloadFile(new Uri("https://example.invalid/model.bin"), new string('0', 64), "model.bin")]);
 }
 
 /// <summary>

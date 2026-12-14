@@ -487,7 +487,7 @@ internal sealed class FakeSynthesisModel(string id) : ISynthesisModel
     public SpeechModelAudioTagSupport AudioTagSupport => default;
 
     /// <inheritdoc />
-    public SpeechModelDownloadDescriptor DownloadDescriptor => default!;
+    public SpeechModelDownloadDescriptor DownloadDescriptor => SpeechTestData.DownloadDescriptor;
 
     /// <inheritdoc />
     public AudioFormat PreferredAudioFormat => AudioFormat.Mono(16000);
