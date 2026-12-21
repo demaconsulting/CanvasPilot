@@ -18,8 +18,8 @@
     <PackageReference Include="xunit.v3.mtp-v2" Version="3.2.2" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
-    <PackageReference Include="Avalonia.Headless.XUnit" Version="12.2.1" />
-    <PackageReference Include="Avalonia.Skia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Headless.XUnit" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Skia" Version="12.2.2" />
     <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.3" />
     <!-- coverlet.MTP is coverlet's native Microsoft.Testing.Platform extension (the coverlet option of dotnet test);
          it excludes [CompilerGenerated] code by default, which keeps the Avalonia compiled-XAML helpers out of the
