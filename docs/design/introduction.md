@@ -89,9 +89,9 @@ OTS items:
   Copilot runtime writes its log, and the client of the Ollama server).
 - **WiX Toolset**: integration and usage design (builds the Windows installer package).
 - OTS tools that never ship: **xUnit** (test framework) and **BuildMark**, the **CanvasNet** tool, **FileAssert**,
-  **LintMark**, **PrintMark**, **ReqStream**, **ReviewMark**, **SarifMark**, **SonarMark**, **SonarScanner**,
-  **SysML2Tools**, **TextLint**, **VersionMark**, and **YamlLint**: integration and usage design of the
-  build, lint, documentation, and analysis tools of the pipeline.
+  **LintMark**, **PrintMark**, **ReqStream**, **ReviewMark**, **SarifMark**, **SbomMark**, **SonarMark**,
+  **SonarScanner**, **SysML2Tools**, **TextLint**, **VersionMark**, and **YamlLint**: integration and usage design of
+  the build, lint, documentation, and analysis tools of the pipeline.
 
 The following topics are out of scope:
 

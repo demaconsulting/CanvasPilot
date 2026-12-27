@@ -1,0 +1,33 @@
+---
+# SbomMark OTS Software Requirements
+#
+# Requirements for the SbomMark tool that writes the software bill of materials (SBOM) of the Windows installer.
+
+sections:
+  - title: OTS Software Requirements
+    sections:
+      - title: SbomMark Requirements
+        requirements:
+          - id: CanvasPilot-OTS-SbomMark
+            title: >-
+              SbomMark shall write CycloneDX and SPDX SBOMs of the Windows installer, check them against a
+              conformance profile, and report the dependencies they record.
+            justification: |
+              DemaConsulting.SbomMark.MSBuild runs when the installer project is built and writes a
+              CycloneDX 1.6 and an SPDX 2.3 SBOM next to the MSI. It describes the administrative image of
+              the built package, so the hashes are those of the bytes that the installer installs, and the
+              restore graph of the published application adds the packages that the application ships (the
+              single-file executable hides its dependency file) with their licenses and suppliers. The
+              DemaConsulting.SbomMark.Tool command 'sbommark' checks the SBOMs against the NTIA 2021
+              conformance profile and writes the dependency report, including the build-time components,
+              for the Build Notes. The tool's self-validation covers SBOM generation, conformance checking,
+              and the dependency report; FileAssert checks that the installer built by CI has one SBOM of
+              each format, and that the Build Notes report lists the build-time components.
+            tags: [ots]
+            tests:
+              - SbomMarkTool_GenerateBothFormats
+              - SbomMarkTool_CheckPassesCleanDocument
+              - SbomMarkTool_CheckFailsOnFinding
+              - SbomMarkTool_ReportDependencies
+              - SbomMark_InstallerSboms
+              - SbomMark_ReportBuildDependencies

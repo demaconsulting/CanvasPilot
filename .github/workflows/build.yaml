@@ -146,7 +146,7 @@ jobs:
           JOB_ID="build-${OS_SHORT}"
           dotnet versionmark --capture --job-id "${JOB_ID}" \
             --output "artifacts/versionmark-${JOB_ID}.json" -- \
-            dotnet git dotnet-sonarscanner versionmark
+            dotnet git dotnet-sonarscanner versionmark sbommark
           echo "✓ Tool versions captured"
 
       # === CAPTURE OTS SELF-VALIDATION RESULTS ===
@@ -159,6 +159,12 @@ jobs:
           dotnet versionmark
           --validate
           --results artifacts/versionmark-self-validation-${{ matrix.os }}.trx
+
+      - name: Run SbomMark self-validation
+        run: >
+          dotnet sbommark
+          --validate
+          --results artifacts/sbommark-self-validation-${{ matrix.os }}.trx
 
       # === BUILD AND TEST ===
       # This section builds and tests the project.
@@ -382,6 +388,43 @@ jobs:
           --results artifacts/fileassert-installer-${{ matrix.os }}.trx
           installer
 
+      # SbomMark wrote a CycloneDX 1.6 and an SPDX 2.3 SBOM of the installer next to the MSI while the installer project
+      # was built, from the administrative image of the MSI, so the hashes are those of the bytes that the installer
+      # installs. 'check' evaluates the SBOMs against the NTIA 2021 minimum elements and fails the build on a finding.
+      # (The 'verify' and 'extract' commands apply to .nupkg packages only; the installer SBOMs are standalone files.)
+      - name: Check installer SBOMs with SbomMark
+        if: matrix.os == 'windows-latest'
+        shell: bash
+        run: |
+          shopt -s nullglob
+          sboms=(package/CanvasPilot-*-win-x64.cdx.json package/CanvasPilot-*-win-x64.spdx.json)
+          if [ "${#sboms[@]}" -ne 2 ]; then
+            echo "Expected one CycloneDX and one SPDX SBOM of the installer, found ${#sboms[@]}"; exit 1
+          fi
+          for sbom in "${sboms[@]}"; do
+            dotnet sbommark check "$sbom" --profile ntia-2021
+          done
+
+      # Informational: BSI TR-03183-2 status of the installer SBOMs; never fails the job.
+      - name: Report BSI TR-03183-2 status of installer SBOMs with SbomMark
+        if: matrix.os == 'windows-latest'
+        shell: bash
+        continue-on-error: true
+        run: |
+          shopt -s nullglob
+          for sbom in package/CanvasPilot-*-win-x64.cdx.json package/CanvasPilot-*-win-x64.spdx.json; do
+            dotnet sbommark check "$sbom" --profile bsi-tr-03183-2 || true
+          done
+
+      # FileAssert asserts that the installer has one standalone SBOM of each format, named after the installer
+      # (OTS evidence for SbomMark; the SbomMark self-validation covers the rest of its functionality).
+      - name: Assert installer SBOMs with FileAssert
+        if: matrix.os == 'windows-latest'
+        run: >
+          dotnet fileassert
+          --results artifacts/fileassert-sbommark-${{ matrix.os }}.trx
+          sbommark
+
       # === UPLOAD ARTIFACTS ===
       # This section uploads all generated artifacts for use by downstream jobs.
       # Downstream projects: Add any additional artifact uploads here.
@@ -397,7 +440,10 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: package-msi
-          path: package/*.msi
+          path: |
+            package/*.msi
+            package/*.cdx.json
+            package/*.spdx.json
 
   # Runs CodeQL security and quality analysis, gathering results to include
   # in the code quality report.
@@ -518,7 +564,7 @@ jobs:
           dotnet versionmark --capture --job-id "build-docs" \
             --output "artifacts/versionmark-build-docs.json" -- \
             dotnet git printmark sarifmark sonarmark reqstream \
-            buildmark versionmark reviewmark fileassert textlint sysml2tools canvasnet
+            buildmark versionmark reviewmark fileassert textlint sysml2tools canvasnet sbommark
           echo "✓ Tool versions captured"
 
       # === PREPARE DOCUMENT OUTPUT ===
@@ -586,6 +632,32 @@ jobs:
         run: |
           echo "=== Build Notes Report ==="
           cat docs/build_notes/generated/build_notes.md
+
+      # SbomMark reports the SBOM of this run's installer (the Windows build, matching this job's OS), including its
+      # build-time components.
+      - name: Download installer package for SBOM report
+        uses: actions/download-artifact@v8
+        with:
+          name: package-msi
+          path: sbom-packages
+
+      - name: Generate SBOM Report with SbomMark
+        shell: bash
+        run: |
+          shopt -s nullglob
+          sboms=(sbom-packages/CanvasPilot-*-win-x64.cdx.json)
+          if [ "${#sboms[@]}" -ne 1 ]; then
+            echo "Expected exactly one installer CycloneDX SBOM, found ${#sboms[@]}"; exit 1
+          fi
+          dotnet sbommark report "${sboms[0]}" \
+            --depth 1 --dependencies all --group license --build-dependencies \
+            --output docs/build_notes/generated/sbom.md
+
+      - name: Display SBOM Report
+        shell: bash
+        run: |
+          echo "=== SBOM Report ==="
+          cat docs/build_notes/generated/sbom.md
 
       - name: Publish Tool Versions
         shell: bash

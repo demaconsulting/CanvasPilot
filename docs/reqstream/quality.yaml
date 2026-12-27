@@ -122,3 +122,15 @@ sections:
           - CanvasPilot-OTS-LintMark-Lint
           - CanvasPilot-OTS-LintMark-Fix
           - CanvasPilot-OTS-TextLint-SpellCheck
+
+      - id: Quality-PackageSbom
+        title: The Windows installer shall come with accurate CycloneDX and SPDX SBOMs that meet the NTIA minimum elements.
+        tags: [quality]
+        justification: |
+          Consumers inventory the components of the installer from its SBOM, so the SBOM must describe the
+          files that the installer installs and every package that the application ships. SbomMark writes the
+          SBOMs when the installer is built, and checks and reports them in CI. The SBOMs are consumed by
+          users of the installer and by release reviewers, not by the application. This grouping requirement
+          links the SbomMark OTS requirement to the quality root so it participates in orphan detection.
+        children:
+          - CanvasPilot-OTS-SbomMark

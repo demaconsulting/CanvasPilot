@@ -20,8 +20,8 @@ tools never ship and are the parts of the `Toolchain` drawn above. The OTS items
   into the package.
 - **OTS tools** (`docs/sysml2/model/tools.sysml`): xUnit, which runs the unit, user interface, and OTS tests; the lint
   tools LintMark, TextLint, and YamlLint; and the compliance, documentation, and analysis tools BuildMark, the CanvasNet
-  tool (draws and compares the README banner), FileAssert, PrintMark, ReqStream, ReviewMark, SarifMark, SonarMark,
-  SonarScanner, SysML2Tools, and VersionMark.
+  tool (draws and compares the README banner), FileAssert, PrintMark, ReqStream, ReviewMark, SarifMark, SbomMark,
+  SonarMark, SonarScanner, SysML2Tools, and VersionMark.
 
 ## Selection Criteria
 
@@ -118,6 +118,7 @@ The following OTS tools have integration design documentation under `docs/design
 - ReqStream (*reqstream.md*) — requirements traceability tool
 - ReviewMark (*reviewmark.md*) — file review enforcement tool
 - SarifMark (*sarifmark.md*) — SARIF report conversion tool
+- SbomMark (*sbommark.md*) — installer SBOM generation and checking tool
 - SonarMark (*sonarmark.md*) — SonarCloud quality report tool
 - SonarScanner (*sonarscanner.md*) — SonarCloud static analysis scanner
 - SysML2Tools (*sysml2tools.md*) — architecture model validation and diagram rendering tool

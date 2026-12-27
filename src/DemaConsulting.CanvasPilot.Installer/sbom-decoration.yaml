@@ -1,0 +1,10 @@
+---
+# SbomMark decoration of the CanvasPilot installer SBOMs.
+#
+# An installer has no nuspec, so the subject of its SBOMs has no license unless the decoration states it. CanvasPilot is
+# first-party software under the MIT license of this repository (LICENSE).
+schema: sbommark-decoration/1
+overrides:
+  - match: {name: CanvasPilot}
+    license: MIT
+    concluded-license: MIT

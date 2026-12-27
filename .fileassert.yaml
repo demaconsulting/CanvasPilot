@@ -1,7 +1,11 @@
 ---
 # FileAssert document validation tests for CanvasPilot.
 # Tests are tagged by document group to allow per-group execution during the build pipeline.
-# Tags: installer, sonarscanner, build-notes, code-quality, code-review, design, verification, user-guide, requirements.
+# Tags: installer, sonarscanner, sbommark, build-notes, code-quality, code-review, design, verification, user-guide, requirements.
+#
+# NOTE: the sbommark tests run in the Windows build leg after the installer is built; SbomMark wrote the CycloneDX and SPDX
+# SBOMs of the installer next to the MSI while the installer project was built, and these tests are the OTS evidence that
+# it did (the SbomMark self-validation covers the rest of its functionality). The Build Notes assertion covers its report.
 #
 # NOTE: build-notes through user-guide tests provide OTS evidence for PrintMark
 # and run before ReqStream. The requirements tests (Requirements and Trace Matrix PDFs) are also tests of the
@@ -11,6 +15,44 @@
 
 tests:
 
+  # --- SBOMS OF THE INSTALLER ---
+  # SbomMark describes the administrative image of the built MSI, so the SBOMs list the files that the installer installs,
+  # and the restore graph of the application adds the packages that it ships (the application is a single-file
+  # publish, so its dependency file is inside the executable and the restore graph is the source of the packages).
+
+  - name: SbomMark_InstallerSboms
+    description: "SbomMark wrote one CycloneDX 1.6 and one SPDX 2.3 SBOM of the installer, named after the installer"
+    tags: [sbommark]
+    files:
+      - pattern: "package/CanvasPilot-*-win-x64.cdx.json"
+        count: 1
+        text:
+          - contains: "CycloneDX"
+          - contains: "pkg:generic/CanvasPilot@"
+          - contains: "CanvasPilot.exe"
+          - contains: "pkg:nuget/Avalonia@"
+          - contains: "pkg:nuget/DemaConsulting.AgentKit.Core@"
+          - contains: "pkg:nuget/DemaConsulting.Speech@"
+      - pattern: "package/CanvasPilot-*-win-x64.spdx.json"
+        count: 1
+        text:
+          - contains: "SPDX-2.3"
+          - contains: "CanvasPilot"
+
+  # --- SBOM DEPENDENCY REPORT ---
+  # The Build Notes include the SbomMark dependency report of the released installer, with its build-time components.
+
+  - name: SbomMark_ReportBuildDependencies
+    description: "The SbomMark dependency report lists the shipped and the build-time components of the installer"
+    tags: [build-notes]
+    files:
+      - pattern: "docs/build_notes/generated/sbom.md"
+        count: 1
+        text:
+          - contains: "Dependency Report"
+          - contains: "Shipped Components"
+          - contains: "Build-Time and Development Dependencies"
+          - contains: "SonarAnalyzer.CSharp"
   # --- SONARSCANNER ANALYSIS ---
   # Runs in every build leg after the SonarScanner 'end' step. SonarScanner has no self-validation, so this TRX is its
   # OTS evidence: the scanner wrote the report-task file that names the analysis task it submitted to SonarCloud.
@@ -223,6 +265,8 @@ tests:
             min: 1
           text:
             - contains: "Build Notes"
+            - contains: "Dependency Report"
+            - contains: "Shipped Components"
 
   # --- CODE QUALITY ---
 

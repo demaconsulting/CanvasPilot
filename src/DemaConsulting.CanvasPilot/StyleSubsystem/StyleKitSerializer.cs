@@ -22,7 +22,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using DemaConsulting.CanvasNet.Fonts;
+using DemaConsulting.Fonts;
 
 namespace DemaConsulting.CanvasPilot.StyleSubsystem;
 

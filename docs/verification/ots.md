@@ -6,9 +6,9 @@ the AI copilot libraries AgentKit, Microsoft.Copilot.SDK, the Microsoft Agent Fr
 Microsoft.Extensions.Logging, and OllamaSharp; and the WiX Toolset that builds the installer package. The OTS tools,
 which never ship, are the xUnit test framework; the lint tools LintMark, TextLint, and YamlLint; and the build,
 documentation, and analysis tools BuildMark, the CanvasNet tool, FileAssert, PrintMark, ReqStream, ReviewMark,
-SarifMark, SonarMark, SonarScanner, SysML2Tools, and VersionMark. The per-item files under `docs/verification/ots/`
-(runtime OTS) and `docs/verification/ots/tools/` (OTS tools) cover the verification evidence for each individual OTS
-item.
+SarifMark, SbomMark, SonarMark, SonarScanner, SysML2Tools, and VersionMark. The per-item files under
+`docs/verification/ots/` (runtime OTS) and `docs/verification/ots/tools/` (OTS tools) cover the verification evidence
+for each individual OTS item.
 
 ## Verification Strategy
 
@@ -82,6 +82,7 @@ The following OTS tools have verification evidence under `docs/verification/ots/
 - ReqStream (*reqstream.md*) — requirements traceability tool
 - ReviewMark (*reviewmark.md*) — file review enforcement tool
 - SarifMark (*sarifmark.md*) — SARIF report conversion tool
+- SbomMark (*sbommark.md*) — installer SBOM generation and checking tool
 - SonarMark (*sonarmark.md*) — SonarCloud quality report tool
 - SonarScanner (*sonarscanner.md*) — SonarCloud static analysis scanner
 - SysML2Tools (*sysml2tools.md*) — architecture model validation and diagram rendering tool

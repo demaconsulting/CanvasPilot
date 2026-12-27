@@ -1890,6 +1890,13 @@ reviews:
       - "docs/design/ots/tools/sarifmark.md"
       - "docs/verification/ots/tools/sarifmark.md"
 
+  - id: OTS-SbomMark
+    title: Review of SbomMark OTS verification evidence
+    paths:
+      - "docs/reqstream/ots/tools/sbommark.yaml"
+      - "docs/design/ots/tools/sbommark.md"
+      - "docs/verification/ots/tools/sbommark.md"
+
   - id: OTS-SonarMark
     title: Review of SonarMark OTS verification evidence
     paths:
