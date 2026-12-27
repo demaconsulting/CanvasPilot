@@ -136,15 +136,15 @@ This document covers the verification design for the following software items:
 - **DocDown** — libraries that read PDF and Office documents for the copilot
 - **CommunityToolkit.Mvvm** — view model source generators
 - **FileAssert** — document assertion tool
-- **Pandoc** — Markdown-to-HTML conversion tool
+- **PrintMark** — Markdown-to-PDF document compiler
 - **ReqStream** — requirements traceability tool
 - **ReviewMark** — file review enforcement tool
 - **SarifMark** — SARIF report conversion tool
+- **SbomMark** — installer SBOM generation and checking tool
 - **SonarMark** — SonarCloud quality report tool
 - **Speech** — audio device, speech model, and speech recognition library, with its native runtime
 - **SysML2Tools** — architecture model validation and diagram rendering tool
 - **VersionMark** — tool-version documentation tool
-- **WeasyPrint** — HTML-to-PDF conversion tool
 - **WiX Toolset** — Windows installer package build tool
 - **xUnit** — unit-testing framework
 

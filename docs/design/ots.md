@@ -20,8 +20,8 @@ tools never ship and are the parts of the `Toolchain` drawn above. The OTS items
   into the package.
 - **OTS tools** (`docs/sysml2/model/tools.sysml`): xUnit, which runs the unit, user interface, and OTS tests; the lint
   tools LintMark, TextLint, and YamlLint; and the compliance, documentation, and analysis tools BuildMark, the CanvasNet
-  tool (the Pandoc filter of the documents), FileAssert, Pandoc, ReqStream, ReviewMark, SarifMark, SonarMark,
-  SonarScanner, SysML2Tools, VersionMark, and WeasyPrint.
+  tool (draws and compares the README banner), FileAssert, PrintMark, ReqStream, ReviewMark, SarifMark, SbomMark,
+  SonarMark, SonarScanner, SysML2Tools, and VersionMark.
 
 ## Selection Criteria
 
@@ -111,19 +111,19 @@ The following runtime OTS items have integration design documentation under `doc
 The following OTS tools have integration design documentation under `docs/design/ots/tools/`:
 
 - BuildMark (*buildmark.md*) — build-notes documentation tool
-- CanvasNet tool (*canvasnet.md*) — the Pandoc filter that draws the pictures of the documents
+- CanvasNet tool (*canvasnet.md*) — draws the README banner and compares it with the committed image
 - FileAssert (*fileassert.md*) — document and package assertion tool
 - LintMark (*lintmark.md*) — Markdown lint and auto-fix tool
-- Pandoc (*pandoc.md*) — Markdown-to-HTML conversion tool
+- PrintMark (*printmark.md*) — Markdown-to-PDF document compiler
 - ReqStream (*reqstream.md*) — requirements traceability tool
 - ReviewMark (*reviewmark.md*) — file review enforcement tool
 - SarifMark (*sarifmark.md*) — SARIF report conversion tool
+- SbomMark (*sbommark.md*) — installer SBOM generation and checking tool
 - SonarMark (*sonarmark.md*) — SonarCloud quality report tool
 - SonarScanner (*sonarscanner.md*) — SonarCloud static analysis scanner
 - SysML2Tools (*sysml2tools.md*) — architecture model validation and diagram rendering tool
 - TextLint (*textlint.md*) — spell-checking tool
 - VersionMark (*versionmark.md*) — tool-version documentation tool
-- WeasyPrint (*weasyprint.md*) — HTML-to-PDF conversion tool
 - xUnit (*xunit.md*) — unit-testing framework
 - YamlLint (*yamllint.md*) — YAML lint and auto-fix tool
 

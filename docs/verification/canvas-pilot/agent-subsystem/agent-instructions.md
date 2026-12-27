@@ -49,8 +49,9 @@ project folder in the subsystem test, which they delete. No network, display, or
 - The same input gives the same text; a missing facts object and a tier that is not defined are refused.
 - For every kit that comes with the program, and the largest project, the full text has at most 20,000 characters and
   the compact text at most 11,000; the words and schemas of the ten tools together have at most 9,000. The sizes
-  measured when the unit was made were 18,025 to 18,180 characters (full), 6,380 to 6,538 (compact), and 4,527 (tools),
-  so the limits leave room of about 1,800, 4,400, and 2,500 characters.
+  measured when the unit was made were 18,025 to 18,180 characters (full), 6,380 to 6,538 (compact), and 4,527 (tools).
+  The index of the CanvasNet cards grew with CanvasNet 0.4.2, so the full text of the three kits now measures 19,839 to
+  19,994 characters and leaves little room; the role prompt was tightened to keep the largest kit within the limit.
 - The tool names in the role prompt are the names of the tools of the registry, no more and no fewer.
 
 #### Test Scenarios

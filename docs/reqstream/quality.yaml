@@ -65,18 +65,17 @@ sections:
 
       - id: Quality-DocumentationGeneration
         title: >-
-          The repository shall rely on Pandoc, the CanvasNet tool, and WeasyPrint to generate HTML and PDF
-          documentation.
+          The repository shall rely on PrintMark and the CanvasNet tool to generate PDF documentation and the README
+          banner.
         tags: [quality]
         justification: |
-          Documentation generation depends on Pandoc's format conversion, the pictures that the
-          CanvasNet tool's Pandoc filter draws, and WeasyPrint's PDF rendering. This grouping requirement links those OTS
+          Documentation generation depends on PrintMark's compilation of the Markdown documents to PDF and on the
+          CanvasNet tool's drawing of the README banner. This grouping requirement links those OTS
           requirements to the quality root so they participate in orphan detection
           without being falsely reported as disconnected from tool functionality.
         children:
-          - CanvasPilot-OTS-Pandoc
-          - CanvasPilot-OTS-CanvasNetTool-PandocFilter
-          - CanvasPilot-OTS-WeasyPrint
+          - CanvasPilot-OTS-PrintMark
+          - CanvasPilot-OTS-CanvasNetTool-Render
 
       - id: Quality-RequirementsTraceability
         title: >-
@@ -123,3 +122,15 @@ sections:
           - CanvasPilot-OTS-LintMark-Lint
           - CanvasPilot-OTS-LintMark-Fix
           - CanvasPilot-OTS-TextLint-SpellCheck
+
+      - id: Quality-PackageSbom
+        title: The Windows installer shall come with accurate CycloneDX and SPDX SBOMs that meet the NTIA minimum elements.
+        tags: [quality]
+        justification: |
+          Consumers inventory the components of the installer from its SBOM, so the SBOM must describe the
+          files that the installer installs and every package that the application ships. SbomMark writes the
+          SBOMs when the installer is built, and checks and reports them in CI. The SBOMs are consumed by
+          users of the installer and by release reviewers, not by the application. This grouping requirement
+          links the SbomMark OTS requirement to the quality root so it participates in orphan detection.
+        children:
+          - CanvasPilot-OTS-SbomMark
