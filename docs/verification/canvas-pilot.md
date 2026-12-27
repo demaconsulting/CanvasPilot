@@ -378,7 +378,7 @@ steps are in the verification of the unit or subsystem named at each check.
            (the same account), no token variable was set, and `COPILOT_HOME` was not set. The runtime reported the
            sign-in source `CopilotCli`, the login `<login>`, and the host `<GitHub Enterprise host>`. Check connection
            (the readiness check over the real locator and starter) was usable in 3.5 seconds, with the sentence "GitHub
-           Copilot CLI {version} is ready. Signed in as <login> on <GitHub Enterprise host> (Copilot CLI sign-in)."
+           Copilot CLI {version} is ready. Signed in as `<login>` on `<GitHub Enterprise host>` (Copilot CLI sign-in)."
         2. *Run 2 (only the sign-in of the Copilot CLI is left).* `gh` was hidden from the `PATH`,
            `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, and `GITHUB_TOKEN` were cleared, and
            `CANVASPILOT_LIVE_COPILOT_EXPECT_SIGNIN` was `CopilotCli`, so the test failed unless that source was used.

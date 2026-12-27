@@ -5,8 +5,8 @@ OTS items are the libraries Avalonia, AvaloniaEdit, CommunityToolkit.Mvvm, Canva
 the AI copilot libraries AgentKit, Microsoft.Copilot.SDK, the Microsoft Agent Framework, Microsoft.Extensions.AI,
 Microsoft.Extensions.Logging, and OllamaSharp; and the WiX Toolset that builds the installer package. The OTS tools,
 which never ship, are the xUnit test framework; the lint tools LintMark, TextLint, and YamlLint; and the build,
-documentation, and analysis tools BuildMark, the CanvasNet tool, FileAssert, Pandoc, ReqStream, ReviewMark, SarifMark,
-SonarMark, SonarScanner, SysML2Tools, VersionMark, and WeasyPrint. The per-item files under `docs/verification/ots/`
+documentation, and analysis tools BuildMark, the CanvasNet tool, FileAssert, PrintMark, ReqStream, ReviewMark,
+SarifMark, SonarMark, SonarScanner, SysML2Tools, and VersionMark. The per-item files under `docs/verification/ots/`
 (runtime OTS) and `docs/verification/ots/tools/` (OTS tools) cover the verification evidence for each individual OTS
 item.
 
@@ -75,10 +75,10 @@ The following runtime OTS items have verification evidence under `docs/verificat
 The following OTS tools have verification evidence under `docs/verification/ots/tools/`:
 
 - BuildMark (*buildmark.md*) — build-notes documentation tool
-- CanvasNet tool (*canvasnet.md*) — the Pandoc filter that draws the pictures of the documents
+- CanvasNet tool (*canvasnet.md*) — draws the README banner and compares it with the committed image
 - FileAssert (*fileassert.md*) — document and package assertion tool
 - LintMark (*lintmark.md*) — Markdown lint and auto-fix tool
-- Pandoc (*pandoc.md*) — Markdown-to-HTML conversion tool
+- PrintMark (*printmark.md*) — Markdown-to-PDF document compiler
 - ReqStream (*reqstream.md*) — requirements traceability tool
 - ReviewMark (*reviewmark.md*) — file review enforcement tool
 - SarifMark (*sarifmark.md*) — SARIF report conversion tool
@@ -87,6 +87,5 @@ The following OTS tools have verification evidence under `docs/verification/ots/
 - SysML2Tools (*sysml2tools.md*) — architecture model validation and diagram rendering tool
 - TextLint (*textlint.md*) — spell-checking tool
 - VersionMark (*versionmark.md*) — tool-version documentation tool
-- WeasyPrint (*weasyprint.md*) — HTML-to-PDF conversion tool
 - xUnit (*xunit.md*) — unit-testing framework
 - YamlLint (*yamllint.md*) — YAML lint and auto-fix tool

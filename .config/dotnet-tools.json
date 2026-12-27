@@ -9,20 +9,6 @@
       ],
       "rollForward": false
     },
-    "demaconsulting.pandoctool": {
-      "version": "3.15.0",
-      "commands": [
-        "pandoc"
-      ],
-      "rollForward": false
-    },
-    "demaconsulting.weasyprinttool": {
-      "version": "70.0.0",
-      "commands": [
-        "weasyprint"
-      ],
-      "rollForward": false
-    },
     "demaconsulting.sarifmark": {
       "version": "2.0.1",
       "commands": [
@@ -118,6 +104,13 @@
       "version": "0.1.2",
       "commands": [
         "yamllint"
+      ],
+      "rollForward": false
+    },
+    "demaconsulting.printmark.tool": {
+      "version": "0.1.7",
+      "commands": [
+        "printmark"
       ],
       "rollForward": false
     }
