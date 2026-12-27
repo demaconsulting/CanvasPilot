@@ -72,7 +72,7 @@ Each file implements one path through this tree.
 # Tool Help
 
 For commands, options, file format, and error messages, run `dotnet reqstream help`
-(ReqStream 2.0.0-beta.2+). Topics: `requirements-file` (`requirements-file/requirement`,
+(ReqStream 2.0.0+). Topics: `requirements-file` (`requirements-file/requirement`,
 `requirements-file/ids`, `requirements-file/sections`), `includes`, `orphans`, `test-linking`
 (`test-linking/source-filters`), `test-results`, `lint`, `reports` (`reports/filter`,
 `reports/matrix`, `reports/justifications`), `enforcement`, `troubleshooting`.
@@ -102,7 +102,7 @@ tags (`security`, `safety`, `performance`, ...) are free-form and used with `--f
 
 # Requirement Content (MANDATORY)
 
-- **Semantic IDs**: `System-Component-Feature` (e.g., `CanvasPilot-Parser-ParseYaml`), never
+- **Semantic IDs**: `System-Component-Feature` (e.g., `TemplateTool-Parser-ParseYaml`), never
   opaque IDs such as `REQ-042` - reports print IDs as-is.
 - **Justification**: every requirement has one (lint does not check this).
 - **Source filters**: platform-specific requirements MUST prefix their tests with a source

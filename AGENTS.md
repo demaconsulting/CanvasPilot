@@ -18,6 +18,7 @@
   `OtsSoftwareTests/{Ots}Tests.cs`
 - **naming**: `CanvasPilot-{Subsystem}-{Feature}`, `CanvasPilot-OTS-{Item}-{Feature}`, `Quality-{Outcome}`;
   `{Class}_{Method}_{Scenario}_{Result}`
+- **self-hosted-tool**: `none`
 
 # Project Structure
 
@@ -33,6 +34,7 @@
 │   ├── requirements_report/
 │   ├── reqstream/
 │   ├── sysml2/
+│   ├── theme/
 │   ├── user_guide/
 │   └── verification/
 ├── src/
@@ -60,7 +62,8 @@ This repository follows a reference template for structure and file conventions.
 
 - **template-url**: `https://github.com/demaconsulting/Agents/raw/refs/heads/template`
 - **Repository map**: `{template-url}/repository-map.md`
-- **Template files**: `{template-url}/{file-path}` for files described in the map
+- **Template files**: `{template-url}/{file-path}` for files described in the map; `AGENTS.md`, `.github/`, and
+  `scripts/` come from the Agents release zip instead
 
 # Codebase Navigation (ALL Agents)
 
@@ -89,6 +92,8 @@ yet cover something.
   see `pwsh ./build.ps1 -Help`.
 - **`lint.ps1`** - Runs the lint checks (`-All` is the CI merge gate). Requires a scope; see
   `pwsh ./lint.ps1 -Help`.
+- **`AGENT-NOTES.md`** - Facts agents discovered in this repository; the orchestrator agent alone manages its entries
+  (template-sync may only create the file or restore missing section headings).
 - **`scripts/ProjectScripts.psm1`** - PowerShell module with the scoping logic the three scripts share.
   Delivered by the Agents release zip and shared verbatim across repositories: never edit it here
   (see *Project Scripts*).
@@ -111,6 +116,8 @@ Before any work, read and apply the relevant standards from `.github/standards/`
 - **Any documentation**: `technical-documentation.md`
 - **Diagrams in documentation**: `diagram-documentation.md` (and the `canvasnet` skill for tooling)
 - **Reading PDF or Office documents**: the `docdown` skill
+- **Producing or restyling PDF documents** (`printmark.yaml`, themes, cover, TOC, PM diagnostics): the `printmark` skill
+  (and `technical-documentation.md` for the document structure)
 - **Project scripts** (changing `build.ps1`, `lint.ps1`, `fix.ps1`, or `scripts/`): `project-scripts.md`
 
 Load only the standards your task needs.
@@ -139,7 +146,8 @@ Specialized agents MUST generate a completion report:
    `{unique-id}` is a short unique suffix (e.g., 8-char hex or timestamp)
 2. Start with `**Result**: (SUCCEEDED|FAILED|INCOMPLETE)` as the first metadata field
 3. Include the agent-specific report sections defined in each agent's prompt
-4. Return the summary to the caller
+4. Return the summary to the caller, naming any surprise that cost effort (tool quirk, false positive, or a gap in
+   the agents or standards) so the orchestrator can record it
 
 Result semantics for orchestrator decision-making:
 
@@ -173,7 +181,8 @@ Full `build.ps1 -All` and `lint.ps1 -All` runs can take many minutes: run them o
 - **Before handing back**, run the full gates your agent requires once (`build.ps1 -All`,
   `lint.ps1 -All`); re-run them only if you change files after they pass
 - **Documentation-only changes** need no build
-- Run `pwsh ./<script> -Help` for the switches of a repository; do not guess
+- Scripts and DEMA tools are self-describing: run `pwsh ./<script> -Help` for the switches of a repository, and
+  `dotnet <tool> --help` / `dotnet <tool> help <topic>` before reading tool source; never guess
 - Never report a targeted check as the full gate - state which full gates ran in your report
 
 # Scoped Validation (ALL Agents Must Follow)
