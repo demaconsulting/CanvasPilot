@@ -212,7 +212,7 @@ public sealed class MainWindowTitleBarLayoutTests : IDisposable
         var measured = MainWindowView.MeasureCaptionButtonsReserve(window);
 
         // Assert: the fallback is 140, and the measured width is the width of the buttons from the edge of the window
-        Assert.Equal((140d, (double?)null), withoutButtons);
+        Assert.Equal((140d, null), withoutButtons);
         Assert.Equal(window.Bounds.Width - buttons.TranslatePoint(new Point(0, 0), window)!.Value.X, measured!.Value, 0.5);
         Assert.Equal(measured.Value, reserve.Width, 0.5);
         window.Close();

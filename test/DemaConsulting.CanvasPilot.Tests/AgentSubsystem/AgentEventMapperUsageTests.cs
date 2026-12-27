@@ -87,6 +87,6 @@ public sealed class AgentEventMapperUsageTests
 
         // Assert
         var usage = Assert.IsType<AgentEvent.Usage>(Assert.Single(events));
-        Assert.Equal((10L, 20L, 5L, (double?)null, (string?)null), (usage.InputTokens, usage.OutputTokens, usage.ReasoningTokens, usage.Multiplier, usage.Model));
+        Assert.Equal((10L, 20L, 5L, null, (string?)null), (usage.InputTokens, usage.OutputTokens, usage.ReasoningTokens, usage.Multiplier, usage.Model));
     }
 }

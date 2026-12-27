@@ -3052,25 +3052,29 @@ public sealed class CanvasPilotTests : IDisposable
                 dialog.OkCommand.Execute(null);
             },
         };
-        var composition = ApplicationComposition.Create(
+        string title;
+        string[] listed;
+
+        // Act: create the project, add images, refresh the explorer, change a setting, and restart the application
+        using (var composition = ApplicationComposition.Create(
             logger,
             new SettingsService(settingsFolder, logger),
             new FakeRefreshScheduler(),
             defaultProjectsFolder: documents,
             audioDevices: SpeechTestData.AudioDevices([], []),
-            speechModels: SpeechTestData.Models());
-        composition.Shell.AttachDialogService(dialogs);
+            speechModels: SpeechTestData.Models()))
+        {
+            composition.Shell.AttachDialogService(dialogs);
+            await composition.Shell.NewProjectCommand.ExecuteAsync(null);
+            var folder = composition.Shell.CurrentProject!.FolderPath;
+            await File.WriteAllTextAsync(Path.Combine(folder, "menu.svg"), "<svg/>", token);
+            await File.WriteAllTextAsync(Path.Combine(folder, "notes.txt"), "notes", token);
+            composition.Shell.Workspace.Explorer.Refresh();
+            title = composition.Shell.Title;
+            listed = composition.Shell.Workspace.Explorer.Items.Select(item => item.Name).ToArray();
+            await composition.Shell.OpenSettingsCommand.ExecuteAsync(null);
+        }
 
-        // Act: create the project, add images, refresh the explorer, change a setting, and restart the application
-        await composition.Shell.NewProjectCommand.ExecuteAsync(null);
-        var folder = composition.Shell.CurrentProject!.FolderPath;
-        await File.WriteAllTextAsync(Path.Combine(folder, "menu.svg"), "<svg/>", token);
-        await File.WriteAllTextAsync(Path.Combine(folder, "notes.txt"), "notes", token);
-        composition.Shell.Workspace.Explorer.Refresh();
-        var title = composition.Shell.Title;
-        var listed = composition.Shell.Workspace.Explorer.Items.Select(item => item.Name).ToArray();
-        await composition.Shell.OpenSettingsCommand.ExecuteAsync(null);
-        composition.Dispose();
         using var restarted = ApplicationComposition.Create(logger, new SettingsService(settingsFolder, logger), new FakeRefreshScheduler());
 
         // Assert: the title named the project, only the image was listed, the project is in the recent menu after

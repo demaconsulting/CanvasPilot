@@ -731,7 +731,7 @@ public sealed class AnnotationOverlayTests
         var whileNote = (overlay.MoveCursor(1, 0), overlay.ConfirmCursor());
 
         // Assert: nothing happened without a tool, the cursor stopped at the corner, the pointer hid it, and the note kept the keys
-        Assert.Equal((false, false, (RenderPoint?)null), withoutTool);
+        Assert.Equal((false, false, null), withoutTool);
         Assert.Equal(new RenderPoint(0, 0), corner);
         Assert.Null(afterPointer);
         Assert.Equal((false, false), whileNote);
@@ -1109,7 +1109,7 @@ public sealed class AnnotationOverlayTests
         _source.CurrentImage = null;
 
         // Assert: the change went on over the new picture, and was given up without a change when the picture was lost
-        Assert.Equal(((Guid?)mark.Id, "changed"), afterNewPicture);
+        Assert.Equal((mark.Id, "changed"), afterNewPicture);
         Assert.False(overlay.IsNoteEditing);
         Assert.Null(overlay.EditingMarkId);
         Assert.Equal("one", _marks.Find(mark.Id)!.Note);
